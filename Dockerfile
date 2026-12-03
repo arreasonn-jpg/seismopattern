@@ -18,11 +18,13 @@ COPY scripts/ /app/scripts/
 COPY templates/ /app/templates/
 COPY docs/ /app/docs/
 COPY data/ /app/data/
+# Copy output directory if it exists, create if not
 COPY output/ /app/output/
 COPY mobile_app/build/web /app/mobile_app/build/web
 
-# Ensure required directories exist even if empty
-RUN mkdir -p /app/output/models /app/output/calibrated_models /app/output/counterfactual /app/output/shap_analysis /app/output/dual_risk /app/output/survival_hazard /app/output/uncertainty_models /app/output/quality_risk /app/output/nlp /app/output/isc_regional /app/output/reports /app/mobile_app/build/web
+# Ensure all required directories exist (handles empty dirs and cache issues)
+RUN mkdir -p /app/output/models /app/output/calibrated_models /app/output/counterfactual /app/output/shap_analysis /app/output/dual_risk /app/output/survival_hazard /app/output/uncertainty_models /app/output/quality_risk /app/output/nlp /app/output/isc_regional /app/output/reports /app/mobile_app/build/web && \
+    touch /app/output/.keep /app/mobile_app/build/web/.keep
 
 ENV PORT=5000
 EXPOSE 5000
