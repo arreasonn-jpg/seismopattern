@@ -1,0 +1,2646 @@
+﻿==================================================
+FILE: C:\SeismoPattern\app.py
+==================================================
+---- PATTERN: /api/uncertainty ----
+  C:\SeismoPattern\app.py:1611:# =========================================================
+  C:\SeismoPattern\app.py:1612:
+> C:\SeismoPattern\app.py:1613:@app.route("/api/uncertainty")
+  C:\SeismoPattern\app.py:1614:def api_uncertainty():
+  C:\SeismoPattern\app.py:1615:    """
+  C:\SeismoPattern\app.py:1616:    Gercek bootstrap ensemble ile tahmin belirsizligi hesapla.
+  C:\SeismoPattern\app.py:1617:    """
+  C:\SeismoPattern\app.py:1618:    try:
+  C:\SeismoPattern\app.py:1619:        lat = float(request.args.get("lat", 0))
+  C:\SeismoPattern\app.py:1620:        lon = float(request.args.get("lon", 0))
+  C:\SeismoPattern\app.py:1621:
+  C:\SeismoPattern\app.py:1622:        if lat == 0 and lon == 0:
+  C:\SeismoPattern\app.py:1623:            return jsonify({"error": "lat ve lon gerekli"}), 400
+  C:\SeismoPattern\app.py:1624:
+  C:\SeismoPattern\app.py:1625:        feats, meta = fetch_best(lat, lon, 300, 2.5)
+
+---- PATTERN: /api/predict ----
+  C:\SeismoPattern\app.py:681:    return send_from_directory("templates", "index.html")
+  C:\SeismoPattern\app.py:682:
+> C:\SeismoPattern\app.py:683:@app.route("/api/predict", methods=["POST"])
+  C:\SeismoPattern\app.py:684:def api_predict():
+  C:\SeismoPattern\app.py:685:    try:
+  C:\SeismoPattern\app.py:686:        f = request.get_json(force=True)
+  C:\SeismoPattern\app.py:687:        result = predict_risk(f, MODELS, FL)
+  C:\SeismoPattern\app.py:688:        return jsonify(clean_nans(result))
+  C:\SeismoPattern\app.py:689:    except Exception as e:
+  C:\SeismoPattern\app.py:690:        return jsonify({"error": str(e)}), 500
+  C:\SeismoPattern\app.py:691:
+  C:\SeismoPattern\app.py:692:
+  C:\SeismoPattern\app.py:693:@app.route("/api/realtime", methods=["POST"])
+  C:\SeismoPattern\app.py:694:def api_realtime():
+  C:\SeismoPattern\app.py:695:    try:
+
+  C:\SeismoPattern\app.py:1364:                }
+  C:\SeismoPattern\app.py:1365:            },
+> C:\SeismoPattern\app.py:1366:            "/api/predict": {
+  C:\SeismoPattern\app.py:1367:                "post": {
+  C:\SeismoPattern\app.py:1368:                    "summary": "Manuel risk tahmini",
+  C:\SeismoPattern\app.py:1369:                    "requestBody": {
+  C:\SeismoPattern\app.py:1370:                        "required": True,
+  C:\SeismoPattern\app.py:1371:                        "content": {
+  C:\SeismoPattern\app.py:1372:                            "application/json": {
+  C:\SeismoPattern\app.py:1373:                                "schema": {
+  C:\SeismoPattern\app.py:1374:                                    "type": "object",
+  C:\SeismoPattern\app.py:1375:                                    "properties": {
+  C:\SeismoPattern\app.py:1376:                                        "count_0_1y": {"type": "number"},
+  C:\SeismoPattern\app.py:1377:                                        "count_1_2y": {"type": "number"},
+  C:\SeismoPattern\app.py:1378:                                        "count_2_3y": {"type": "number"},
+
+---- PATTERN: uncertainty ----
+  C:\SeismoPattern\app.py:1611:# =========================================================
+  C:\SeismoPattern\app.py:1612:
+> C:\SeismoPattern\app.py:1613:@app.route("/api/uncertainty")
+
+> C:\SeismoPattern\app.py:1614:def api_uncertainty():
+  C:\SeismoPattern\app.py:1615:    """
+  C:\SeismoPattern\app.py:1616:    Gercek bootstrap ensemble ile tahmin belirsizligi hesapla.
+  C:\SeismoPattern\app.py:1617:    """
+  C:\SeismoPattern\app.py:1618:    try:
+  C:\SeismoPattern\app.py:1619:        lat = float(request.args.get("lat", 0))
+  C:\SeismoPattern\app.py:1620:        lon = float(request.args.get("lon", 0))
+  C:\SeismoPattern\app.py:1621:
+  C:\SeismoPattern\app.py:1622:        if lat == 0 and lon == 0:
+  C:\SeismoPattern\app.py:1623:            return jsonify({"error": "lat ve lon gerekli"}), 400
+  C:\SeismoPattern\app.py:1624:
+  C:\SeismoPattern\app.py:1625:        feats, meta = fetch_best(lat, lon, 300, 2.5)
+  C:\SeismoPattern\app.py:1626:        if feats is None:
+
+  C:\SeismoPattern\app.py:1629:        # Gercek bootstrap belirsizligi
+  C:\SeismoPattern\app.py:1630:        try:
+> C:\SeismoPattern\app.py:1631:            from bootstrap_uncertainty import predict_with_uncertainty
+  C:\SeismoPattern\app.py:1632:        except Exception as e:
+  C:\SeismoPattern\app.py:1633:            return jsonify({
+
+> C:\SeismoPattern\app.py:1634:                "error": f"bootstrap_uncertainty import hatasi: {e}"
+  C:\SeismoPattern\app.py:1635:            }), 500
+  C:\SeismoPattern\app.py:1636:
+
+> C:\SeismoPattern\app.py:1637:        result = predict_with_uncertainty(feats)
+  C:\SeismoPattern\app.py:1638:
+  C:\SeismoPattern\app.py:1639:        if "error" in result:
+  C:\SeismoPattern\app.py:1640:            return jsonify(clean_nans(result)), 500
+  C:\SeismoPattern\app.py:1641:
+  C:\SeismoPattern\app.py:1642:        # Meta bilgi ekle
+  C:\SeismoPattern\app.py:1643:        result["lat"] = lat
+  C:\SeismoPattern\app.py:1644:        result["lon"] = lon
+  C:\SeismoPattern\app.py:1645:        result["n_events"] = meta.get("n_total")
+  C:\SeismoPattern\app.py:1646:
+  C:\SeismoPattern\app.py:1647:        raw_source = meta.get("source")
+  C:\SeismoPattern\app.py:1648:        cache_flag = bool(meta.get("cache", False))
+  C:\SeismoPattern\app.py:1649:
+
+---- PATTERN: bootstrap ----
+  C:\SeismoPattern\app.py:80:
+  C:\SeismoPattern\app.py:81:_FLUTTER_ROOT_FILES = {
+> C:\SeismoPattern\app.py:82:    "main.dart.js", "flutter.js", "flutter_bootstrap.js",
+  C:\SeismoPattern\app.py:83:    "flutter_service_worker.js", "manifest.json",
+  C:\SeismoPattern\app.py:84:    "favicon.png", "version.json",
+  C:\SeismoPattern\app.py:85:}
+  C:\SeismoPattern\app.py:86:
+  C:\SeismoPattern\app.py:87:@app.route("/<path:filename>")
+  C:\SeismoPattern\app.py:88:def flutter_root_file(filename):
+  C:\SeismoPattern\app.py:89:    """Serve Flutter root-level asset files (whitelist only)."""
+  C:\SeismoPattern\app.py:90:    if filename in _FLUTTER_ROOT_FILES:
+  C:\SeismoPattern\app.py:91:        return send_from_directory(str(FLUTTER_BUILD_DIR), filename)
+  C:\SeismoPattern\app.py:92:    from flask import abort
+  C:\SeismoPattern\app.py:93:    abort(404)
+  C:\SeismoPattern\app.py:94:
+
+  C:\SeismoPattern\app.py:1614:def api_uncertainty():
+  C:\SeismoPattern\app.py:1615:    """
+> C:\SeismoPattern\app.py:1616:    Gercek bootstrap ensemble ile tahmin belirsizligi hesapla.
+  C:\SeismoPattern\app.py:1617:    """
+  C:\SeismoPattern\app.py:1618:    try:
+  C:\SeismoPattern\app.py:1619:        lat = float(request.args.get("lat", 0))
+  C:\SeismoPattern\app.py:1620:        lon = float(request.args.get("lon", 0))
+  C:\SeismoPattern\app.py:1621:
+  C:\SeismoPattern\app.py:1622:        if lat == 0 and lon == 0:
+  C:\SeismoPattern\app.py:1623:            return jsonify({"error": "lat ve lon gerekli"}), 400
+  C:\SeismoPattern\app.py:1624:
+  C:\SeismoPattern\app.py:1625:        feats, meta = fetch_best(lat, lon, 300, 2.5)
+  C:\SeismoPattern\app.py:1626:        if feats is None:
+  C:\SeismoPattern\app.py:1627:            return jsonify({"error": "Veri alinamadi"}), 400
+  C:\SeismoPattern\app.py:1628:
+
+> C:\SeismoPattern\app.py:1629:        # Gercek bootstrap belirsizligi
+  C:\SeismoPattern\app.py:1630:        try:
+
+> C:\SeismoPattern\app.py:1631:            from bootstrap_uncertainty import predict_with_uncertainty
+  C:\SeismoPattern\app.py:1632:        except Exception as e:
+  C:\SeismoPattern\app.py:1633:            return jsonify({
+
+> C:\SeismoPattern\app.py:1634:                "error": f"bootstrap_uncertainty import hatasi: {e}"
+  C:\SeismoPattern\app.py:1635:            }), 500
+  C:\SeismoPattern\app.py:1636:
+  C:\SeismoPattern\app.py:1637:        result = predict_with_uncertainty(feats)
+  C:\SeismoPattern\app.py:1638:
+  C:\SeismoPattern\app.py:1639:        if "error" in result:
+  C:\SeismoPattern\app.py:1640:            return jsonify(clean_nans(result)), 500
+  C:\SeismoPattern\app.py:1641:
+  C:\SeismoPattern\app.py:1642:        # Meta bilgi ekle
+  C:\SeismoPattern\app.py:1643:        result["lat"] = lat
+  C:\SeismoPattern\app.py:1644:        result["lon"] = lon
+  C:\SeismoPattern\app.py:1645:        result["n_events"] = meta.get("n_total")
+  C:\SeismoPattern\app.py:1646:
+
+---- PATTERN: joblib.load ----
+  C:\SeismoPattern\app.py:39:        deb_feat_path = Path("output/counterfactual/debiased_features.json")
+  C:\SeismoPattern\app.py:40:        if deb_path.exists() and deb_feat_path.exists():
+> C:\SeismoPattern\app.py:41:            _DEB_MODEL_CACHE = joblib.load(deb_path)
+  C:\SeismoPattern\app.py:42:            with open(deb_feat_path) as f:
+  C:\SeismoPattern\app.py:43:                _DEB_FEATS_CACHE = json.load(f)
+  C:\SeismoPattern\app.py:44:    return _DEB_MODEL_CACHE, _DEB_FEATS_CACHE
+  C:\SeismoPattern\app.py:45:
+  C:\SeismoPattern\app.py:46:
+  C:\SeismoPattern\app.py:47:# Query cache (ISC+USGS sonuçları)
+  C:\SeismoPattern\app.py:48:_QUERY_CACHE_TTL = 7200  # 2 saat
+  C:\SeismoPattern\app.py:49:
+  C:\SeismoPattern\app.py:50:warnings.filterwarnings("ignore")
+  C:\SeismoPattern\app.py:51:
+  C:\SeismoPattern\app.py:52:app = Flask(__name__)
+  C:\SeismoPattern\app.py:53:@app.after_request
+
+  C:\SeismoPattern\app.py:645:        p = MODEL_DIR / f"model_{pt}.joblib"
+  C:\SeismoPattern\app.py:646:        if p.exists():
+> C:\SeismoPattern\app.py:647:            models[pt] = (joblib.load(p), feature_lists.get(pt, []))
+  C:\SeismoPattern\app.py:648:
+  C:\SeismoPattern\app.py:649:    # Kalibre edilmis model
+  C:\SeismoPattern\app.py:650:    cal_path = Path("output/calibrated_models/calibrated_model.joblib")
+  C:\SeismoPattern\app.py:651:    cal_feat_path = Path("output/calibrated_models/calibrated_features.json")
+  C:\SeismoPattern\app.py:652:
+  C:\SeismoPattern\app.py:653:    if cal_path.exists():
+  C:\SeismoPattern\app.py:654:        try:
+
+> C:\SeismoPattern\app.py:655:            cal_model = joblib.load(cal_path)
+  C:\SeismoPattern\app.py:656:
+  C:\SeismoPattern\app.py:657:            if cal_feat_path.exists():
+  C:\SeismoPattern\app.py:658:                with open(cal_feat_path, "r", encoding="utf-8") as f:
+  C:\SeismoPattern\app.py:659:                    cal_feats = json.load(f)
+  C:\SeismoPattern\app.py:660:            else:
+  C:\SeismoPattern\app.py:661:                cal_feats = feature_lists.get("TIP_A", [])
+  C:\SeismoPattern\app.py:662:
+  C:\SeismoPattern\app.py:663:            models["CALIBRATED"] = (cal_model, cal_feats)
+  C:\SeismoPattern\app.py:664:            print(f"  Kalibre model yuklendi: ECE=0.018 | features={len(cal_feats)}")
+  C:\SeismoPattern\app.py:665:        except Exception as e:
+  C:\SeismoPattern\app.py:666:            print(f"  Kalibre model yuklenemedi: {e}")
+  C:\SeismoPattern\app.py:667:
+
+  C:\SeismoPattern\app.py:1738:if deb_path.exists() and deb_feat_path.exists():
+  C:\SeismoPattern\app.py:1739:    try:
+> C:\SeismoPattern\app.py:1740:        _DEBIASED_MODEL = joblib.load(deb_path)
+  C:\SeismoPattern\app.py:1741:        with open(deb_feat_path) as f:
+  C:\SeismoPattern\app.py:1742:            _DEBIASED_FEATS = json.load(f)
+  C:\SeismoPattern\app.py:1743:        print(f"  Debiased model yuklendi: {len(_DEBIASED_FEATS)} feature")
+  C:\SeismoPattern\app.py:1744:    except Exception as e:
+  C:\SeismoPattern\app.py:1745:        print(f"  Debiased model yuklenemedi: {e}")
+  C:\SeismoPattern\app.py:1746:
+  C:\SeismoPattern\app.py:1747:
+  C:\SeismoPattern\app.py:1748:@app.route("/api/debiased_predict")
+  C:\SeismoPattern\app.py:1749:def api_debiased():
+  C:\SeismoPattern\app.py:1750:    """Magnitude-free tahmin (bolge imzasi azaltilmis)."""
+  C:\SeismoPattern\app.py:1751:    try:
+  C:\SeismoPattern\app.py:1752:        lat = float(request.args.get("lat", 0))
+
+---- PATTERN: predict_proba ----
+  C:\SeismoPattern\app.py:218:        try:
+  C:\SeismoPattern\app.py:219:            x = pd.DataFrame([{f: row.get(f, np.nan) for f in feats}])
+> C:\SeismoPattern\app.py:220:            p = float(pipe.predict_proba(x)[0, 1])
+  C:\SeismoPattern\app.py:221:            component_scores[tip] = round(p, 4)
+  C:\SeismoPattern\app.py:222:        except Exception:
+  C:\SeismoPattern\app.py:223:            component_scores[tip] = None
+  C:\SeismoPattern\app.py:224:
+  C:\SeismoPattern\app.py:225:    valid = {k: v for k, v in component_scores.items() if v is not None}
+  C:\SeismoPattern\app.py:226:    if not valid:
+  C:\SeismoPattern\app.py:227:        return {"error": "Model skoru hesaplanamadi"}
+  C:\SeismoPattern\app.py:228:
+  C:\SeismoPattern\app.py:229:    weights = {"TIP_A": 1.0, "TIP_B": 1.2, "TIP_C": 0.5}
+  C:\SeismoPattern\app.py:230:    primary = component_scores.get(pt)
+  C:\SeismoPattern\app.py:231:
+  C:\SeismoPattern\app.py:232:    ws = sum(weights.get(t, 1.0) * s for t, s in valid.items())
+
+  C:\SeismoPattern\app.py:242:        try:
+  C:\SeismoPattern\app.py:243:            x_cal = pd.DataFrame([{f: row.get(f, np.nan) for f in cal_feats}])
+> C:\SeismoPattern\app.py:244:            cal_score = float(cal_pipe.predict_proba(x_cal)[0, 1])
+  C:\SeismoPattern\app.py:245:
+  C:\SeismoPattern\app.py:246:            # %70 tip-bazli skor + %30 kalibre model
+  C:\SeismoPattern\app.py:247:            final = round(0.70 * final + 0.30 * cal_score, 4)
+  C:\SeismoPattern\app.py:248:            component_scores["CALIBRATED"] = round(cal_score, 4)
+  C:\SeismoPattern\app.py:249:
+  C:\SeismoPattern\app.py:250:        except Exception as e:
+  C:\SeismoPattern\app.py:251:            component_scores["CALIBRATED"] = f"HATA: {str(e)}"
+  C:\SeismoPattern\app.py:252:
+  C:\SeismoPattern\app.py:253:    if final >= 0.75:
+  C:\SeismoPattern\app.py:254:        risk_level = "KRITIK"
+  C:\SeismoPattern\app.py:255:        risk_class = "K"
+  C:\SeismoPattern\app.py:256:    elif final >= 0.60:
+
+  C:\SeismoPattern\app.py:1763:        row = add_derived(feats)
+  C:\SeismoPattern\app.py:1764:        x = pd.DataFrame([{f: row.get(f, np.nan) for f in _DEBIASED_FEATS}])
+> C:\SeismoPattern\app.py:1765:        score = float(_DEBIASED_MODEL.predict_proba(x)[0, 1])
+  C:\SeismoPattern\app.py:1766:
+  C:\SeismoPattern\app.py:1767:        return jsonify(clean_nans({
+  C:\SeismoPattern\app.py:1768:            "debiased_score": round(score, 4),
+  C:\SeismoPattern\app.py:1769:            "debiased_level": risk_level(score) if score >= 0.75 else
+  C:\SeismoPattern\app.py:1770:                             "YUKSEK" if score >= 0.60 else
+  C:\SeismoPattern\app.py:1771:                             "ORTA" if score >= 0.45 else
+  C:\SeismoPattern\app.py:1772:                             "DIKKAT" if score >= 0.30 else "DUSUK",
+  C:\SeismoPattern\app.py:1773:            "note": "Magnitude feature'lar cikarilmis, bolge imzasi azaltilmis model",
+  C:\SeismoPattern\app.py:1774:            "meta": meta,
+  C:\SeismoPattern\app.py:1775:        }))
+  C:\SeismoPattern\app.py:1776:    except Exception as e:
+  C:\SeismoPattern\app.py:1777:        return jsonify({"error": str(e)}), 500
+
+---- PATTERN: request.get_json ----
+  C:\SeismoPattern\app.py:684:def api_predict():
+  C:\SeismoPattern\app.py:685:    try:
+> C:\SeismoPattern\app.py:686:        f = request.get_json(force=True)
+  C:\SeismoPattern\app.py:687:        result = predict_risk(f, MODELS, FL)
+  C:\SeismoPattern\app.py:688:        return jsonify(clean_nans(result))
+  C:\SeismoPattern\app.py:689:    except Exception as e:
+  C:\SeismoPattern\app.py:690:        return jsonify({"error": str(e)}), 500
+  C:\SeismoPattern\app.py:691:
+  C:\SeismoPattern\app.py:692:
+  C:\SeismoPattern\app.py:693:@app.route("/api/realtime", methods=["POST"])
+  C:\SeismoPattern\app.py:694:def api_realtime():
+  C:\SeismoPattern\app.py:695:    try:
+
+> C:\SeismoPattern\app.py:696:        b = request.get_json(force=True)
+  C:\SeismoPattern\app.py:697:        lat = float(b["lat"])
+  C:\SeismoPattern\app.py:698:        lon = float(b["lon"])
+  C:\SeismoPattern\app.py:699:        feats, meta = fetch_best(
+  C:\SeismoPattern\app.py:700:            lat, lon,
+  C:\SeismoPattern\app.py:701:            float(b.get("radius_km", 300)),
+  C:\SeismoPattern\app.py:702:            float(b.get("min_mag", 2.5))
+  C:\SeismoPattern\app.py:703:        )
+  C:\SeismoPattern\app.py:704:        if feats is None:
+  C:\SeismoPattern\app.py:705:            return jsonify({"error": meta}), 400
+  C:\SeismoPattern\app.py:706:
+  C:\SeismoPattern\app.py:707:        result = predict_risk(feats, MODELS, FL)
+  C:\SeismoPattern\app.py:708:        result["meta"] = meta
+
+  C:\SeismoPattern\app.py:719:def api_historical():
+  C:\SeismoPattern\app.py:720:    try:
+> C:\SeismoPattern\app.py:721:        b = request.get_json(force=True)
+  C:\SeismoPattern\app.py:722:        lat = float(b["lat"])
+  C:\SeismoPattern\app.py:723:        lon = float(b["lon"])
+  C:\SeismoPattern\app.py:724:        ref_date = b.get("ref_date")
+  C:\SeismoPattern\app.py:725:        if not ref_date:
+  C:\SeismoPattern\app.py:726:            return jsonify({"error": "ref_date gerekli"}), 400
+  C:\SeismoPattern\app.py:727:
+  C:\SeismoPattern\app.py:728:        feats, meta = fetch_best(
+  C:\SeismoPattern\app.py:729:            lat, lon,
+  C:\SeismoPattern\app.py:730:            float(b.get("radius_km", 300)),
+  C:\SeismoPattern\app.py:731:            float(b.get("min_mag", 2.5)),
+  C:\SeismoPattern\app.py:732:            ref_date=ref_date
+  C:\SeismoPattern\app.py:733:        )
+
+---- PATTERN: request.args ----
+  C:\SeismoPattern\app.py:778:def api_faults():
+  C:\SeismoPattern\app.py:779:    try:
+> C:\SeismoPattern\app.py:780:        lat = float(request.args.get("lat", 0))
+
+> C:\SeismoPattern\app.py:781:        lon = float(request.args.get("lon", 0))
+  C:\SeismoPattern\app.py:782:        if lat == 0 and lon == 0:
+  C:\SeismoPattern\app.py:783:            return jsonify({"error": "lat ve lon gerekli"}), 400
+  C:\SeismoPattern\app.py:784:        if not HAS_FAULTS:
+  C:\SeismoPattern\app.py:785:            return jsonify({"error": "Fay veritabani yuklu degil"}), 500
+  C:\SeismoPattern\app.py:786:        info = get_fault_info_for_app(lat, lon)
+  C:\SeismoPattern\app.py:787:        return jsonify(clean_nans(info))
+  C:\SeismoPattern\app.py:788:    except Exception as e:
+  C:\SeismoPattern\app.py:789:        return jsonify({"error": str(e)}), 500
+  C:\SeismoPattern\app.py:790:    
+  C:\SeismoPattern\app.py:791:# =========================================================
+  C:\SeismoPattern\app.py:792:# COULOMB STRES
+  C:\SeismoPattern\app.py:793:# =========================================================
+
+  C:\SeismoPattern\app.py:803:def api_cff():
+  C:\SeismoPattern\app.py:804:    try:
+> C:\SeismoPattern\app.py:805:        lat = float(request.args.get("lat", 0))
+
+> C:\SeismoPattern\app.py:806:        lon = float(request.args.get("lon", 0))
+
+> C:\SeismoPattern\app.py:807:        ref = request.args.get("ref_date")
+  C:\SeismoPattern\app.py:808:        if lat == 0 and lon == 0:
+  C:\SeismoPattern\app.py:809:            return jsonify({"error": "lat ve lon gerekli"}), 400
+  C:\SeismoPattern\app.py:810:        if not HAS_CFF:
+  C:\SeismoPattern\app.py:811:            return jsonify({"error": "CFF modulu yuklu degil"}), 500
+  C:\SeismoPattern\app.py:812:        result = compute_cff_for_app(lat, lon, ref)
+  C:\SeismoPattern\app.py:813:        return jsonify(clean_nans(result))
+  C:\SeismoPattern\app.py:814:    except Exception as e:
+  C:\SeismoPattern\app.py:815:        return jsonify({"error": str(e)}), 500
+  C:\SeismoPattern\app.py:816:    
+  C:\SeismoPattern\app.py:817:# =========================================================
+  C:\SeismoPattern\app.py:818:# GPS VELOCITY
+  C:\SeismoPattern\app.py:819:# =========================================================
+
+  C:\SeismoPattern\app.py:831:def api_gps():
+  C:\SeismoPattern\app.py:832:    try:
+> C:\SeismoPattern\app.py:833:        lat = float(request.args.get("lat", 0))
+
+> C:\SeismoPattern\app.py:834:        lon = float(request.args.get("lon", 0))
+  C:\SeismoPattern\app.py:835:        if lat == 0 and lon == 0:
+  C:\SeismoPattern\app.py:836:            return jsonify({"error": "lat ve lon gerekli"}), 400
+  C:\SeismoPattern\app.py:837:        if not HAS_GPS:
+  C:\SeismoPattern\app.py:838:            return jsonify({"error": "GPS veritabani yuklu degil"}), 500
+  C:\SeismoPattern\app.py:839:        info = get_gps_info_for_app(lat, lon)
+  C:\SeismoPattern\app.py:840:        return jsonify(clean_nans(info))
+  C:\SeismoPattern\app.py:841:    except Exception as e:
+  C:\SeismoPattern\app.py:842:        return jsonify({"error": str(e)}), 500
+  C:\SeismoPattern\app.py:843:
+  C:\SeismoPattern\app.py:844:
+  C:\SeismoPattern\app.py:845:# =========================================================
+  C:\SeismoPattern\app.py:846:# BIRLESIK JEODINAMIK OZET
+
+  C:\SeismoPattern\app.py:857:
+  C:\SeismoPattern\app.py:858:    try:
+> C:\SeismoPattern\app.py:859:        lat = float(request.args.get("lat", 0))
+
+> C:\SeismoPattern\app.py:860:        lon = float(request.args.get("lon", 0))
+
+> C:\SeismoPattern\app.py:861:        ref = request.args.get("ref_date")
+  C:\SeismoPattern\app.py:862:        if lat == 0 and lon == 0:
+  C:\SeismoPattern\app.py:863:            return jsonify({"error": "lat ve lon gerekli"}), 400
+  C:\SeismoPattern\app.py:864:
+  C:\SeismoPattern\app.py:865:        result = {"lat": lat, "lon": lon, "ref_date": ref}
+  C:\SeismoPattern\app.py:866:
+  C:\SeismoPattern\app.py:867:        # 1. Sismik risk (ISC+USGS, cache'li)
+  C:\SeismoPattern\app.py:868:        feats, meta = fetch_best(lat, lon, 300, 2.5, ref_date=ref)
+  C:\SeismoPattern\app.py:869:        if feats:
+  C:\SeismoPattern\app.py:870:            risk = predict_risk(feats, MODELS, FL)
+  C:\SeismoPattern\app.py:871:            result["seismic"] = risk
+  C:\SeismoPattern\app.py:872:            result["seismic"]["meta"] = meta
+  C:\SeismoPattern\app.py:873:        else:
+
+  C:\SeismoPattern\app.py:1162:def api_nlp():
+  C:\SeismoPattern\app.py:1163:    try:
+> C:\SeismoPattern\app.py:1164:        lat = float(request.args.get("lat", 0))
+
+> C:\SeismoPattern\app.py:1165:        lon = float(request.args.get("lon", 0))
+  C:\SeismoPattern\app.py:1166:        if lat == 0 and lon == 0:
+  C:\SeismoPattern\app.py:1167:            return jsonify({"error": "lat ve lon gerekli"}), 400
+  C:\SeismoPattern\app.py:1168:        if not HAS_NLP:
+  C:\SeismoPattern\app.py:1169:            return jsonify({"error": "NLP modulu yuklu degil"}), 500
+  C:\SeismoPattern\app.py:1170:        info = get_nlp_info_for_app(lat, lon)
+  C:\SeismoPattern\app.py:1171:        return jsonify(clean_nans(info))
+  C:\SeismoPattern\app.py:1172:    except Exception as e:
+  C:\SeismoPattern\app.py:1173:        return jsonify({"error": str(e)}), 500
+  C:\SeismoPattern\app.py:1174:    
+  C:\SeismoPattern\app.py:1175:# =========================================================
+  C:\SeismoPattern\app.py:1176:# HARITA
+  C:\SeismoPattern\app.py:1177:# =========================================================
+
+  C:\SeismoPattern\app.py:1316:def api_pdf():
+  C:\SeismoPattern\app.py:1317:    try:
+> C:\SeismoPattern\app.py:1318:        lat = float(request.args.get("lat", 0))
+
+> C:\SeismoPattern\app.py:1319:        lon = float(request.args.get("lon", 0))
+
+> C:\SeismoPattern\app.py:1320:        ref = request.args.get("ref_date")
+  C:\SeismoPattern\app.py:1321:        if lat == 0 and lon == 0:
+  C:\SeismoPattern\app.py:1322:            return jsonify({"error": "lat ve lon gerekli"}), 400
+  C:\SeismoPattern\app.py:1323:        if not HAS_PDF:
+  C:\SeismoPattern\app.py:1324:            return jsonify({"error": "PDF modulu yuklu degil"}), 500
+  C:\SeismoPattern\app.py:1325:
+  C:\SeismoPattern\app.py:1326:        # Cache'li veriyi kullan (tekrar ISC cekme)
+  C:\SeismoPattern\app.py:1327:        feats, meta = fetch_best(lat, lon, 300, 2.5, ref_date=ref)
+  C:\SeismoPattern\app.py:1328:
+  C:\SeismoPattern\app.py:1329:        path = generate_pdf_for_app(lat, lon, ref)
+  C:\SeismoPattern\app.py:1330:        return send_from_directory(
+  C:\SeismoPattern\app.py:1331:            str(Path(path).parent),
+  C:\SeismoPattern\app.py:1332:            Path(path).name,
+
+  C:\SeismoPattern\app.py:1617:    """
+  C:\SeismoPattern\app.py:1618:    try:
+> C:\SeismoPattern\app.py:1619:        lat = float(request.args.get("lat", 0))
+
+> C:\SeismoPattern\app.py:1620:        lon = float(request.args.get("lon", 0))
+  C:\SeismoPattern\app.py:1621:
+  C:\SeismoPattern\app.py:1622:        if lat == 0 and lon == 0:
+  C:\SeismoPattern\app.py:1623:            return jsonify({"error": "lat ve lon gerekli"}), 400
+  C:\SeismoPattern\app.py:1624:
+  C:\SeismoPattern\app.py:1625:        feats, meta = fetch_best(lat, lon, 300, 2.5)
+  C:\SeismoPattern\app.py:1626:        if feats is None:
+  C:\SeismoPattern\app.py:1627:            return jsonify({"error": "Veri alinamadi"}), 400
+  C:\SeismoPattern\app.py:1628:
+  C:\SeismoPattern\app.py:1629:        # Gercek bootstrap belirsizligi
+  C:\SeismoPattern\app.py:1630:        try:
+  C:\SeismoPattern\app.py:1631:            from bootstrap_uncertainty import predict_with_uncertainty
+  C:\SeismoPattern\app.py:1632:        except Exception as e:
+
+  C:\SeismoPattern\app.py:1692:def api_dual_risk():
+  C:\SeismoPattern\app.py:1693:    try:
+> C:\SeismoPattern\app.py:1694:        zone_key = request.args.get("zone")
+
+> C:\SeismoPattern\app.py:1695:        lat = request.args.get("lat")
+
+> C:\SeismoPattern\app.py:1696:        lon = request.args.get("lon")
+
+> C:\SeismoPattern\app.py:1697:        ref = request.args.get("ref_date")
+  C:\SeismoPattern\app.py:1698:
+  C:\SeismoPattern\app.py:1699:        if not HAS_DUAL_RISK:
+  C:\SeismoPattern\app.py:1700:            return jsonify({"error": "Dual risk modulu yuklu degil"}), 500
+  C:\SeismoPattern\app.py:1701:
+  C:\SeismoPattern\app.py:1702:        if zone_key:
+  C:\SeismoPattern\app.py:1703:            result = dr_analyze_zone(zone_key=zone_key, ref_date=ref)
+  C:\SeismoPattern\app.py:1704:        elif lat and lon:
+  C:\SeismoPattern\app.py:1705:            result = dr_analyze_zone(lat=float(lat), lon=float(lon),
+  C:\SeismoPattern\app.py:1706:                                     ref_date=ref)
+  C:\SeismoPattern\app.py:1707:        else:
+  C:\SeismoPattern\app.py:1708:            return jsonify({"error": "zone veya lat/lon gerekli"}), 400
+  C:\SeismoPattern\app.py:1709:
+
+  C:\SeismoPattern\app.py:1750:    """Magnitude-free tahmin (bolge imzasi azaltilmis)."""
+  C:\SeismoPattern\app.py:1751:    try:
+> C:\SeismoPattern\app.py:1752:        lat = float(request.args.get("lat", 0))
+
+> C:\SeismoPattern\app.py:1753:        lon = float(request.args.get("lon", 0))
+  C:\SeismoPattern\app.py:1754:        if lat == 0 and lon == 0:
+  C:\SeismoPattern\app.py:1755:            return jsonify({"error": "lat ve lon gerekli"}), 400
+  C:\SeismoPattern\app.py:1756:        if _DEBIASED_MODEL is None:
+  C:\SeismoPattern\app.py:1757:            return jsonify({"error": "Debiased model yuklu degil"}), 500
+  C:\SeismoPattern\app.py:1758:
+  C:\SeismoPattern\app.py:1759:        feats, meta = fetch_best(lat, lon, 300, 2.5)
+  C:\SeismoPattern\app.py:1760:        if feats is None:
+  C:\SeismoPattern\app.py:1761:            return jsonify({"error": meta}), 400
+  C:\SeismoPattern\app.py:1762:
+  C:\SeismoPattern\app.py:1763:        row = add_derived(feats)
+  C:\SeismoPattern\app.py:1764:        x = pd.DataFrame([{f: row.get(f, np.nan) for f in _DEBIASED_FEATS}])
+  C:\SeismoPattern\app.py:1765:        score = float(_DEBIASED_MODEL.predict_proba(x)[0, 1])
+
+  C:\SeismoPattern\app.py:1792:def api_quality_risk():
+  C:\SeismoPattern\app.py:1793:    try:
+> C:\SeismoPattern\app.py:1794:        lat = float(request.args.get("lat", 0))
+
+> C:\SeismoPattern\app.py:1795:        lon = float(request.args.get("lon", 0))
+
+> C:\SeismoPattern\app.py:1796:        ref = request.args.get("ref_date")
+
+> C:\SeismoPattern\app.py:1797:        lt = request.args.get("lt_score")
+  C:\SeismoPattern\app.py:1798:        lt = float(lt) if lt else None
+  C:\SeismoPattern\app.py:1799:
+  C:\SeismoPattern\app.py:1800:        if lat == 0 and lon == 0:
+  C:\SeismoPattern\app.py:1801:            return jsonify({"error": "lat ve lon gerekli"}), 400
+  C:\SeismoPattern\app.py:1802:        if not HAS_QAR:
+  C:\SeismoPattern\app.py:1803:            return jsonify({"error": "Quality risk modulu yuklu degil"}), 500
+  C:\SeismoPattern\app.py:1804:
+  C:\SeismoPattern\app.py:1805:        result = get_adjusted_risk_for_app(lat, lon, ref, lt)
+  C:\SeismoPattern\app.py:1806:        return jsonify(clean_nans(result))
+  C:\SeismoPattern\app.py:1807:    except Exception as e:
+  C:\SeismoPattern\app.py:1808:        return jsonify({"error": str(e)}), 500
+  C:\SeismoPattern\app.py:1809:
+
+  C:\SeismoPattern\app.py:1823:def api_hazard():
+  C:\SeismoPattern\app.py:1824:    try:
+> C:\SeismoPattern\app.py:1825:        zone_key = request.args.get("zone")
+
+> C:\SeismoPattern\app.py:1826:        lat = request.args.get("lat")
+
+> C:\SeismoPattern\app.py:1827:        lon = request.args.get("lon")
+
+> C:\SeismoPattern\app.py:1828:        ref = request.args.get("ref_date")
+  C:\SeismoPattern\app.py:1829:
+  C:\SeismoPattern\app.py:1830:        if not HAS_HAZARD_API:
+  C:\SeismoPattern\app.py:1831:            return jsonify({"error": "Hazard modulu yuklu degil"}), 500
+  C:\SeismoPattern\app.py:1832:
+  C:\SeismoPattern\app.py:1833:        if zone_key:
+  C:\SeismoPattern\app.py:1834:            result = analyze_hazard(zone_key=zone_key, ref_date=ref)
+  C:\SeismoPattern\app.py:1835:        elif lat and lon:
+  C:\SeismoPattern\app.py:1836:            result = analyze_hazard(lat=float(lat), lon=float(lon), ref_date=ref)
+  C:\SeismoPattern\app.py:1837:        else:
+  C:\SeismoPattern\app.py:1838:            return jsonify({"error": "zone veya lat/lon gerekli"}), 400
+  C:\SeismoPattern\app.py:1839:
+  C:\SeismoPattern\app.py:1840:        # Sadece ozet dondur (tam JSON cok buyuk)
+
+---- PATTERN: lat ----
+  C:\SeismoPattern\app.py:13:import pandas as pd
+  C:\SeismoPattern\app.py:14:import requests
+> C:\SeismoPattern\app.py:15:from flask import Flask, jsonify, render_template_string, request
+  C:\SeismoPattern\app.py:16:
+  C:\SeismoPattern\app.py:17:# =========================================================
+  C:\SeismoPattern\app.py:18:# PERFORMANS: GLOBAL LAZY-LOAD CACHE
+  C:\SeismoPattern\app.py:19:# =========================================================
+  C:\SeismoPattern\app.py:20:
+  C:\SeismoPattern\app.py:21:import time as _time
+  C:\SeismoPattern\app.py:22:
+  C:\SeismoPattern\app.py:23:_STARTUP = _time.time()
+  C:\SeismoPattern\app.py:24:
+  C:\SeismoPattern\app.py:25:# Tüm modüller burada bir kez yüklenir
+  C:\SeismoPattern\app.py:26:# Sonraki çağrılarda cache'ten döner
+  C:\SeismoPattern\app.py:27:
+
+  C:\SeismoPattern\app.py:147:
+  C:\SeismoPattern\app.py:148:
+> C:\SeismoPattern\app.py:149:def haversine_km(lat1, lon1, lat2, lon2):
+
+> C:\SeismoPattern\app.py:150:    lat1, lon1, lat2, lon2 = map(math.radians, [lat1, lon1, lat2, lon2])
+
+> C:\SeismoPattern\app.py:151:    dlat, dlon = lat2 - lat1, lon2 - lon1
+
+> C:\SeismoPattern\app.py:152:    a = math.sin(dlat / 2) ** 2 + math.cos(lat1) * math.cos(lat2) * math.sin(dlon / 2) ** 2
+  C:\SeismoPattern\app.py:153:    return 6371.0 * 2 * math.asin(math.sqrt(a))
+  C:\SeismoPattern\app.py:154:
+  C:\SeismoPattern\app.py:155:
+  C:\SeismoPattern\app.py:156:def rule_based_type(r):
+  C:\SeismoPattern\app.py:157:    qr = r.get("quiescence_ratio")
+  C:\SeismoPattern\app.py:158:    acc = r.get("accel_90d")
+  C:\SeismoPattern\app.py:159:    n3 = r.get("w3_n_events", 0) or 0
+  C:\SeismoPattern\app.py:160:
+  C:\SeismoPattern\app.py:161:    if qr is None or pd.isna(qr) or n3 < 3:
+  C:\SeismoPattern\app.py:162:        return "TIP_C"
+  C:\SeismoPattern\app.py:163:    if qr < 0.5:
+  C:\SeismoPattern\app.py:164:        return "TIP_B"
+
+  C:\SeismoPattern\app.py:340:
+  C:\SeismoPattern\app.py:341:
+> C:\SeismoPattern\app.py:342:def get_zone_context(lat, lon):
+  C:\SeismoPattern\app.py:343:    best = None
+  C:\SeismoPattern\app.py:344:    best_dist = 999999
+  C:\SeismoPattern\app.py:345:    for key, z in KNOWN_ZONES.items():
+
+> C:\SeismoPattern\app.py:346:        d = haversine_km(lat, lon, z["lat"], z["lon"])
+  C:\SeismoPattern\app.py:347:        if d < best_dist and d < 500:
+  C:\SeismoPattern\app.py:348:            best = dict(z)
+  C:\SeismoPattern\app.py:349:            best["key"] = key
+  C:\SeismoPattern\app.py:350:            best_dist = d
+  C:\SeismoPattern\app.py:351:    return best
+  C:\SeismoPattern\app.py:352:
+  C:\SeismoPattern\app.py:353:
+  C:\SeismoPattern\app.py:354:def compute_poisson_probability(recurrence_years, years_since_last):
+  C:\SeismoPattern\app.py:355:    lam = 1.0 / recurrence_years
+  C:\SeismoPattern\app.py:356:    probs = {}
+  C:\SeismoPattern\app.py:357:    for window in [1, 5, 10, 30, 50]:
+  C:\SeismoPattern\app.py:358:        probs[f"{window}y"] = round((1 - math.exp(-lam * window)) * 100, 1)
+
+  C:\SeismoPattern\app.py:470:
+  C:\SeismoPattern\app.py:471:
+> C:\SeismoPattern\app.py:472:def _query_cache_key(lat, lon, radius_km, min_mag, ref_date):
+
+> C:\SeismoPattern\app.py:473:    return f"{lat:.3f}_{lon:.3f}_{radius_km}_{min_mag}_{ref_date or 'now'}"
+  C:\SeismoPattern\app.py:474:
+  C:\SeismoPattern\app.py:475:
+
+> C:\SeismoPattern\app.py:476:def fetch_best(lat, lon, radius_km=300, min_mag=2.5, ref_date=None):
+  C:\SeismoPattern\app.py:477:    """
+  C:\SeismoPattern\app.py:478:    ISC+USGS hibrit, cache destekli.
+  C:\SeismoPattern\app.py:479:    Aynı sorgu tekrar gelirse direkt RAM cache'ten dön.
+  C:\SeismoPattern\app.py:480:    """
+  C:\SeismoPattern\app.py:481:    import time
+  C:\SeismoPattern\app.py:482:
+
+> C:\SeismoPattern\app.py:483:    key = _query_cache_key(lat, lon, radius_km, min_mag, ref_date)
+  C:\SeismoPattern\app.py:484:    now_ts = time.time()
+  C:\SeismoPattern\app.py:485:
+  C:\SeismoPattern\app.py:486:    # 1) RAM cache kontrol
+  C:\SeismoPattern\app.py:487:    if key in _QUERY_CACHE:
+  C:\SeismoPattern\app.py:488:        ts, feats, meta = _QUERY_CACHE[key]
+  C:\SeismoPattern\app.py:489:        if ref_date or (now_ts - ts) < _QUERY_CACHE_TTL:
+  C:\SeismoPattern\app.py:490:            meta2 = dict(meta)
+  C:\SeismoPattern\app.py:491:            meta2["cache"] = True
+  C:\SeismoPattern\app.py:492:            meta2["cache_age_sec"] = int(now_ts - ts)
+  C:\SeismoPattern\app.py:493:            return feats, meta2
+  C:\SeismoPattern\app.py:494:
+  C:\SeismoPattern\app.py:495:    # 2) ISC+USGS dene
+
+  C:\SeismoPattern\app.py:498:            # isc_fetch_v2 cache kullanabilsin diye sentetik event_id ver
+  C:\SeismoPattern\app.py:499:            synthetic_id = (
+> C:\SeismoPattern\app.py:500:                f"live_{lat:.3f}_{lon:.3f}_{radius_km}_{min_mag}_{ref_date or 'now'}"
+  C:\SeismoPattern\app.py:501:                .replace("-", "m")
+  C:\SeismoPattern\app.py:502:                .replace(".", "p")
+  C:\SeismoPattern\app.py:503:            )
+  C:\SeismoPattern\app.py:504:
+  C:\SeismoPattern\app.py:505:            feats, meta, err = isc_fetch_analyze(
+
+> C:\SeismoPattern\app.py:506:                lat, lon,
+  C:\SeismoPattern\app.py:507:                radius_km=radius_km,
+  C:\SeismoPattern\app.py:508:                min_mag=min_mag,
+  C:\SeismoPattern\app.py:509:                ref_date=ref_date,
+  C:\SeismoPattern\app.py:510:                event_id=synthetic_id,
+  C:\SeismoPattern\app.py:511:                use_cache=True
+  C:\SeismoPattern\app.py:512:            )
+  C:\SeismoPattern\app.py:513:
+  C:\SeismoPattern\app.py:514:            if feats is not None:
+  C:\SeismoPattern\app.py:515:                meta = dict(meta)
+  C:\SeismoPattern\app.py:516:                meta["cache"] = False
+  C:\SeismoPattern\app.py:517:                _QUERY_CACHE[key] = (now_ts, feats, meta)
+  C:\SeismoPattern\app.py:518:                return feats, meta
+
+  C:\SeismoPattern\app.py:530:        "starttime": start.strftime("%Y-%m-%dT%H:%M:%S"),
+  C:\SeismoPattern\app.py:531:        "endtime": end.strftime("%Y-%m-%dT%H:%M:%S"),
+> C:\SeismoPattern\app.py:532:        "latitude": lat,
+  C:\SeismoPattern\app.py:533:        "longitude": lon,
+  C:\SeismoPattern\app.py:534:        "maxradiuskm": radius_km,
+  C:\SeismoPattern\app.py:535:        "minmagnitude": min_mag,
+  C:\SeismoPattern\app.py:536:        "orderby": "time-asc",
+  C:\SeismoPattern\app.py:537:        "limit": 10000,
+  C:\SeismoPattern\app.py:538:    }
+  C:\SeismoPattern\app.py:539:
+  C:\SeismoPattern\app.py:540:    resp = requests.get(url, params=params, timeout=30)
+  C:\SeismoPattern\app.py:541:    resp.raise_for_status()
+  C:\SeismoPattern\app.py:542:    data = resp.json()
+  C:\SeismoPattern\app.py:543:
+  C:\SeismoPattern\app.py:544:    fs = data.get("features", [])
+
+  C:\SeismoPattern\app.py:553:            "magnitude": p.get("mag"),
+  C:\SeismoPattern\app.py:554:            "depth_km": g[2],
+> C:\SeismoPattern\app.py:555:            "lat": g[1],
+  C:\SeismoPattern\app.py:556:            "lon": g[0],
+  C:\SeismoPattern\app.py:557:            "source": "USGS"
+  C:\SeismoPattern\app.py:558:        })
+  C:\SeismoPattern\app.py:559:
+  C:\SeismoPattern\app.py:560:    df = pd.DataFrame(recs).dropna(subset=["time", "magnitude"])
+  C:\SeismoPattern\app.py:561:    if len(df) == 0:
+  C:\SeismoPattern\app.py:562:        return None, "Veri bulunamadi"
+  C:\SeismoPattern\app.py:563:
+  C:\SeismoPattern\app.py:564:    df["days"] = (end - df["time"]).dt.total_seconds() / 86400.0
+  C:\SeismoPattern\app.py:565:    w1 = df[df["days"] <= 365]
+  C:\SeismoPattern\app.py:566:    w2 = df[(df["days"] > 365) & (df["days"] <= 730)]
+  C:\SeismoPattern\app.py:567:    w3 = df[df["days"] > 730]
+
+  C:\SeismoPattern\app.py:679:@app.route("/legacy")
+  C:\SeismoPattern\app.py:680:def index():
+> C:\SeismoPattern\app.py:681:    return send_from_directory("templates", "index.html")
+  C:\SeismoPattern\app.py:682:
+  C:\SeismoPattern\app.py:683:@app.route("/api/predict", methods=["POST"])
+  C:\SeismoPattern\app.py:684:def api_predict():
+  C:\SeismoPattern\app.py:685:    try:
+  C:\SeismoPattern\app.py:686:        f = request.get_json(force=True)
+  C:\SeismoPattern\app.py:687:        result = predict_risk(f, MODELS, FL)
+  C:\SeismoPattern\app.py:688:        return jsonify(clean_nans(result))
+  C:\SeismoPattern\app.py:689:    except Exception as e:
+  C:\SeismoPattern\app.py:690:        return jsonify({"error": str(e)}), 500
+  C:\SeismoPattern\app.py:691:
+  C:\SeismoPattern\app.py:692:
+  C:\SeismoPattern\app.py:693:@app.route("/api/realtime", methods=["POST"])
+
+  C:\SeismoPattern\app.py:695:    try:
+  C:\SeismoPattern\app.py:696:        b = request.get_json(force=True)
+> C:\SeismoPattern\app.py:697:        lat = float(b["lat"])
+  C:\SeismoPattern\app.py:698:        lon = float(b["lon"])
+  C:\SeismoPattern\app.py:699:        feats, meta = fetch_best(
+
+> C:\SeismoPattern\app.py:700:            lat, lon,
+  C:\SeismoPattern\app.py:701:            float(b.get("radius_km", 300)),
+  C:\SeismoPattern\app.py:702:            float(b.get("min_mag", 2.5))
+  C:\SeismoPattern\app.py:703:        )
+  C:\SeismoPattern\app.py:704:        if feats is None:
+  C:\SeismoPattern\app.py:705:            return jsonify({"error": meta}), 400
+  C:\SeismoPattern\app.py:706:
+  C:\SeismoPattern\app.py:707:        result = predict_risk(feats, MODELS, FL)
+  C:\SeismoPattern\app.py:708:        result["meta"] = meta
+  C:\SeismoPattern\app.py:709:        result["features"] = feats
+
+> C:\SeismoPattern\app.py:710:        zone = get_zone_context(lat, lon)
+  C:\SeismoPattern\app.py:711:        result["explanation"] = build_explanation(result, feats, meta, zone)
+  C:\SeismoPattern\app.py:712:
+  C:\SeismoPattern\app.py:713:        return jsonify(clean_nans(result))
+  C:\SeismoPattern\app.py:714:    except Exception as e:
+  C:\SeismoPattern\app.py:715:        return jsonify({"error": str(e)}), 500
+  C:\SeismoPattern\app.py:716:
+  C:\SeismoPattern\app.py:717:
+  C:\SeismoPattern\app.py:718:@app.route("/api/historical", methods=["POST"])
+  C:\SeismoPattern\app.py:719:def api_historical():
+  C:\SeismoPattern\app.py:720:    try:
+  C:\SeismoPattern\app.py:721:        b = request.get_json(force=True)
+
+> C:\SeismoPattern\app.py:722:        lat = float(b["lat"])
+  C:\SeismoPattern\app.py:723:        lon = float(b["lon"])
+  C:\SeismoPattern\app.py:724:        ref_date = b.get("ref_date")
+  C:\SeismoPattern\app.py:725:        if not ref_date:
+  C:\SeismoPattern\app.py:726:            return jsonify({"error": "ref_date gerekli"}), 400
+  C:\SeismoPattern\app.py:727:
+  C:\SeismoPattern\app.py:728:        feats, meta = fetch_best(
+
+> C:\SeismoPattern\app.py:729:            lat, lon,
+  C:\SeismoPattern\app.py:730:            float(b.get("radius_km", 300)),
+  C:\SeismoPattern\app.py:731:            float(b.get("min_mag", 2.5)),
+  C:\SeismoPattern\app.py:732:            ref_date=ref_date
+  C:\SeismoPattern\app.py:733:        )
+  C:\SeismoPattern\app.py:734:        if feats is None:
+  C:\SeismoPattern\app.py:735:            return jsonify({"error": meta}), 400
+  C:\SeismoPattern\app.py:736:
+  C:\SeismoPattern\app.py:737:        result = predict_risk(feats, MODELS, FL)
+  C:\SeismoPattern\app.py:738:        result["meta"] = meta
+  C:\SeismoPattern\app.py:739:        result["features"] = feats
+
+> C:\SeismoPattern\app.py:740:        zone = get_zone_context(lat, lon)
+  C:\SeismoPattern\app.py:741:        result["explanation"] = build_explanation(result, feats, meta, zone)
+  C:\SeismoPattern\app.py:742:
+  C:\SeismoPattern\app.py:743:        return jsonify(clean_nans(result))
+  C:\SeismoPattern\app.py:744:    except Exception as e:
+  C:\SeismoPattern\app.py:745:        return jsonify({"error": str(e)}), 500
+  C:\SeismoPattern\app.py:746:
+  C:\SeismoPattern\app.py:747:
+  C:\SeismoPattern\app.py:748:@app.route("/api/zones")
+  C:\SeismoPattern\app.py:749:def api_zones():
+  C:\SeismoPattern\app.py:750:    return jsonify(clean_nans(KNOWN_ZONES))
+  C:\SeismoPattern\app.py:751:
+  C:\SeismoPattern\app.py:752:
+
+  C:\SeismoPattern\app.py:778:def api_faults():
+  C:\SeismoPattern\app.py:779:    try:
+> C:\SeismoPattern\app.py:780:        lat = float(request.args.get("lat", 0))
+  C:\SeismoPattern\app.py:781:        lon = float(request.args.get("lon", 0))
+
+> C:\SeismoPattern\app.py:782:        if lat == 0 and lon == 0:
+
+> C:\SeismoPattern\app.py:783:            return jsonify({"error": "lat ve lon gerekli"}), 400
+  C:\SeismoPattern\app.py:784:        if not HAS_FAULTS:
+  C:\SeismoPattern\app.py:785:            return jsonify({"error": "Fay veritabani yuklu degil"}), 500
+
+> C:\SeismoPattern\app.py:786:        info = get_fault_info_for_app(lat, lon)
+  C:\SeismoPattern\app.py:787:        return jsonify(clean_nans(info))
+  C:\SeismoPattern\app.py:788:    except Exception as e:
+  C:\SeismoPattern\app.py:789:        return jsonify({"error": str(e)}), 500
+  C:\SeismoPattern\app.py:790:    
+  C:\SeismoPattern\app.py:791:# =========================================================
+  C:\SeismoPattern\app.py:792:# COULOMB STRES
+  C:\SeismoPattern\app.py:793:# =========================================================
+  C:\SeismoPattern\app.py:794:
+  C:\SeismoPattern\app.py:795:try:
+  C:\SeismoPattern\app.py:796:    from coulomb_simple import compute_cff_for_app
+  C:\SeismoPattern\app.py:797:    HAS_CFF = True
+  C:\SeismoPattern\app.py:798:except Exception:
+
+  C:\SeismoPattern\app.py:803:def api_cff():
+  C:\SeismoPattern\app.py:804:    try:
+> C:\SeismoPattern\app.py:805:        lat = float(request.args.get("lat", 0))
+  C:\SeismoPattern\app.py:806:        lon = float(request.args.get("lon", 0))
+  C:\SeismoPattern\app.py:807:        ref = request.args.get("ref_date")
+
+> C:\SeismoPattern\app.py:808:        if lat == 0 and lon == 0:
+
+> C:\SeismoPattern\app.py:809:            return jsonify({"error": "lat ve lon gerekli"}), 400
+  C:\SeismoPattern\app.py:810:        if not HAS_CFF:
+  C:\SeismoPattern\app.py:811:            return jsonify({"error": "CFF modulu yuklu degil"}), 500
+
+> C:\SeismoPattern\app.py:812:        result = compute_cff_for_app(lat, lon, ref)
+  C:\SeismoPattern\app.py:813:        return jsonify(clean_nans(result))
+  C:\SeismoPattern\app.py:814:    except Exception as e:
+  C:\SeismoPattern\app.py:815:        return jsonify({"error": str(e)}), 500
+  C:\SeismoPattern\app.py:816:    
+  C:\SeismoPattern\app.py:817:# =========================================================
+  C:\SeismoPattern\app.py:818:# GPS VELOCITY
+  C:\SeismoPattern\app.py:819:# =========================================================
+  C:\SeismoPattern\app.py:820:
+  C:\SeismoPattern\app.py:821:try:
+  C:\SeismoPattern\app.py:822:    from gps_velocity import get_gps_info_for_app, get_gps_db
+  C:\SeismoPattern\app.py:823:    _gps_db = get_gps_db()
+  C:\SeismoPattern\app.py:824:    HAS_GPS = len(_gps_db.stations) > 0
+
+  C:\SeismoPattern\app.py:831:def api_gps():
+  C:\SeismoPattern\app.py:832:    try:
+> C:\SeismoPattern\app.py:833:        lat = float(request.args.get("lat", 0))
+  C:\SeismoPattern\app.py:834:        lon = float(request.args.get("lon", 0))
+
+> C:\SeismoPattern\app.py:835:        if lat == 0 and lon == 0:
+
+> C:\SeismoPattern\app.py:836:            return jsonify({"error": "lat ve lon gerekli"}), 400
+  C:\SeismoPattern\app.py:837:        if not HAS_GPS:
+  C:\SeismoPattern\app.py:838:            return jsonify({"error": "GPS veritabani yuklu degil"}), 500
+
+> C:\SeismoPattern\app.py:839:        info = get_gps_info_for_app(lat, lon)
+  C:\SeismoPattern\app.py:840:        return jsonify(clean_nans(info))
+  C:\SeismoPattern\app.py:841:    except Exception as e:
+  C:\SeismoPattern\app.py:842:        return jsonify({"error": str(e)}), 500
+  C:\SeismoPattern\app.py:843:
+  C:\SeismoPattern\app.py:844:
+  C:\SeismoPattern\app.py:845:# =========================================================
+  C:\SeismoPattern\app.py:846:# BIRLESIK JEODINAMIK OZET
+  C:\SeismoPattern\app.py:847:# =========================================================
+  C:\SeismoPattern\app.py:848:
+  C:\SeismoPattern\app.py:849:@app.route("/api/geodynamic")
+  C:\SeismoPattern\app.py:850:def api_geodynamic():
+  C:\SeismoPattern\app.py:851:    """
+
+  C:\SeismoPattern\app.py:857:
+  C:\SeismoPattern\app.py:858:    try:
+> C:\SeismoPattern\app.py:859:        lat = float(request.args.get("lat", 0))
+  C:\SeismoPattern\app.py:860:        lon = float(request.args.get("lon", 0))
+  C:\SeismoPattern\app.py:861:        ref = request.args.get("ref_date")
+
+> C:\SeismoPattern\app.py:862:        if lat == 0 and lon == 0:
+
+> C:\SeismoPattern\app.py:863:            return jsonify({"error": "lat ve lon gerekli"}), 400
+  C:\SeismoPattern\app.py:864:
+
+> C:\SeismoPattern\app.py:865:        result = {"lat": lat, "lon": lon, "ref_date": ref}
+  C:\SeismoPattern\app.py:866:
+  C:\SeismoPattern\app.py:867:        # 1. Sismik risk (ISC+USGS, cache'li)
+
+> C:\SeismoPattern\app.py:868:        feats, meta = fetch_best(lat, lon, 300, 2.5, ref_date=ref)
+  C:\SeismoPattern\app.py:869:        if feats:
+  C:\SeismoPattern\app.py:870:            risk = predict_risk(feats, MODELS, FL)
+  C:\SeismoPattern\app.py:871:            result["seismic"] = risk
+  C:\SeismoPattern\app.py:872:            result["seismic"]["meta"] = meta
+  C:\SeismoPattern\app.py:873:        else:
+  C:\SeismoPattern\app.py:874:            result["seismic"] = {"error": "Veri alinamadi"}
+  C:\SeismoPattern\app.py:875:
+  C:\SeismoPattern\app.py:876:        # 2. Quality-adjusted short-term
+  C:\SeismoPattern\app.py:877:        if HAS_QAR and feats:
+  C:\SeismoPattern\app.py:878:            try:
+  C:\SeismoPattern\app.py:879:                from quality_adjusted_risk import compute_quality_adjusted_from_data
+  C:\SeismoPattern\app.py:880:                qar = compute_quality_adjusted_from_data(
+
+> C:\SeismoPattern\app.py:881:                    lat=lat, lon=lon, feats=feats, meta=meta, ref_date=ref
+  C:\SeismoPattern\app.py:882:                )
+  C:\SeismoPattern\app.py:883:                result["quality_adjusted"] = {
+  C:\SeismoPattern\app.py:884:                    "st_raw": qar.get("st_raw"),
+  C:\SeismoPattern\app.py:885:                    "st_debiased": qar.get("st_debiased"),
+  C:\SeismoPattern\app.py:886:                    "st_adjusted": qar.get("st_adjusted"),
+  C:\SeismoPattern\app.py:887:                    "st_adjusted_level": qar.get("st_adjusted_level"),
+  C:\SeismoPattern\app.py:888:                    "confidence": qar.get("confidence"),
+  C:\SeismoPattern\app.py:889:                    "data_quality": qar.get("data_quality"),
+  C:\SeismoPattern\app.py:890:                    "tectonic_class": qar.get("tectonic_class"),
+  C:\SeismoPattern\app.py:891:                    "quality_penalty": qar.get("quality_penalty"),
+  C:\SeismoPattern\app.py:892:                    "tectonic_penalty": qar.get("tectonic_penalty"),
+  C:\SeismoPattern\app.py:893:                }
+
+  C:\SeismoPattern\app.py:898:        if HAS_FAULTS:
+  C:\SeismoPattern\app.py:899:            try:
+> C:\SeismoPattern\app.py:900:                result["faults"] = get_fault_info_for_app(lat, lon)
+  C:\SeismoPattern\app.py:901:            except Exception:
+  C:\SeismoPattern\app.py:902:                pass
+  C:\SeismoPattern\app.py:903:
+  C:\SeismoPattern\app.py:904:        # 4. CFF (hesaplama, orta hız)
+  C:\SeismoPattern\app.py:905:        if HAS_CFF:
+  C:\SeismoPattern\app.py:906:            try:
+
+> C:\SeismoPattern\app.py:907:                cff = compute_cff_for_app(lat, lon, ref)
+  C:\SeismoPattern\app.py:908:                result["cff"] = {
+  C:\SeismoPattern\app.py:909:                    "cff_total": cff.get("cff_total"),
+  C:\SeismoPattern\app.py:910:                    "cff_n_sources": cff.get("cff_n_sources"),
+  C:\SeismoPattern\app.py:911:                    "cff_nearest_source_km": cff.get("cff_nearest_source_km"),
+  C:\SeismoPattern\app.py:912:                }
+  C:\SeismoPattern\app.py:913:            except Exception:
+  C:\SeismoPattern\app.py:914:                pass
+  C:\SeismoPattern\app.py:915:
+  C:\SeismoPattern\app.py:916:        # 5. GPS (cache'li, hızlı)
+  C:\SeismoPattern\app.py:917:        if HAS_GPS:
+  C:\SeismoPattern\app.py:918:            try:
+
+> C:\SeismoPattern\app.py:919:                gps = get_gps_info_for_app(lat, lon)
+  C:\SeismoPattern\app.py:920:                result["gps"] = {
+  C:\SeismoPattern\app.py:921:                    "gps_mean_vh_mm_yr": gps.get("gps_mean_vh_mm_yr"),
+  C:\SeismoPattern\app.py:922:                    "gps_strain_rate": gps.get("gps_strain_rate"),
+  C:\SeismoPattern\app.py:923:                    "gps_nearest_site": gps.get("gps_nearest_site"),
+  C:\SeismoPattern\app.py:924:                    "gps_nearest_dist_km": gps.get("gps_nearest_dist_km"),
+  C:\SeismoPattern\app.py:925:                }
+  C:\SeismoPattern\app.py:926:            except Exception:
+  C:\SeismoPattern\app.py:927:                pass
+  C:\SeismoPattern\app.py:928:
+  C:\SeismoPattern\app.py:929:        # 6. NLP (cache'li, hızlı)
+  C:\SeismoPattern\app.py:930:        if HAS_NLP:
+  C:\SeismoPattern\app.py:931:            try:
+
+> C:\SeismoPattern\app.py:932:                nlp = get_nlp_info_for_app(lat, lon)
+  C:\SeismoPattern\app.py:933:                result["nlp"] = nlp.get("summary")
+  C:\SeismoPattern\app.py:934:            except Exception:
+  C:\SeismoPattern\app.py:935:                pass
+  C:\SeismoPattern\app.py:936:
+  C:\SeismoPattern\app.py:937:        # 7. Bölge bağlamı
+
+> C:\SeismoPattern\app.py:938:        zone = get_zone_context(lat, lon)
+  C:\SeismoPattern\app.py:939:        if zone:
+  C:\SeismoPattern\app.py:940:            result["zone"] = {
+  C:\SeismoPattern\app.py:941:                "name": zone.get("name"),
+  C:\SeismoPattern\app.py:942:                "fault_name": zone.get("fault_name"),
+  C:\SeismoPattern\app.py:943:                "expected_mw": zone.get("expected_mw"),
+  C:\SeismoPattern\app.py:944:                "last_major": zone.get("last_major"),
+  C:\SeismoPattern\app.py:945:                "last_major_mw": zone.get("last_major_mw"),
+
+> C:\SeismoPattern\app.py:946:                "population_risk": zone.get("population_risk"),
+  C:\SeismoPattern\app.py:947:            }
+  C:\SeismoPattern\app.py:948:
+  C:\SeismoPattern\app.py:949:            try:
+  C:\SeismoPattern\app.py:950:                last_dt = datetime.strptime(zone["last_major"], "%Y-%m-%d")
+  C:\SeismoPattern\app.py:951:                yrs = (datetime.utcnow() - last_dt).days / 365.25
+  C:\SeismoPattern\app.py:952:                probs, phase, ratio = compute_poisson_probability(
+  C:\SeismoPattern\app.py:953:                    zone["recurrence_years"], yrs
+  C:\SeismoPattern\app.py:954:                )
+  C:\SeismoPattern\app.py:955:                result["zone"]["years_since"] = round(yrs, 1)
+  C:\SeismoPattern\app.py:956:                result["zone"]["phase"] = phase
+  C:\SeismoPattern\app.py:957:                result["zone"]["poisson"] = probs
+  C:\SeismoPattern\app.py:958:            except Exception:
+
+  C:\SeismoPattern\app.py:963:            try:
+  C:\SeismoPattern\app.py:964:                from survival_hazard_model import compute_long_term_score, compute_hazard_scores
+> C:\SeismoPattern\app.py:965:                lt = compute_long_term_score(zone, lat=lat, lon=lon)
+  C:\SeismoPattern\app.py:966:                result["long_term"] = {
+  C:\SeismoPattern\app.py:967:                    "score": lt.get("score"),
+  C:\SeismoPattern\app.py:968:                    "level": lt.get("level"),
+  C:\SeismoPattern\app.py:969:                    "factors": lt.get("factors", [])[:4],
+  C:\SeismoPattern\app.py:970:                }
+  C:\SeismoPattern\app.py:971:
+  C:\SeismoPattern\app.py:972:                st_for_hz = result.get("quality_adjusted", {"st_adjusted": 0, "confidence": "ORTA"})
+  C:\SeismoPattern\app.py:973:                hz = compute_hazard_scores(
+  C:\SeismoPattern\app.py:974:                    zone=zone,
+  C:\SeismoPattern\app.py:975:                    long_term=lt,
+  C:\SeismoPattern\app.py:976:                    short_term=st_for_hz,
+  C:\SeismoPattern\app.py:977:                    cff_info=result.get("cff"),
+
+  C:\SeismoPattern\app.py:1103:    if HAS_NLP:
+  C:\SeismoPattern\app.py:1104:        try:
+> C:\SeismoPattern\app.py:1105:            nlp = get_nlp_info_for_app(data.get("lat", 0), data.get("lon", 0))
+  C:\SeismoPattern\app.py:1106:            hist = nlp.get("historical", [])
+  C:\SeismoPattern\app.py:1107:            if hist:
+  C:\SeismoPattern\app.py:1108:                lines.append("")
+  C:\SeismoPattern\app.py:1109:                lines.append("TARIHSEL ONCU KAYITLARI:")
+  C:\SeismoPattern\app.py:1110:                for h in hist[:3]:
+  C:\SeismoPattern\app.py:1111:                    lines.append(f"  {h['event']} ({h['distance_km']} km)")
+  C:\SeismoPattern\app.py:1112:                    for p in h["precursors"]:
+  C:\SeismoPattern\app.py:1113:                        lines.append(f"    [{p['type']}] {p['detail']}")
+  C:\SeismoPattern\app.py:1114:                    lines.append(f"    Kaynak: {h['source']}")
+  C:\SeismoPattern\app.py:1115:        except Exception:
+  C:\SeismoPattern\app.py:1116:            pass
+  C:\SeismoPattern\app.py:1117:
+
+  C:\SeismoPattern\app.py:1162:def api_nlp():
+  C:\SeismoPattern\app.py:1163:    try:
+> C:\SeismoPattern\app.py:1164:        lat = float(request.args.get("lat", 0))
+  C:\SeismoPattern\app.py:1165:        lon = float(request.args.get("lon", 0))
+
+> C:\SeismoPattern\app.py:1166:        if lat == 0 and lon == 0:
+
+> C:\SeismoPattern\app.py:1167:            return jsonify({"error": "lat ve lon gerekli"}), 400
+  C:\SeismoPattern\app.py:1168:        if not HAS_NLP:
+  C:\SeismoPattern\app.py:1169:            return jsonify({"error": "NLP modulu yuklu degil"}), 500
+
+> C:\SeismoPattern\app.py:1170:        info = get_nlp_info_for_app(lat, lon)
+  C:\SeismoPattern\app.py:1171:        return jsonify(clean_nans(info))
+  C:\SeismoPattern\app.py:1172:    except Exception as e:
+  C:\SeismoPattern\app.py:1173:        return jsonify({"error": str(e)}), 500
+  C:\SeismoPattern\app.py:1174:    
+  C:\SeismoPattern\app.py:1175:# =========================================================
+  C:\SeismoPattern\app.py:1176:# HARITA
+  C:\SeismoPattern\app.py:1177:# =========================================================
+  C:\SeismoPattern\app.py:1178:
+  C:\SeismoPattern\app.py:1179:@app.route("/map")
+  C:\SeismoPattern\app.py:1180:def serve_map():
+  C:\SeismoPattern\app.py:1181:    map_path = Path("output/seismo_map.html")
+  C:\SeismoPattern\app.py:1182:    if not map_path.exists():
+
+  C:\SeismoPattern\app.py:1218:        conn = sqlite3.connect(str(db_path))
+  C:\SeismoPattern\app.py:1219:        rows = conn.execute("""
+> C:\SeismoPattern\app.py:1220:            SELECT zone_key, zone_name, lat, lon,
+  C:\SeismoPattern\app.py:1221:                   risk_score, risk_level, pattern_type,
+  C:\SeismoPattern\app.py:1222:                   n_events, b_value, quiescence, cff_total, gps_vh,
+  C:\SeismoPattern\app.py:1223:                   source, timestamp
+  C:\SeismoPattern\app.py:1224:            FROM scan_results
+  C:\SeismoPattern\app.py:1225:            WHERE id IN (SELECT MAX(id) FROM scan_results GROUP BY zone_key)
+  C:\SeismoPattern\app.py:1226:            ORDER BY risk_score DESC
+  C:\SeismoPattern\app.py:1227:        """).fetchall()
+  C:\SeismoPattern\app.py:1228:        conn.close()
+  C:\SeismoPattern\app.py:1229:        return jsonify([{
+
+> C:\SeismoPattern\app.py:1230:            "key":r[0],"name":r[1],"lat":r[2],"lon":r[3],
+  C:\SeismoPattern\app.py:1231:            "score":r[4],"level":r[5],"pattern":r[6],
+  C:\SeismoPattern\app.py:1232:            "n_events":r[7],"b_value":r[8],"quiescence":r[9],
+  C:\SeismoPattern\app.py:1233:            "cff":r[10],"gps_vh":r[11],"source":r[12],"timestamp":r[13]
+  C:\SeismoPattern\app.py:1234:        } for r in rows])
+  C:\SeismoPattern\app.py:1235:    except Exception as e:
+  C:\SeismoPattern\app.py:1236:        return jsonify([])
+  C:\SeismoPattern\app.py:1237:
+  C:\SeismoPattern\app.py:1238:
+  C:\SeismoPattern\app.py:1239:@app.route("/api/scored_events")
+  C:\SeismoPattern\app.py:1240:def api_scored_events():
+  C:\SeismoPattern\app.py:1241:    """Harita icin tarihsel skorlu olaylar."""
+  C:\SeismoPattern\app.py:1242:    try:
+
+  C:\SeismoPattern\app.py:1247:        if "risk_score" not in df.columns:
+  C:\SeismoPattern\app.py:1248:            return jsonify([])
+> C:\SeismoPattern\app.py:1249:        lat_col = next((c for c in ["lat","main_lat"] if c in df.columns), None)
+  C:\SeismoPattern\app.py:1250:        lon_col = next((c for c in ["lon","main_lon"] if c in df.columns), None)
+  C:\SeismoPattern\app.py:1251:        mw_col = next((c for c in ["mw","main_mw"] if c in df.columns), None)
+  C:\SeismoPattern\app.py:1252:        dt_col = next((c for c in ["datetime_utc","main_datetime_utc"] if c in df.columns), None)
+
+> C:\SeismoPattern\app.py:1253:        if not lat_col or not lon_col:
+  C:\SeismoPattern\app.py:1254:            return jsonify([])
+  C:\SeismoPattern\app.py:1255:        result = []
+  C:\SeismoPattern\app.py:1256:        for _, row in df.nlargest(200, "risk_score").iterrows():
+
+> C:\SeismoPattern\app.py:1257:            lat = row.get(lat_col)
+  C:\SeismoPattern\app.py:1258:            lon = row.get(lon_col)
+
+> C:\SeismoPattern\app.py:1259:            if pd.isna(lat) or pd.isna(lon): continue
+  C:\SeismoPattern\app.py:1260:            result.append({
+
+> C:\SeismoPattern\app.py:1261:                "lat":float(lat),"lon":float(lon),
+  C:\SeismoPattern\app.py:1262:                "score":float(row.get("risk_score",0)),
+  C:\SeismoPattern\app.py:1263:                "mw":float(row.get(mw_col,0)) if mw_col else 0,
+  C:\SeismoPattern\app.py:1264:                "date":str(row.get(dt_col,""))[:10] if dt_col else "",
+  C:\SeismoPattern\app.py:1265:            })
+  C:\SeismoPattern\app.py:1266:        return jsonify(result)
+  C:\SeismoPattern\app.py:1267:    except Exception:
+  C:\SeismoPattern\app.py:1268:        return jsonify([])
+  C:\SeismoPattern\app.py:1269:    
+  C:\SeismoPattern\app.py:1270:# =========================================================
+  C:\SeismoPattern\app.py:1271:# UYARI SISTEMI
+  C:\SeismoPattern\app.py:1272:# =========================================================
+  C:\SeismoPattern\app.py:1273:
+
+  C:\SeismoPattern\app.py:1316:def api_pdf():
+  C:\SeismoPattern\app.py:1317:    try:
+> C:\SeismoPattern\app.py:1318:        lat = float(request.args.get("lat", 0))
+  C:\SeismoPattern\app.py:1319:        lon = float(request.args.get("lon", 0))
+  C:\SeismoPattern\app.py:1320:        ref = request.args.get("ref_date")
+
+> C:\SeismoPattern\app.py:1321:        if lat == 0 and lon == 0:
+
+> C:\SeismoPattern\app.py:1322:            return jsonify({"error": "lat ve lon gerekli"}), 400
+  C:\SeismoPattern\app.py:1323:        if not HAS_PDF:
+  C:\SeismoPattern\app.py:1324:            return jsonify({"error": "PDF modulu yuklu degil"}), 500
+  C:\SeismoPattern\app.py:1325:
+  C:\SeismoPattern\app.py:1326:        # Cache'li veriyi kullan (tekrar ISC cekme)
+
+> C:\SeismoPattern\app.py:1327:        feats, meta = fetch_best(lat, lon, 300, 2.5, ref_date=ref)
+  C:\SeismoPattern\app.py:1328:
+
+> C:\SeismoPattern\app.py:1329:        path = generate_pdf_for_app(lat, lon, ref)
+  C:\SeismoPattern\app.py:1330:        return send_from_directory(
+  C:\SeismoPattern\app.py:1331:            str(Path(path).parent),
+  C:\SeismoPattern\app.py:1332:            Path(path).name,
+  C:\SeismoPattern\app.py:1333:            as_attachment=True
+  C:\SeismoPattern\app.py:1334:        )
+  C:\SeismoPattern\app.py:1335:    except Exception as e:
+  C:\SeismoPattern\app.py:1336:        return jsonify({"error": str(e)}), 500
+  C:\SeismoPattern\app.py:1337:    
+  C:\SeismoPattern\app.py:1338:# =========================================================
+  C:\SeismoPattern\app.py:1339:# API DOKUMANTASYONU / SWAGGER
+  C:\SeismoPattern\app.py:1340:# =========================================================
+  C:\SeismoPattern\app.py:1341:
+
+  C:\SeismoPattern\app.py:1418:                            "application/json": {
+  C:\SeismoPattern\app.py:1419:                                "example": {
+> C:\SeismoPattern\app.py:1420:                                    "lat": 40.77,
+  C:\SeismoPattern\app.py:1421:                                    "lon": 29.00,
+  C:\SeismoPattern\app.py:1422:                                    "radius_km": 300,
+  C:\SeismoPattern\app.py:1423:                                    "min_mag": 2.5
+  C:\SeismoPattern\app.py:1424:                                }
+  C:\SeismoPattern\app.py:1425:                            }
+  C:\SeismoPattern\app.py:1426:                        }
+  C:\SeismoPattern\app.py:1427:                    },
+  C:\SeismoPattern\app.py:1428:                    "responses": {
+  C:\SeismoPattern\app.py:1429:                        "200": {"description": "Canli analiz sonucu"}
+  C:\SeismoPattern\app.py:1430:                    }
+  C:\SeismoPattern\app.py:1431:                }
+  C:\SeismoPattern\app.py:1432:            },
+
+  C:\SeismoPattern\app.py:1439:                            "application/json": {
+  C:\SeismoPattern\app.py:1440:                                "example": {
+> C:\SeismoPattern\app.py:1441:                                    "lat": 38.30,
+  C:\SeismoPattern\app.py:1442:                                    "lon": 142.37,
+  C:\SeismoPattern\app.py:1443:                                    "radius_km": 300,
+  C:\SeismoPattern\app.py:1444:                                    "min_mag": 2.5,
+  C:\SeismoPattern\app.py:1445:                                    "ref_date": "2011-02-11"
+  C:\SeismoPattern\app.py:1446:                                }
+  C:\SeismoPattern\app.py:1447:                            }
+  C:\SeismoPattern\app.py:1448:                        }
+  C:\SeismoPattern\app.py:1449:                    },
+  C:\SeismoPattern\app.py:1450:                    "responses": {
+  C:\SeismoPattern\app.py:1451:                        "200": {"description": "Tarihsel analiz sonucu"}
+  C:\SeismoPattern\app.py:1452:                    }
+  C:\SeismoPattern\app.py:1453:                }
+
+  C:\SeismoPattern\app.py:1457:                    "summary": "Birlesik jeodinamik ozet",
+  C:\SeismoPattern\app.py:1458:                    "parameters": [
+> C:\SeismoPattern\app.py:1459:                        {"name": "lat", "in": "query", "required": True, "schema": {"type": "number"}},
+  C:\SeismoPattern\app.py:1460:                        {"name": "lon", "in": "query", "required": True, "schema": {"type": "number"}},
+  C:\SeismoPattern\app.py:1461:                        {"name": "ref_date", "in": "query", "required": False, "schema": {"type": "string"}}
+  C:\SeismoPattern\app.py:1462:                    ],
+  C:\SeismoPattern\app.py:1463:                    "responses": {
+  C:\SeismoPattern\app.py:1464:                        "200": {"description": "Sismik + Fay + CFF + GPS + NLP birlesik ozet"}
+  C:\SeismoPattern\app.py:1465:                    }
+  C:\SeismoPattern\app.py:1466:                }
+  C:\SeismoPattern\app.py:1467:            },
+  C:\SeismoPattern\app.py:1468:            "/api/faults": {
+  C:\SeismoPattern\app.py:1469:                "get": {
+  C:\SeismoPattern\app.py:1470:                    "summary": "Fay bilgisi",
+  C:\SeismoPattern\app.py:1471:                    "parameters": [
+
+> C:\SeismoPattern\app.py:1472:                        {"name": "lat", "in": "query", "required": True, "schema": {"type": "number"}},
+  C:\SeismoPattern\app.py:1473:                        {"name": "lon", "in": "query", "required": True, "schema": {"type": "number"}}
+  C:\SeismoPattern\app.py:1474:                    ],
+  C:\SeismoPattern\app.py:1475:                    "responses": {
+  C:\SeismoPattern\app.py:1476:                        "200": {"description": "En yakin faylar ve fay feature'lari"}
+  C:\SeismoPattern\app.py:1477:                    }
+  C:\SeismoPattern\app.py:1478:                }
+  C:\SeismoPattern\app.py:1479:            },
+  C:\SeismoPattern\app.py:1480:            "/api/cff": {
+  C:\SeismoPattern\app.py:1481:                "get": {
+  C:\SeismoPattern\app.py:1482:                    "summary": "Coulomb stres ozeti",
+  C:\SeismoPattern\app.py:1483:                    "parameters": [
+
+> C:\SeismoPattern\app.py:1484:                        {"name": "lat", "in": "query", "required": True, "schema": {"type": "number"}},
+  C:\SeismoPattern\app.py:1485:                        {"name": "lon", "in": "query", "required": True, "schema": {"type": "number"}},
+  C:\SeismoPattern\app.py:1486:                        {"name": "ref_date", "in": "query", "required": False, "schema": {"type": "string"}}
+  C:\SeismoPattern\app.py:1487:                    ],
+  C:\SeismoPattern\app.py:1488:                    "responses": {
+  C:\SeismoPattern\app.py:1489:                        "200": {"description": "Basitlestirilmis CFF sonucu"}
+  C:\SeismoPattern\app.py:1490:                    }
+  C:\SeismoPattern\app.py:1491:                }
+  C:\SeismoPattern\app.py:1492:            },
+  C:\SeismoPattern\app.py:1493:            "/api/gps": {
+  C:\SeismoPattern\app.py:1494:                "get": {
+  C:\SeismoPattern\app.py:1495:                    "summary": "GPS velocity / strain bilgisi",
+  C:\SeismoPattern\app.py:1496:                    "parameters": [
+
+> C:\SeismoPattern\app.py:1497:                        {"name": "lat", "in": "query", "required": True, "schema": {"type": "number"}},
+  C:\SeismoPattern\app.py:1498:                        {"name": "lon", "in": "query", "required": True, "schema": {"type": "number"}}
+  C:\SeismoPattern\app.py:1499:                    ],
+  C:\SeismoPattern\app.py:1500:                    "responses": {
+  C:\SeismoPattern\app.py:1501:                        "200": {"description": "Yakin GPS istasyonlari ve deformasyon ozeti"}
+  C:\SeismoPattern\app.py:1502:                    }
+  C:\SeismoPattern\app.py:1503:                }
+  C:\SeismoPattern\app.py:1504:            },
+  C:\SeismoPattern\app.py:1505:            "/api/nlp": {
+  C:\SeismoPattern\app.py:1506:                "get": {
+  C:\SeismoPattern\app.py:1507:                    "summary": "Tarihsel NLP precursor kayitlari",
+  C:\SeismoPattern\app.py:1508:                    "parameters": [
+
+> C:\SeismoPattern\app.py:1509:                        {"name": "lat", "in": "query", "required": True, "schema": {"type": "number"}},
+  C:\SeismoPattern\app.py:1510:                        {"name": "lon", "in": "query", "required": True, "schema": {"type": "number"}}
+  C:\SeismoPattern\app.py:1511:                    ],
+  C:\SeismoPattern\app.py:1512:                    "responses": {
+  C:\SeismoPattern\app.py:1513:                        "200": {"description": "Yakin tarihsel oncu kayitlari"}
+  C:\SeismoPattern\app.py:1514:                    }
+  C:\SeismoPattern\app.py:1515:                }
+  C:\SeismoPattern\app.py:1516:            },
+  C:\SeismoPattern\app.py:1517:            "/api/zones": {
+  C:\SeismoPattern\app.py:1518:                "get": {
+  C:\SeismoPattern\app.py:1519:                    "summary": "Bilinen riskli bolgeler veritabani",
+  C:\SeismoPattern\app.py:1520:                    "responses": {
+  C:\SeismoPattern\app.py:1521:                        "200": {"description": "25 bolgelik genisletilmis veritabani"}
+
+  C:\SeismoPattern\app.py:1559:                    "summary": "PDF rapor indir",
+  C:\SeismoPattern\app.py:1560:                    "parameters": [
+> C:\SeismoPattern\app.py:1561:                        {"name": "lat", "in": "query", "required": True, "schema": {"type": "number"}},
+  C:\SeismoPattern\app.py:1562:                        {"name": "lon", "in": "query", "required": True, "schema": {"type": "number"}},
+  C:\SeismoPattern\app.py:1563:                        {"name": "ref_date", "in": "query", "required": False, "schema": {"type": "string"}}
+  C:\SeismoPattern\app.py:1564:                    ],
+  C:\SeismoPattern\app.py:1565:                    "responses": {
+  C:\SeismoPattern\app.py:1566:                        "200": {"description": "PDF dosyasi"}
+  C:\SeismoPattern\app.py:1567:                    }
+  C:\SeismoPattern\app.py:1568:                }
+  C:\SeismoPattern\app.py:1569:            }
+  C:\SeismoPattern\app.py:1570:        }
+  C:\SeismoPattern\app.py:1571:    }
+  C:\SeismoPattern\app.py:1572:
+  C:\SeismoPattern\app.py:1573:
+
+  C:\SeismoPattern\app.py:1617:    """
+  C:\SeismoPattern\app.py:1618:    try:
+> C:\SeismoPattern\app.py:1619:        lat = float(request.args.get("lat", 0))
+  C:\SeismoPattern\app.py:1620:        lon = float(request.args.get("lon", 0))
+  C:\SeismoPattern\app.py:1621:
+
+> C:\SeismoPattern\app.py:1622:        if lat == 0 and lon == 0:
+
+> C:\SeismoPattern\app.py:1623:            return jsonify({"error": "lat ve lon gerekli"}), 400
+  C:\SeismoPattern\app.py:1624:
+
+> C:\SeismoPattern\app.py:1625:        feats, meta = fetch_best(lat, lon, 300, 2.5)
+  C:\SeismoPattern\app.py:1626:        if feats is None:
+  C:\SeismoPattern\app.py:1627:            return jsonify({"error": "Veri alinamadi"}), 400
+  C:\SeismoPattern\app.py:1628:
+  C:\SeismoPattern\app.py:1629:        # Gercek bootstrap belirsizligi
+  C:\SeismoPattern\app.py:1630:        try:
+  C:\SeismoPattern\app.py:1631:            from bootstrap_uncertainty import predict_with_uncertainty
+  C:\SeismoPattern\app.py:1632:        except Exception as e:
+  C:\SeismoPattern\app.py:1633:            return jsonify({
+  C:\SeismoPattern\app.py:1634:                "error": f"bootstrap_uncertainty import hatasi: {e}"
+  C:\SeismoPattern\app.py:1635:            }), 500
+  C:\SeismoPattern\app.py:1636:
+  C:\SeismoPattern\app.py:1637:        result = predict_with_uncertainty(feats)
+
+  C:\SeismoPattern\app.py:1641:
+  C:\SeismoPattern\app.py:1642:        # Meta bilgi ekle
+> C:\SeismoPattern\app.py:1643:        result["lat"] = lat
+  C:\SeismoPattern\app.py:1644:        result["lon"] = lon
+  C:\SeismoPattern\app.py:1645:        result["n_events"] = meta.get("n_total")
+  C:\SeismoPattern\app.py:1646:
+  C:\SeismoPattern\app.py:1647:        raw_source = meta.get("source")
+  C:\SeismoPattern\app.py:1648:        cache_flag = bool(meta.get("cache", False))
+  C:\SeismoPattern\app.py:1649:
+  C:\SeismoPattern\app.py:1650:        # Tutarlilik: source="cache" ise cache de True olmali
+  C:\SeismoPattern\app.py:1651:        if isinstance(raw_source, str) and raw_source.strip().lower() == "cache":
+  C:\SeismoPattern\app.py:1652:            cache_flag = True
+  C:\SeismoPattern\app.py:1653:
+  C:\SeismoPattern\app.py:1654:        result["source"] = raw_source
+  C:\SeismoPattern\app.py:1655:        result["cache"] = cache_flag
+
+  C:\SeismoPattern\app.py:1693:    try:
+  C:\SeismoPattern\app.py:1694:        zone_key = request.args.get("zone")
+> C:\SeismoPattern\app.py:1695:        lat = request.args.get("lat")
+  C:\SeismoPattern\app.py:1696:        lon = request.args.get("lon")
+  C:\SeismoPattern\app.py:1697:        ref = request.args.get("ref_date")
+  C:\SeismoPattern\app.py:1698:
+  C:\SeismoPattern\app.py:1699:        if not HAS_DUAL_RISK:
+  C:\SeismoPattern\app.py:1700:            return jsonify({"error": "Dual risk modulu yuklu degil"}), 500
+  C:\SeismoPattern\app.py:1701:
+  C:\SeismoPattern\app.py:1702:        if zone_key:
+  C:\SeismoPattern\app.py:1703:            result = dr_analyze_zone(zone_key=zone_key, ref_date=ref)
+
+> C:\SeismoPattern\app.py:1704:        elif lat and lon:
+
+> C:\SeismoPattern\app.py:1705:            result = dr_analyze_zone(lat=float(lat), lon=float(lon),
+  C:\SeismoPattern\app.py:1706:                                     ref_date=ref)
+  C:\SeismoPattern\app.py:1707:        else:
+
+> C:\SeismoPattern\app.py:1708:            return jsonify({"error": "zone veya lat/lon gerekli"}), 400
+  C:\SeismoPattern\app.py:1709:
+  C:\SeismoPattern\app.py:1710:        return jsonify(result)
+  C:\SeismoPattern\app.py:1711:    except Exception as e:
+  C:\SeismoPattern\app.py:1712:        return jsonify({"error": str(e)}), 500
+  C:\SeismoPattern\app.py:1713:
+  C:\SeismoPattern\app.py:1714:
+  C:\SeismoPattern\app.py:1715:@app.route("/api/dual_risk_table")
+  C:\SeismoPattern\app.py:1716:def api_dual_risk_table():
+  C:\SeismoPattern\app.py:1717:    """Tüm bölgeler için dual risk tablosu."""
+  C:\SeismoPattern\app.py:1718:    try:
+  C:\SeismoPattern\app.py:1719:        csv_path = Path("output/dual_risk/dual_risk_table.csv")
+  C:\SeismoPattern\app.py:1720:        if not csv_path.exists():
+
+  C:\SeismoPattern\app.py:1750:    """Magnitude-free tahmin (bolge imzasi azaltilmis)."""
+  C:\SeismoPattern\app.py:1751:    try:
+> C:\SeismoPattern\app.py:1752:        lat = float(request.args.get("lat", 0))
+  C:\SeismoPattern\app.py:1753:        lon = float(request.args.get("lon", 0))
+
+> C:\SeismoPattern\app.py:1754:        if lat == 0 and lon == 0:
+
+> C:\SeismoPattern\app.py:1755:            return jsonify({"error": "lat ve lon gerekli"}), 400
+  C:\SeismoPattern\app.py:1756:        if _DEBIASED_MODEL is None:
+  C:\SeismoPattern\app.py:1757:            return jsonify({"error": "Debiased model yuklu degil"}), 500
+  C:\SeismoPattern\app.py:1758:
+
+> C:\SeismoPattern\app.py:1759:        feats, meta = fetch_best(lat, lon, 300, 2.5)
+  C:\SeismoPattern\app.py:1760:        if feats is None:
+  C:\SeismoPattern\app.py:1761:            return jsonify({"error": meta}), 400
+  C:\SeismoPattern\app.py:1762:
+  C:\SeismoPattern\app.py:1763:        row = add_derived(feats)
+  C:\SeismoPattern\app.py:1764:        x = pd.DataFrame([{f: row.get(f, np.nan) for f in _DEBIASED_FEATS}])
+  C:\SeismoPattern\app.py:1765:        score = float(_DEBIASED_MODEL.predict_proba(x)[0, 1])
+  C:\SeismoPattern\app.py:1766:
+  C:\SeismoPattern\app.py:1767:        return jsonify(clean_nans({
+  C:\SeismoPattern\app.py:1768:            "debiased_score": round(score, 4),
+  C:\SeismoPattern\app.py:1769:            "debiased_level": risk_level(score) if score >= 0.75 else
+  C:\SeismoPattern\app.py:1770:                             "YUKSEK" if score >= 0.60 else
+  C:\SeismoPattern\app.py:1771:                             "ORTA" if score >= 0.45 else
+
+  C:\SeismoPattern\app.py:1792:def api_quality_risk():
+  C:\SeismoPattern\app.py:1793:    try:
+> C:\SeismoPattern\app.py:1794:        lat = float(request.args.get("lat", 0))
+  C:\SeismoPattern\app.py:1795:        lon = float(request.args.get("lon", 0))
+  C:\SeismoPattern\app.py:1796:        ref = request.args.get("ref_date")
+  C:\SeismoPattern\app.py:1797:        lt = request.args.get("lt_score")
+  C:\SeismoPattern\app.py:1798:        lt = float(lt) if lt else None
+  C:\SeismoPattern\app.py:1799:
+
+> C:\SeismoPattern\app.py:1800:        if lat == 0 and lon == 0:
+
+> C:\SeismoPattern\app.py:1801:            return jsonify({"error": "lat ve lon gerekli"}), 400
+  C:\SeismoPattern\app.py:1802:        if not HAS_QAR:
+  C:\SeismoPattern\app.py:1803:            return jsonify({"error": "Quality risk modulu yuklu degil"}), 500
+  C:\SeismoPattern\app.py:1804:
+
+> C:\SeismoPattern\app.py:1805:        result = get_adjusted_risk_for_app(lat, lon, ref, lt)
+  C:\SeismoPattern\app.py:1806:        return jsonify(clean_nans(result))
+  C:\SeismoPattern\app.py:1807:    except Exception as e:
+  C:\SeismoPattern\app.py:1808:        return jsonify({"error": str(e)}), 500
+  C:\SeismoPattern\app.py:1809:
+  C:\SeismoPattern\app.py:1810:# =========================================================
+  C:\SeismoPattern\app.py:1811:# SURVIVAL HAZARD API
+  C:\SeismoPattern\app.py:1812:# =========================================================
+  C:\SeismoPattern\app.py:1813:
+  C:\SeismoPattern\app.py:1814:try:
+  C:\SeismoPattern\app.py:1815:    from survival_hazard_model import analyze_hazard
+  C:\SeismoPattern\app.py:1816:    HAS_HAZARD_API = True
+  C:\SeismoPattern\app.py:1817:    print("  Survival hazard modulu yuklendi")
+
+  C:\SeismoPattern\app.py:1824:    try:
+  C:\SeismoPattern\app.py:1825:        zone_key = request.args.get("zone")
+> C:\SeismoPattern\app.py:1826:        lat = request.args.get("lat")
+  C:\SeismoPattern\app.py:1827:        lon = request.args.get("lon")
+  C:\SeismoPattern\app.py:1828:        ref = request.args.get("ref_date")
+  C:\SeismoPattern\app.py:1829:
+  C:\SeismoPattern\app.py:1830:        if not HAS_HAZARD_API:
+  C:\SeismoPattern\app.py:1831:            return jsonify({"error": "Hazard modulu yuklu degil"}), 500
+  C:\SeismoPattern\app.py:1832:
+  C:\SeismoPattern\app.py:1833:        if zone_key:
+  C:\SeismoPattern\app.py:1834:            result = analyze_hazard(zone_key=zone_key, ref_date=ref)
+
+> C:\SeismoPattern\app.py:1835:        elif lat and lon:
+
+> C:\SeismoPattern\app.py:1836:            result = analyze_hazard(lat=float(lat), lon=float(lon), ref_date=ref)
+  C:\SeismoPattern\app.py:1837:        else:
+
+> C:\SeismoPattern\app.py:1838:            return jsonify({"error": "zone veya lat/lon gerekli"}), 400
+  C:\SeismoPattern\app.py:1839:
+  C:\SeismoPattern\app.py:1840:        # Sadece ozet dondur (tam JSON cok buyuk)
+  C:\SeismoPattern\app.py:1841:        hz = result.get("hazards", {})
+  C:\SeismoPattern\app.py:1842:        lt = result.get("long_term", {})
+  C:\SeismoPattern\app.py:1843:        st = result.get("short_term", {})
+  C:\SeismoPattern\app.py:1844:        z = result.get("zone", {})
+  C:\SeismoPattern\app.py:1845:
+  C:\SeismoPattern\app.py:1846:        return jsonify(clean_nans({
+  C:\SeismoPattern\app.py:1847:            "zone": z.get("name"),
+  C:\SeismoPattern\app.py:1848:            "long_term": {
+  C:\SeismoPattern\app.py:1849:                "score": lt.get("score"),
+  C:\SeismoPattern\app.py:1850:                "level": lt.get("level"),
+
+---- PATTERN: lon ----
+  C:\SeismoPattern\app.py:147:
+  C:\SeismoPattern\app.py:148:
+> C:\SeismoPattern\app.py:149:def haversine_km(lat1, lon1, lat2, lon2):
+
+> C:\SeismoPattern\app.py:150:    lat1, lon1, lat2, lon2 = map(math.radians, [lat1, lon1, lat2, lon2])
+
+> C:\SeismoPattern\app.py:151:    dlat, dlon = lat2 - lat1, lon2 - lon1
+
+> C:\SeismoPattern\app.py:152:    a = math.sin(dlat / 2) ** 2 + math.cos(lat1) * math.cos(lat2) * math.sin(dlon / 2) ** 2
+  C:\SeismoPattern\app.py:153:    return 6371.0 * 2 * math.asin(math.sqrt(a))
+  C:\SeismoPattern\app.py:154:
+  C:\SeismoPattern\app.py:155:
+  C:\SeismoPattern\app.py:156:def rule_based_type(r):
+  C:\SeismoPattern\app.py:157:    qr = r.get("quiescence_ratio")
+  C:\SeismoPattern\app.py:158:    acc = r.get("accel_90d")
+  C:\SeismoPattern\app.py:159:    n3 = r.get("w3_n_events", 0) or 0
+  C:\SeismoPattern\app.py:160:
+  C:\SeismoPattern\app.py:161:    if qr is None or pd.isna(qr) or n3 < 3:
+  C:\SeismoPattern\app.py:162:        return "TIP_C"
+  C:\SeismoPattern\app.py:163:    if qr < 0.5:
+  C:\SeismoPattern\app.py:164:        return "TIP_B"
+
+  C:\SeismoPattern\app.py:293:    parts = []
+  C:\SeismoPattern\app.py:294:    if pt == "TIP_A":
+> C:\SeismoPattern\app.py:295:        parts.append("Aktivasyon sablonu tespit edildi")
+  C:\SeismoPattern\app.py:296:    elif pt == "TIP_B":
+
+> C:\SeismoPattern\app.py:297:        parts.append("Sismik sessizlik sablonu tespit edildi")
+  C:\SeismoPattern\app.py:298:    else:
+
+> C:\SeismoPattern\app.py:299:        parts.append("Belirsiz sablon")
+  C:\SeismoPattern\app.py:300:
+  C:\SeismoPattern\app.py:301:    qr = row.get("quiescence_ratio")
+  C:\SeismoPattern\app.py:302:    if qr is not None and not pd.isna(qr):
+  C:\SeismoPattern\app.py:303:        if qr < 0.5:
+  C:\SeismoPattern\app.py:304:            parts.append(f"Aktivite onceki doneme gore %{(1-qr)*100:.0f} azaldi")
+  C:\SeismoPattern\app.py:305:        elif qr > 1.5:
+  C:\SeismoPattern\app.py:306:            parts.append(f"Aktivite onceki doneme gore %{(qr-1)*100:.0f} artti")
+  C:\SeismoPattern\app.py:307:
+  C:\SeismoPattern\app.py:308:    b1 = row.get("w1_b_value")
+  C:\SeismoPattern\app.py:309:    b3 = row.get("w3_b_value")
+  C:\SeismoPattern\app.py:310:    if b1 is not None and b3 is not None and not pd.isna(b1) and not pd.isna(b3):
+  C:\SeismoPattern\app.py:311:        b1f = float(b1)
+
+  C:\SeismoPattern\app.py:340:
+  C:\SeismoPattern\app.py:341:
+> C:\SeismoPattern\app.py:342:def get_zone_context(lat, lon):
+  C:\SeismoPattern\app.py:343:    best = None
+  C:\SeismoPattern\app.py:344:    best_dist = 999999
+  C:\SeismoPattern\app.py:345:    for key, z in KNOWN_ZONES.items():
+
+> C:\SeismoPattern\app.py:346:        d = haversine_km(lat, lon, z["lat"], z["lon"])
+  C:\SeismoPattern\app.py:347:        if d < best_dist and d < 500:
+  C:\SeismoPattern\app.py:348:            best = dict(z)
+  C:\SeismoPattern\app.py:349:            best["key"] = key
+  C:\SeismoPattern\app.py:350:            best_dist = d
+  C:\SeismoPattern\app.py:351:    return best
+  C:\SeismoPattern\app.py:352:
+  C:\SeismoPattern\app.py:353:
+  C:\SeismoPattern\app.py:354:def compute_poisson_probability(recurrence_years, years_since_last):
+  C:\SeismoPattern\app.py:355:    lam = 1.0 / recurrence_years
+  C:\SeismoPattern\app.py:356:    probs = {}
+  C:\SeismoPattern\app.py:357:    for window in [1, 5, 10, 30, 50]:
+  C:\SeismoPattern\app.py:358:        probs[f"{window}y"] = round((1 - math.exp(-lam * window)) * 100, 1)
+
+  C:\SeismoPattern\app.py:397:
+  C:\SeismoPattern\app.py:398:    if pt == "TIP_A":
+> C:\SeismoPattern\app.py:399:        lines.append("Sablon: AKTIVASYON")
+  C:\SeismoPattern\app.py:400:        lines.append("Son donemde aktivite artis egiliminde.")
+  C:\SeismoPattern\app.py:401:    elif pt == "TIP_B":
+
+> C:\SeismoPattern\app.py:402:        lines.append("Sablon: SISMİK SESSIZLIK")
+  C:\SeismoPattern\app.py:403:        lines.append("Son donemde aktivite azalmis, fay kilitleniyor olabilir.")
+  C:\SeismoPattern\app.py:404:    else:
+
+> C:\SeismoPattern\app.py:405:        lines.append("Sablon: BELIRSIZ")
+  C:\SeismoPattern\app.py:406:        lines.append("Yeterli veya net oruntu yok.")
+  C:\SeismoPattern\app.py:407:
+  C:\SeismoPattern\app.py:408:    lines.append("")
+  C:\SeismoPattern\app.py:409:
+  C:\SeismoPattern\app.py:410:    qr = feats.get("quiescence_ratio")
+  C:\SeismoPattern\app.py:411:    if qr is not None:
+  C:\SeismoPattern\app.py:412:        if qr < 0.5:
+  C:\SeismoPattern\app.py:413:            lines.append(f"Quiescence: son 1 yilda aktivite % {round((1-qr)*100)} azalma")
+  C:\SeismoPattern\app.py:414:        elif qr > 1.5:
+  C:\SeismoPattern\app.py:415:            lines.append(f"Quiescence: son 1 yilda aktivite % {round((qr-1)*100)} artis")
+  C:\SeismoPattern\app.py:416:
+  C:\SeismoPattern\app.py:417:    b1 = feats.get("w1_b_value")
+
+  C:\SeismoPattern\app.py:470:
+  C:\SeismoPattern\app.py:471:
+> C:\SeismoPattern\app.py:472:def _query_cache_key(lat, lon, radius_km, min_mag, ref_date):
+
+> C:\SeismoPattern\app.py:473:    return f"{lat:.3f}_{lon:.3f}_{radius_km}_{min_mag}_{ref_date or 'now'}"
+  C:\SeismoPattern\app.py:474:
+  C:\SeismoPattern\app.py:475:
+
+> C:\SeismoPattern\app.py:476:def fetch_best(lat, lon, radius_km=300, min_mag=2.5, ref_date=None):
+  C:\SeismoPattern\app.py:477:    """
+  C:\SeismoPattern\app.py:478:    ISC+USGS hibrit, cache destekli.
+  C:\SeismoPattern\app.py:479:    Aynı sorgu tekrar gelirse direkt RAM cache'ten dön.
+  C:\SeismoPattern\app.py:480:    """
+  C:\SeismoPattern\app.py:481:    import time
+  C:\SeismoPattern\app.py:482:
+
+> C:\SeismoPattern\app.py:483:    key = _query_cache_key(lat, lon, radius_km, min_mag, ref_date)
+  C:\SeismoPattern\app.py:484:    now_ts = time.time()
+  C:\SeismoPattern\app.py:485:
+  C:\SeismoPattern\app.py:486:    # 1) RAM cache kontrol
+  C:\SeismoPattern\app.py:487:    if key in _QUERY_CACHE:
+  C:\SeismoPattern\app.py:488:        ts, feats, meta = _QUERY_CACHE[key]
+  C:\SeismoPattern\app.py:489:        if ref_date or (now_ts - ts) < _QUERY_CACHE_TTL:
+  C:\SeismoPattern\app.py:490:            meta2 = dict(meta)
+  C:\SeismoPattern\app.py:491:            meta2["cache"] = True
+  C:\SeismoPattern\app.py:492:            meta2["cache_age_sec"] = int(now_ts - ts)
+  C:\SeismoPattern\app.py:493:            return feats, meta2
+  C:\SeismoPattern\app.py:494:
+  C:\SeismoPattern\app.py:495:    # 2) ISC+USGS dene
+
+  C:\SeismoPattern\app.py:498:            # isc_fetch_v2 cache kullanabilsin diye sentetik event_id ver
+  C:\SeismoPattern\app.py:499:            synthetic_id = (
+> C:\SeismoPattern\app.py:500:                f"live_{lat:.3f}_{lon:.3f}_{radius_km}_{min_mag}_{ref_date or 'now'}"
+  C:\SeismoPattern\app.py:501:                .replace("-", "m")
+  C:\SeismoPattern\app.py:502:                .replace(".", "p")
+  C:\SeismoPattern\app.py:503:            )
+  C:\SeismoPattern\app.py:504:
+  C:\SeismoPattern\app.py:505:            feats, meta, err = isc_fetch_analyze(
+
+> C:\SeismoPattern\app.py:506:                lat, lon,
+  C:\SeismoPattern\app.py:507:                radius_km=radius_km,
+  C:\SeismoPattern\app.py:508:                min_mag=min_mag,
+  C:\SeismoPattern\app.py:509:                ref_date=ref_date,
+  C:\SeismoPattern\app.py:510:                event_id=synthetic_id,
+  C:\SeismoPattern\app.py:511:                use_cache=True
+  C:\SeismoPattern\app.py:512:            )
+  C:\SeismoPattern\app.py:513:
+  C:\SeismoPattern\app.py:514:            if feats is not None:
+  C:\SeismoPattern\app.py:515:                meta = dict(meta)
+  C:\SeismoPattern\app.py:516:                meta["cache"] = False
+  C:\SeismoPattern\app.py:517:                _QUERY_CACHE[key] = (now_ts, feats, meta)
+  C:\SeismoPattern\app.py:518:                return feats, meta
+
+  C:\SeismoPattern\app.py:531:        "endtime": end.strftime("%Y-%m-%dT%H:%M:%S"),
+  C:\SeismoPattern\app.py:532:        "latitude": lat,
+> C:\SeismoPattern\app.py:533:        "longitude": lon,
+  C:\SeismoPattern\app.py:534:        "maxradiuskm": radius_km,
+  C:\SeismoPattern\app.py:535:        "minmagnitude": min_mag,
+  C:\SeismoPattern\app.py:536:        "orderby": "time-asc",
+  C:\SeismoPattern\app.py:537:        "limit": 10000,
+  C:\SeismoPattern\app.py:538:    }
+  C:\SeismoPattern\app.py:539:
+  C:\SeismoPattern\app.py:540:    resp = requests.get(url, params=params, timeout=30)
+  C:\SeismoPattern\app.py:541:    resp.raise_for_status()
+  C:\SeismoPattern\app.py:542:    data = resp.json()
+  C:\SeismoPattern\app.py:543:
+  C:\SeismoPattern\app.py:544:    fs = data.get("features", [])
+  C:\SeismoPattern\app.py:545:    if not fs:
+
+  C:\SeismoPattern\app.py:554:            "depth_km": g[2],
+  C:\SeismoPattern\app.py:555:            "lat": g[1],
+> C:\SeismoPattern\app.py:556:            "lon": g[0],
+  C:\SeismoPattern\app.py:557:            "source": "USGS"
+  C:\SeismoPattern\app.py:558:        })
+  C:\SeismoPattern\app.py:559:
+  C:\SeismoPattern\app.py:560:    df = pd.DataFrame(recs).dropna(subset=["time", "magnitude"])
+  C:\SeismoPattern\app.py:561:    if len(df) == 0:
+  C:\SeismoPattern\app.py:562:        return None, "Veri bulunamadi"
+  C:\SeismoPattern\app.py:563:
+  C:\SeismoPattern\app.py:564:    df["days"] = (end - df["time"]).dt.total_seconds() / 86400.0
+  C:\SeismoPattern\app.py:565:    w1 = df[df["days"] <= 365]
+  C:\SeismoPattern\app.py:566:    w2 = df[(df["days"] > 365) & (df["days"] <= 730)]
+  C:\SeismoPattern\app.py:567:    w3 = df[df["days"] > 730]
+  C:\SeismoPattern\app.py:568:    c0, c1, c2 = len(w1), len(w2), len(w3)
+
+  C:\SeismoPattern\app.py:696:        b = request.get_json(force=True)
+  C:\SeismoPattern\app.py:697:        lat = float(b["lat"])
+> C:\SeismoPattern\app.py:698:        lon = float(b["lon"])
+  C:\SeismoPattern\app.py:699:        feats, meta = fetch_best(
+
+> C:\SeismoPattern\app.py:700:            lat, lon,
+  C:\SeismoPattern\app.py:701:            float(b.get("radius_km", 300)),
+  C:\SeismoPattern\app.py:702:            float(b.get("min_mag", 2.5))
+  C:\SeismoPattern\app.py:703:        )
+  C:\SeismoPattern\app.py:704:        if feats is None:
+  C:\SeismoPattern\app.py:705:            return jsonify({"error": meta}), 400
+  C:\SeismoPattern\app.py:706:
+  C:\SeismoPattern\app.py:707:        result = predict_risk(feats, MODELS, FL)
+  C:\SeismoPattern\app.py:708:        result["meta"] = meta
+  C:\SeismoPattern\app.py:709:        result["features"] = feats
+
+> C:\SeismoPattern\app.py:710:        zone = get_zone_context(lat, lon)
+  C:\SeismoPattern\app.py:711:        result["explanation"] = build_explanation(result, feats, meta, zone)
+  C:\SeismoPattern\app.py:712:
+  C:\SeismoPattern\app.py:713:        return jsonify(clean_nans(result))
+  C:\SeismoPattern\app.py:714:    except Exception as e:
+  C:\SeismoPattern\app.py:715:        return jsonify({"error": str(e)}), 500
+  C:\SeismoPattern\app.py:716:
+  C:\SeismoPattern\app.py:717:
+  C:\SeismoPattern\app.py:718:@app.route("/api/historical", methods=["POST"])
+  C:\SeismoPattern\app.py:719:def api_historical():
+  C:\SeismoPattern\app.py:720:    try:
+  C:\SeismoPattern\app.py:721:        b = request.get_json(force=True)
+  C:\SeismoPattern\app.py:722:        lat = float(b["lat"])
+
+> C:\SeismoPattern\app.py:723:        lon = float(b["lon"])
+  C:\SeismoPattern\app.py:724:        ref_date = b.get("ref_date")
+  C:\SeismoPattern\app.py:725:        if not ref_date:
+  C:\SeismoPattern\app.py:726:            return jsonify({"error": "ref_date gerekli"}), 400
+  C:\SeismoPattern\app.py:727:
+  C:\SeismoPattern\app.py:728:        feats, meta = fetch_best(
+
+> C:\SeismoPattern\app.py:729:            lat, lon,
+  C:\SeismoPattern\app.py:730:            float(b.get("radius_km", 300)),
+  C:\SeismoPattern\app.py:731:            float(b.get("min_mag", 2.5)),
+  C:\SeismoPattern\app.py:732:            ref_date=ref_date
+  C:\SeismoPattern\app.py:733:        )
+  C:\SeismoPattern\app.py:734:        if feats is None:
+  C:\SeismoPattern\app.py:735:            return jsonify({"error": meta}), 400
+  C:\SeismoPattern\app.py:736:
+  C:\SeismoPattern\app.py:737:        result = predict_risk(feats, MODELS, FL)
+  C:\SeismoPattern\app.py:738:        result["meta"] = meta
+  C:\SeismoPattern\app.py:739:        result["features"] = feats
+
+> C:\SeismoPattern\app.py:740:        zone = get_zone_context(lat, lon)
+  C:\SeismoPattern\app.py:741:        result["explanation"] = build_explanation(result, feats, meta, zone)
+  C:\SeismoPattern\app.py:742:
+  C:\SeismoPattern\app.py:743:        return jsonify(clean_nans(result))
+  C:\SeismoPattern\app.py:744:    except Exception as e:
+  C:\SeismoPattern\app.py:745:        return jsonify({"error": str(e)}), 500
+  C:\SeismoPattern\app.py:746:
+  C:\SeismoPattern\app.py:747:
+  C:\SeismoPattern\app.py:748:@app.route("/api/zones")
+  C:\SeismoPattern\app.py:749:def api_zones():
+  C:\SeismoPattern\app.py:750:    return jsonify(clean_nans(KNOWN_ZONES))
+  C:\SeismoPattern\app.py:751:
+  C:\SeismoPattern\app.py:752:
+
+  C:\SeismoPattern\app.py:779:    try:
+  C:\SeismoPattern\app.py:780:        lat = float(request.args.get("lat", 0))
+> C:\SeismoPattern\app.py:781:        lon = float(request.args.get("lon", 0))
+
+> C:\SeismoPattern\app.py:782:        if lat == 0 and lon == 0:
+
+> C:\SeismoPattern\app.py:783:            return jsonify({"error": "lat ve lon gerekli"}), 400
+  C:\SeismoPattern\app.py:784:        if not HAS_FAULTS:
+  C:\SeismoPattern\app.py:785:            return jsonify({"error": "Fay veritabani yuklu degil"}), 500
+
+> C:\SeismoPattern\app.py:786:        info = get_fault_info_for_app(lat, lon)
+  C:\SeismoPattern\app.py:787:        return jsonify(clean_nans(info))
+  C:\SeismoPattern\app.py:788:    except Exception as e:
+  C:\SeismoPattern\app.py:789:        return jsonify({"error": str(e)}), 500
+  C:\SeismoPattern\app.py:790:    
+  C:\SeismoPattern\app.py:791:# =========================================================
+  C:\SeismoPattern\app.py:792:# COULOMB STRES
+  C:\SeismoPattern\app.py:793:# =========================================================
+  C:\SeismoPattern\app.py:794:
+  C:\SeismoPattern\app.py:795:try:
+  C:\SeismoPattern\app.py:796:    from coulomb_simple import compute_cff_for_app
+  C:\SeismoPattern\app.py:797:    HAS_CFF = True
+  C:\SeismoPattern\app.py:798:except Exception:
+
+  C:\SeismoPattern\app.py:804:    try:
+  C:\SeismoPattern\app.py:805:        lat = float(request.args.get("lat", 0))
+> C:\SeismoPattern\app.py:806:        lon = float(request.args.get("lon", 0))
+  C:\SeismoPattern\app.py:807:        ref = request.args.get("ref_date")
+
+> C:\SeismoPattern\app.py:808:        if lat == 0 and lon == 0:
+
+> C:\SeismoPattern\app.py:809:            return jsonify({"error": "lat ve lon gerekli"}), 400
+  C:\SeismoPattern\app.py:810:        if not HAS_CFF:
+  C:\SeismoPattern\app.py:811:            return jsonify({"error": "CFF modulu yuklu degil"}), 500
+
+> C:\SeismoPattern\app.py:812:        result = compute_cff_for_app(lat, lon, ref)
+  C:\SeismoPattern\app.py:813:        return jsonify(clean_nans(result))
+  C:\SeismoPattern\app.py:814:    except Exception as e:
+  C:\SeismoPattern\app.py:815:        return jsonify({"error": str(e)}), 500
+  C:\SeismoPattern\app.py:816:    
+  C:\SeismoPattern\app.py:817:# =========================================================
+  C:\SeismoPattern\app.py:818:# GPS VELOCITY
+  C:\SeismoPattern\app.py:819:# =========================================================
+  C:\SeismoPattern\app.py:820:
+  C:\SeismoPattern\app.py:821:try:
+  C:\SeismoPattern\app.py:822:    from gps_velocity import get_gps_info_for_app, get_gps_db
+  C:\SeismoPattern\app.py:823:    _gps_db = get_gps_db()
+  C:\SeismoPattern\app.py:824:    HAS_GPS = len(_gps_db.stations) > 0
+
+  C:\SeismoPattern\app.py:832:    try:
+  C:\SeismoPattern\app.py:833:        lat = float(request.args.get("lat", 0))
+> C:\SeismoPattern\app.py:834:        lon = float(request.args.get("lon", 0))
+
+> C:\SeismoPattern\app.py:835:        if lat == 0 and lon == 0:
+
+> C:\SeismoPattern\app.py:836:            return jsonify({"error": "lat ve lon gerekli"}), 400
+  C:\SeismoPattern\app.py:837:        if not HAS_GPS:
+  C:\SeismoPattern\app.py:838:            return jsonify({"error": "GPS veritabani yuklu degil"}), 500
+
+> C:\SeismoPattern\app.py:839:        info = get_gps_info_for_app(lat, lon)
+  C:\SeismoPattern\app.py:840:        return jsonify(clean_nans(info))
+  C:\SeismoPattern\app.py:841:    except Exception as e:
+  C:\SeismoPattern\app.py:842:        return jsonify({"error": str(e)}), 500
+  C:\SeismoPattern\app.py:843:
+  C:\SeismoPattern\app.py:844:
+  C:\SeismoPattern\app.py:845:# =========================================================
+  C:\SeismoPattern\app.py:846:# BIRLESIK JEODINAMIK OZET
+  C:\SeismoPattern\app.py:847:# =========================================================
+  C:\SeismoPattern\app.py:848:
+  C:\SeismoPattern\app.py:849:@app.route("/api/geodynamic")
+  C:\SeismoPattern\app.py:850:def api_geodynamic():
+  C:\SeismoPattern\app.py:851:    """
+
+  C:\SeismoPattern\app.py:858:    try:
+  C:\SeismoPattern\app.py:859:        lat = float(request.args.get("lat", 0))
+> C:\SeismoPattern\app.py:860:        lon = float(request.args.get("lon", 0))
+  C:\SeismoPattern\app.py:861:        ref = request.args.get("ref_date")
+
+> C:\SeismoPattern\app.py:862:        if lat == 0 and lon == 0:
+
+> C:\SeismoPattern\app.py:863:            return jsonify({"error": "lat ve lon gerekli"}), 400
+  C:\SeismoPattern\app.py:864:
+
+> C:\SeismoPattern\app.py:865:        result = {"lat": lat, "lon": lon, "ref_date": ref}
+  C:\SeismoPattern\app.py:866:
+  C:\SeismoPattern\app.py:867:        # 1. Sismik risk (ISC+USGS, cache'li)
+
+> C:\SeismoPattern\app.py:868:        feats, meta = fetch_best(lat, lon, 300, 2.5, ref_date=ref)
+  C:\SeismoPattern\app.py:869:        if feats:
+  C:\SeismoPattern\app.py:870:            risk = predict_risk(feats, MODELS, FL)
+  C:\SeismoPattern\app.py:871:            result["seismic"] = risk
+  C:\SeismoPattern\app.py:872:            result["seismic"]["meta"] = meta
+  C:\SeismoPattern\app.py:873:        else:
+  C:\SeismoPattern\app.py:874:            result["seismic"] = {"error": "Veri alinamadi"}
+  C:\SeismoPattern\app.py:875:
+  C:\SeismoPattern\app.py:876:        # 2. Quality-adjusted short-term
+  C:\SeismoPattern\app.py:877:        if HAS_QAR and feats:
+  C:\SeismoPattern\app.py:878:            try:
+  C:\SeismoPattern\app.py:879:                from quality_adjusted_risk import compute_quality_adjusted_from_data
+  C:\SeismoPattern\app.py:880:                qar = compute_quality_adjusted_from_data(
+
+> C:\SeismoPattern\app.py:881:                    lat=lat, lon=lon, feats=feats, meta=meta, ref_date=ref
+  C:\SeismoPattern\app.py:882:                )
+  C:\SeismoPattern\app.py:883:                result["quality_adjusted"] = {
+  C:\SeismoPattern\app.py:884:                    "st_raw": qar.get("st_raw"),
+  C:\SeismoPattern\app.py:885:                    "st_debiased": qar.get("st_debiased"),
+  C:\SeismoPattern\app.py:886:                    "st_adjusted": qar.get("st_adjusted"),
+  C:\SeismoPattern\app.py:887:                    "st_adjusted_level": qar.get("st_adjusted_level"),
+  C:\SeismoPattern\app.py:888:                    "confidence": qar.get("confidence"),
+  C:\SeismoPattern\app.py:889:                    "data_quality": qar.get("data_quality"),
+  C:\SeismoPattern\app.py:890:                    "tectonic_class": qar.get("tectonic_class"),
+  C:\SeismoPattern\app.py:891:                    "quality_penalty": qar.get("quality_penalty"),
+  C:\SeismoPattern\app.py:892:                    "tectonic_penalty": qar.get("tectonic_penalty"),
+  C:\SeismoPattern\app.py:893:                }
+
+  C:\SeismoPattern\app.py:898:        if HAS_FAULTS:
+  C:\SeismoPattern\app.py:899:            try:
+> C:\SeismoPattern\app.py:900:                result["faults"] = get_fault_info_for_app(lat, lon)
+  C:\SeismoPattern\app.py:901:            except Exception:
+  C:\SeismoPattern\app.py:902:                pass
+  C:\SeismoPattern\app.py:903:
+  C:\SeismoPattern\app.py:904:        # 4. CFF (hesaplama, orta hız)
+  C:\SeismoPattern\app.py:905:        if HAS_CFF:
+  C:\SeismoPattern\app.py:906:            try:
+
+> C:\SeismoPattern\app.py:907:                cff = compute_cff_for_app(lat, lon, ref)
+  C:\SeismoPattern\app.py:908:                result["cff"] = {
+  C:\SeismoPattern\app.py:909:                    "cff_total": cff.get("cff_total"),
+  C:\SeismoPattern\app.py:910:                    "cff_n_sources": cff.get("cff_n_sources"),
+  C:\SeismoPattern\app.py:911:                    "cff_nearest_source_km": cff.get("cff_nearest_source_km"),
+  C:\SeismoPattern\app.py:912:                }
+  C:\SeismoPattern\app.py:913:            except Exception:
+  C:\SeismoPattern\app.py:914:                pass
+  C:\SeismoPattern\app.py:915:
+  C:\SeismoPattern\app.py:916:        # 5. GPS (cache'li, hızlı)
+  C:\SeismoPattern\app.py:917:        if HAS_GPS:
+  C:\SeismoPattern\app.py:918:            try:
+
+> C:\SeismoPattern\app.py:919:                gps = get_gps_info_for_app(lat, lon)
+  C:\SeismoPattern\app.py:920:                result["gps"] = {
+  C:\SeismoPattern\app.py:921:                    "gps_mean_vh_mm_yr": gps.get("gps_mean_vh_mm_yr"),
+  C:\SeismoPattern\app.py:922:                    "gps_strain_rate": gps.get("gps_strain_rate"),
+  C:\SeismoPattern\app.py:923:                    "gps_nearest_site": gps.get("gps_nearest_site"),
+  C:\SeismoPattern\app.py:924:                    "gps_nearest_dist_km": gps.get("gps_nearest_dist_km"),
+  C:\SeismoPattern\app.py:925:                }
+  C:\SeismoPattern\app.py:926:            except Exception:
+  C:\SeismoPattern\app.py:927:                pass
+  C:\SeismoPattern\app.py:928:
+  C:\SeismoPattern\app.py:929:        # 6. NLP (cache'li, hızlı)
+  C:\SeismoPattern\app.py:930:        if HAS_NLP:
+  C:\SeismoPattern\app.py:931:            try:
+
+> C:\SeismoPattern\app.py:932:                nlp = get_nlp_info_for_app(lat, lon)
+  C:\SeismoPattern\app.py:933:                result["nlp"] = nlp.get("summary")
+  C:\SeismoPattern\app.py:934:            except Exception:
+  C:\SeismoPattern\app.py:935:                pass
+  C:\SeismoPattern\app.py:936:
+  C:\SeismoPattern\app.py:937:        # 7. Bölge bağlamı
+
+> C:\SeismoPattern\app.py:938:        zone = get_zone_context(lat, lon)
+  C:\SeismoPattern\app.py:939:        if zone:
+  C:\SeismoPattern\app.py:940:            result["zone"] = {
+  C:\SeismoPattern\app.py:941:                "name": zone.get("name"),
+  C:\SeismoPattern\app.py:942:                "fault_name": zone.get("fault_name"),
+  C:\SeismoPattern\app.py:943:                "expected_mw": zone.get("expected_mw"),
+  C:\SeismoPattern\app.py:944:                "last_major": zone.get("last_major"),
+  C:\SeismoPattern\app.py:945:                "last_major_mw": zone.get("last_major_mw"),
+  C:\SeismoPattern\app.py:946:                "population_risk": zone.get("population_risk"),
+  C:\SeismoPattern\app.py:947:            }
+  C:\SeismoPattern\app.py:948:
+  C:\SeismoPattern\app.py:949:            try:
+  C:\SeismoPattern\app.py:950:                last_dt = datetime.strptime(zone["last_major"], "%Y-%m-%d")
+
+  C:\SeismoPattern\app.py:962:        if HAS_HAZARD_API and zone:
+  C:\SeismoPattern\app.py:963:            try:
+> C:\SeismoPattern\app.py:964:                from survival_hazard_model import compute_long_term_score, compute_hazard_scores
+
+> C:\SeismoPattern\app.py:965:                lt = compute_long_term_score(zone, lat=lat, lon=lon)
+
+> C:\SeismoPattern\app.py:966:                result["long_term"] = {
+  C:\SeismoPattern\app.py:967:                    "score": lt.get("score"),
+  C:\SeismoPattern\app.py:968:                    "level": lt.get("level"),
+  C:\SeismoPattern\app.py:969:                    "factors": lt.get("factors", [])[:4],
+  C:\SeismoPattern\app.py:970:                }
+  C:\SeismoPattern\app.py:971:
+  C:\SeismoPattern\app.py:972:                st_for_hz = result.get("quality_adjusted", {"st_adjusted": 0, "confidence": "ORTA"})
+  C:\SeismoPattern\app.py:973:                hz = compute_hazard_scores(
+  C:\SeismoPattern\app.py:974:                    zone=zone,
+
+> C:\SeismoPattern\app.py:975:                    long_term=lt,
+  C:\SeismoPattern\app.py:976:                    short_term=st_for_hz,
+  C:\SeismoPattern\app.py:977:                    cff_info=result.get("cff"),
+  C:\SeismoPattern\app.py:978:                    nlp_info=result.get("nlp"),
+  C:\SeismoPattern\app.py:979:                )
+  C:\SeismoPattern\app.py:980:                result["hazards"] = {
+  C:\SeismoPattern\app.py:981:                    "30d": hz.get("30d"),
+  C:\SeismoPattern\app.py:982:                    "90d": hz.get("90d"),
+  C:\SeismoPattern\app.py:983:                    "1y": hz.get("1y"),
+  C:\SeismoPattern\app.py:984:                    "5y": hz.get("5y"),
+  C:\SeismoPattern\app.py:985:                    "multiplier": hz.get("total_multiplier"),
+  C:\SeismoPattern\app.py:986:                }
+  C:\SeismoPattern\app.py:987:            except Exception:
+
+  C:\SeismoPattern\app.py:1019:        pt = seismic.get("pattern_type", "?")
+  C:\SeismoPattern\app.py:1020:        lines.append(f"SISMIK ANALIZ: {level} ({score*100:.1f}%)")
+> C:\SeismoPattern\app.py:1021:        lines.append(f"  Sablon: {pt}")
+  C:\SeismoPattern\app.py:1022:        if seismic.get("interpretation"):
+  C:\SeismoPattern\app.py:1023:            lines.append(f"  {seismic['interpretation']}")
+  C:\SeismoPattern\app.py:1024:        total_factors += 1
+  C:\SeismoPattern\app.py:1025:        if score >= 0.30:
+  C:\SeismoPattern\app.py:1026:            risk_factors += 1
+  C:\SeismoPattern\app.py:1027:
+  C:\SeismoPattern\app.py:1028:    # Fay
+  C:\SeismoPattern\app.py:1029:    faults = data.get("faults", {})
+  C:\SeismoPattern\app.py:1030:    ff = faults.get("features", {})
+  C:\SeismoPattern\app.py:1031:    if ff and not faults.get("error"):
+  C:\SeismoPattern\app.py:1032:        dist = ff.get("nearest_fault_dist_km")
+  C:\SeismoPattern\app.py:1033:        name = ff.get("nearest_fault_name", "?")
+
+  C:\SeismoPattern\app.py:1103:    if HAS_NLP:
+  C:\SeismoPattern\app.py:1104:        try:
+> C:\SeismoPattern\app.py:1105:            nlp = get_nlp_info_for_app(data.get("lat", 0), data.get("lon", 0))
+  C:\SeismoPattern\app.py:1106:            hist = nlp.get("historical", [])
+  C:\SeismoPattern\app.py:1107:            if hist:
+  C:\SeismoPattern\app.py:1108:                lines.append("")
+  C:\SeismoPattern\app.py:1109:                lines.append("TARIHSEL ONCU KAYITLARI:")
+  C:\SeismoPattern\app.py:1110:                for h in hist[:3]:
+  C:\SeismoPattern\app.py:1111:                    lines.append(f"  {h['event']} ({h['distance_km']} km)")
+  C:\SeismoPattern\app.py:1112:                    for p in h["precursors"]:
+  C:\SeismoPattern\app.py:1113:                        lines.append(f"    [{p['type']}] {p['detail']}")
+  C:\SeismoPattern\app.py:1114:                    lines.append(f"    Kaynak: {h['source']}")
+  C:\SeismoPattern\app.py:1115:        except Exception:
+  C:\SeismoPattern\app.py:1116:            pass
+  C:\SeismoPattern\app.py:1117:
+
+  C:\SeismoPattern\app.py:1163:    try:
+  C:\SeismoPattern\app.py:1164:        lat = float(request.args.get("lat", 0))
+> C:\SeismoPattern\app.py:1165:        lon = float(request.args.get("lon", 0))
+
+> C:\SeismoPattern\app.py:1166:        if lat == 0 and lon == 0:
+
+> C:\SeismoPattern\app.py:1167:            return jsonify({"error": "lat ve lon gerekli"}), 400
+  C:\SeismoPattern\app.py:1168:        if not HAS_NLP:
+  C:\SeismoPattern\app.py:1169:            return jsonify({"error": "NLP modulu yuklu degil"}), 500
+
+> C:\SeismoPattern\app.py:1170:        info = get_nlp_info_for_app(lat, lon)
+  C:\SeismoPattern\app.py:1171:        return jsonify(clean_nans(info))
+  C:\SeismoPattern\app.py:1172:    except Exception as e:
+  C:\SeismoPattern\app.py:1173:        return jsonify({"error": str(e)}), 500
+  C:\SeismoPattern\app.py:1174:    
+  C:\SeismoPattern\app.py:1175:# =========================================================
+  C:\SeismoPattern\app.py:1176:# HARITA
+  C:\SeismoPattern\app.py:1177:# =========================================================
+  C:\SeismoPattern\app.py:1178:
+  C:\SeismoPattern\app.py:1179:@app.route("/map")
+  C:\SeismoPattern\app.py:1180:def serve_map():
+  C:\SeismoPattern\app.py:1181:    map_path = Path("output/seismo_map.html")
+  C:\SeismoPattern\app.py:1182:    if not map_path.exists():
+
+  C:\SeismoPattern\app.py:1218:        conn = sqlite3.connect(str(db_path))
+  C:\SeismoPattern\app.py:1219:        rows = conn.execute("""
+> C:\SeismoPattern\app.py:1220:            SELECT zone_key, zone_name, lat, lon,
+  C:\SeismoPattern\app.py:1221:                   risk_score, risk_level, pattern_type,
+  C:\SeismoPattern\app.py:1222:                   n_events, b_value, quiescence, cff_total, gps_vh,
+  C:\SeismoPattern\app.py:1223:                   source, timestamp
+  C:\SeismoPattern\app.py:1224:            FROM scan_results
+  C:\SeismoPattern\app.py:1225:            WHERE id IN (SELECT MAX(id) FROM scan_results GROUP BY zone_key)
+  C:\SeismoPattern\app.py:1226:            ORDER BY risk_score DESC
+  C:\SeismoPattern\app.py:1227:        """).fetchall()
+  C:\SeismoPattern\app.py:1228:        conn.close()
+  C:\SeismoPattern\app.py:1229:        return jsonify([{
+
+> C:\SeismoPattern\app.py:1230:            "key":r[0],"name":r[1],"lat":r[2],"lon":r[3],
+  C:\SeismoPattern\app.py:1231:            "score":r[4],"level":r[5],"pattern":r[6],
+  C:\SeismoPattern\app.py:1232:            "n_events":r[7],"b_value":r[8],"quiescence":r[9],
+  C:\SeismoPattern\app.py:1233:            "cff":r[10],"gps_vh":r[11],"source":r[12],"timestamp":r[13]
+  C:\SeismoPattern\app.py:1234:        } for r in rows])
+  C:\SeismoPattern\app.py:1235:    except Exception as e:
+  C:\SeismoPattern\app.py:1236:        return jsonify([])
+  C:\SeismoPattern\app.py:1237:
+  C:\SeismoPattern\app.py:1238:
+  C:\SeismoPattern\app.py:1239:@app.route("/api/scored_events")
+  C:\SeismoPattern\app.py:1240:def api_scored_events():
+  C:\SeismoPattern\app.py:1241:    """Harita icin tarihsel skorlu olaylar."""
+  C:\SeismoPattern\app.py:1242:    try:
+
+  C:\SeismoPattern\app.py:1248:            return jsonify([])
+  C:\SeismoPattern\app.py:1249:        lat_col = next((c for c in ["lat","main_lat"] if c in df.columns), None)
+> C:\SeismoPattern\app.py:1250:        lon_col = next((c for c in ["lon","main_lon"] if c in df.columns), None)
+  C:\SeismoPattern\app.py:1251:        mw_col = next((c for c in ["mw","main_mw"] if c in df.columns), None)
+  C:\SeismoPattern\app.py:1252:        dt_col = next((c for c in ["datetime_utc","main_datetime_utc"] if c in df.columns), None)
+
+> C:\SeismoPattern\app.py:1253:        if not lat_col or not lon_col:
+  C:\SeismoPattern\app.py:1254:            return jsonify([])
+  C:\SeismoPattern\app.py:1255:        result = []
+  C:\SeismoPattern\app.py:1256:        for _, row in df.nlargest(200, "risk_score").iterrows():
+  C:\SeismoPattern\app.py:1257:            lat = row.get(lat_col)
+
+> C:\SeismoPattern\app.py:1258:            lon = row.get(lon_col)
+
+> C:\SeismoPattern\app.py:1259:            if pd.isna(lat) or pd.isna(lon): continue
+  C:\SeismoPattern\app.py:1260:            result.append({
+
+> C:\SeismoPattern\app.py:1261:                "lat":float(lat),"lon":float(lon),
+  C:\SeismoPattern\app.py:1262:                "score":float(row.get("risk_score",0)),
+  C:\SeismoPattern\app.py:1263:                "mw":float(row.get(mw_col,0)) if mw_col else 0,
+  C:\SeismoPattern\app.py:1264:                "date":str(row.get(dt_col,""))[:10] if dt_col else "",
+  C:\SeismoPattern\app.py:1265:            })
+  C:\SeismoPattern\app.py:1266:        return jsonify(result)
+  C:\SeismoPattern\app.py:1267:    except Exception:
+  C:\SeismoPattern\app.py:1268:        return jsonify([])
+  C:\SeismoPattern\app.py:1269:    
+  C:\SeismoPattern\app.py:1270:# =========================================================
+  C:\SeismoPattern\app.py:1271:# UYARI SISTEMI
+  C:\SeismoPattern\app.py:1272:# =========================================================
+  C:\SeismoPattern\app.py:1273:
+
+  C:\SeismoPattern\app.py:1317:    try:
+  C:\SeismoPattern\app.py:1318:        lat = float(request.args.get("lat", 0))
+> C:\SeismoPattern\app.py:1319:        lon = float(request.args.get("lon", 0))
+  C:\SeismoPattern\app.py:1320:        ref = request.args.get("ref_date")
+
+> C:\SeismoPattern\app.py:1321:        if lat == 0 and lon == 0:
+
+> C:\SeismoPattern\app.py:1322:            return jsonify({"error": "lat ve lon gerekli"}), 400
+  C:\SeismoPattern\app.py:1323:        if not HAS_PDF:
+  C:\SeismoPattern\app.py:1324:            return jsonify({"error": "PDF modulu yuklu degil"}), 500
+  C:\SeismoPattern\app.py:1325:
+  C:\SeismoPattern\app.py:1326:        # Cache'li veriyi kullan (tekrar ISC cekme)
+
+> C:\SeismoPattern\app.py:1327:        feats, meta = fetch_best(lat, lon, 300, 2.5, ref_date=ref)
+  C:\SeismoPattern\app.py:1328:
+
+> C:\SeismoPattern\app.py:1329:        path = generate_pdf_for_app(lat, lon, ref)
+  C:\SeismoPattern\app.py:1330:        return send_from_directory(
+  C:\SeismoPattern\app.py:1331:            str(Path(path).parent),
+  C:\SeismoPattern\app.py:1332:            Path(path).name,
+  C:\SeismoPattern\app.py:1333:            as_attachment=True
+  C:\SeismoPattern\app.py:1334:        )
+  C:\SeismoPattern\app.py:1335:    except Exception as e:
+  C:\SeismoPattern\app.py:1336:        return jsonify({"error": str(e)}), 500
+  C:\SeismoPattern\app.py:1337:    
+  C:\SeismoPattern\app.py:1338:# =========================================================
+  C:\SeismoPattern\app.py:1339:# API DOKUMANTASYONU / SWAGGER
+  C:\SeismoPattern\app.py:1340:# =========================================================
+  C:\SeismoPattern\app.py:1341:
+
+  C:\SeismoPattern\app.py:1347:            "version": "4.5.0",
+  C:\SeismoPattern\app.py:1348:            "description": (
+> C:\SeismoPattern\app.py:1349:                "Deprem oncu sablon analiz sistemi API'si. "
+  C:\SeismoPattern\app.py:1350:                "ISC+USGS sismik veri, fay bilgisi, Coulomb stres, GPS deformasyon "
+  C:\SeismoPattern\app.py:1351:                "ve NLP tarihsel kayitlarini birlestirir."
+  C:\SeismoPattern\app.py:1352:            ),
+  C:\SeismoPattern\app.py:1353:        },
+  C:\SeismoPattern\app.py:1354:        "servers": [
+  C:\SeismoPattern\app.py:1355:            {"url": "http://127.0.0.1:5000", "description": "Local Flask server"}
+  C:\SeismoPattern\app.py:1356:        ],
+  C:\SeismoPattern\app.py:1357:        "paths": {
+  C:\SeismoPattern\app.py:1358:            "/api/status": {
+  C:\SeismoPattern\app.py:1359:                "get": {
+  C:\SeismoPattern\app.py:1360:                    "summary": "Sistem durumu",
+  C:\SeismoPattern\app.py:1361:                    "responses": {
+
+  C:\SeismoPattern\app.py:1419:                                "example": {
+  C:\SeismoPattern\app.py:1420:                                    "lat": 40.77,
+> C:\SeismoPattern\app.py:1421:                                    "lon": 29.00,
+  C:\SeismoPattern\app.py:1422:                                    "radius_km": 300,
+  C:\SeismoPattern\app.py:1423:                                    "min_mag": 2.5
+  C:\SeismoPattern\app.py:1424:                                }
+  C:\SeismoPattern\app.py:1425:                            }
+  C:\SeismoPattern\app.py:1426:                        }
+  C:\SeismoPattern\app.py:1427:                    },
+  C:\SeismoPattern\app.py:1428:                    "responses": {
+  C:\SeismoPattern\app.py:1429:                        "200": {"description": "Canli analiz sonucu"}
+  C:\SeismoPattern\app.py:1430:                    }
+  C:\SeismoPattern\app.py:1431:                }
+  C:\SeismoPattern\app.py:1432:            },
+  C:\SeismoPattern\app.py:1433:            "/api/historical": {
+
+  C:\SeismoPattern\app.py:1440:                                "example": {
+  C:\SeismoPattern\app.py:1441:                                    "lat": 38.30,
+> C:\SeismoPattern\app.py:1442:                                    "lon": 142.37,
+  C:\SeismoPattern\app.py:1443:                                    "radius_km": 300,
+  C:\SeismoPattern\app.py:1444:                                    "min_mag": 2.5,
+  C:\SeismoPattern\app.py:1445:                                    "ref_date": "2011-02-11"
+  C:\SeismoPattern\app.py:1446:                                }
+  C:\SeismoPattern\app.py:1447:                            }
+  C:\SeismoPattern\app.py:1448:                        }
+  C:\SeismoPattern\app.py:1449:                    },
+  C:\SeismoPattern\app.py:1450:                    "responses": {
+  C:\SeismoPattern\app.py:1451:                        "200": {"description": "Tarihsel analiz sonucu"}
+  C:\SeismoPattern\app.py:1452:                    }
+  C:\SeismoPattern\app.py:1453:                }
+  C:\SeismoPattern\app.py:1454:            },
+
+  C:\SeismoPattern\app.py:1458:                    "parameters": [
+  C:\SeismoPattern\app.py:1459:                        {"name": "lat", "in": "query", "required": True, "schema": {"type": "number"}},
+> C:\SeismoPattern\app.py:1460:                        {"name": "lon", "in": "query", "required": True, "schema": {"type": "number"}},
+  C:\SeismoPattern\app.py:1461:                        {"name": "ref_date", "in": "query", "required": False, "schema": {"type": "string"}}
+  C:\SeismoPattern\app.py:1462:                    ],
+  C:\SeismoPattern\app.py:1463:                    "responses": {
+  C:\SeismoPattern\app.py:1464:                        "200": {"description": "Sismik + Fay + CFF + GPS + NLP birlesik ozet"}
+  C:\SeismoPattern\app.py:1465:                    }
+  C:\SeismoPattern\app.py:1466:                }
+  C:\SeismoPattern\app.py:1467:            },
+  C:\SeismoPattern\app.py:1468:            "/api/faults": {
+  C:\SeismoPattern\app.py:1469:                "get": {
+  C:\SeismoPattern\app.py:1470:                    "summary": "Fay bilgisi",
+  C:\SeismoPattern\app.py:1471:                    "parameters": [
+  C:\SeismoPattern\app.py:1472:                        {"name": "lat", "in": "query", "required": True, "schema": {"type": "number"}},
+
+> C:\SeismoPattern\app.py:1473:                        {"name": "lon", "in": "query", "required": True, "schema": {"type": "number"}}
+  C:\SeismoPattern\app.py:1474:                    ],
+  C:\SeismoPattern\app.py:1475:                    "responses": {
+  C:\SeismoPattern\app.py:1476:                        "200": {"description": "En yakin faylar ve fay feature'lari"}
+  C:\SeismoPattern\app.py:1477:                    }
+  C:\SeismoPattern\app.py:1478:                }
+  C:\SeismoPattern\app.py:1479:            },
+  C:\SeismoPattern\app.py:1480:            "/api/cff": {
+  C:\SeismoPattern\app.py:1481:                "get": {
+  C:\SeismoPattern\app.py:1482:                    "summary": "Coulomb stres ozeti",
+  C:\SeismoPattern\app.py:1483:                    "parameters": [
+  C:\SeismoPattern\app.py:1484:                        {"name": "lat", "in": "query", "required": True, "schema": {"type": "number"}},
+
+> C:\SeismoPattern\app.py:1485:                        {"name": "lon", "in": "query", "required": True, "schema": {"type": "number"}},
+  C:\SeismoPattern\app.py:1486:                        {"name": "ref_date", "in": "query", "required": False, "schema": {"type": "string"}}
+  C:\SeismoPattern\app.py:1487:                    ],
+  C:\SeismoPattern\app.py:1488:                    "responses": {
+  C:\SeismoPattern\app.py:1489:                        "200": {"description": "Basitlestirilmis CFF sonucu"}
+  C:\SeismoPattern\app.py:1490:                    }
+  C:\SeismoPattern\app.py:1491:                }
+  C:\SeismoPattern\app.py:1492:            },
+  C:\SeismoPattern\app.py:1493:            "/api/gps": {
+  C:\SeismoPattern\app.py:1494:                "get": {
+  C:\SeismoPattern\app.py:1495:                    "summary": "GPS velocity / strain bilgisi",
+  C:\SeismoPattern\app.py:1496:                    "parameters": [
+  C:\SeismoPattern\app.py:1497:                        {"name": "lat", "in": "query", "required": True, "schema": {"type": "number"}},
+
+> C:\SeismoPattern\app.py:1498:                        {"name": "lon", "in": "query", "required": True, "schema": {"type": "number"}}
+  C:\SeismoPattern\app.py:1499:                    ],
+  C:\SeismoPattern\app.py:1500:                    "responses": {
+  C:\SeismoPattern\app.py:1501:                        "200": {"description": "Yakin GPS istasyonlari ve deformasyon ozeti"}
+  C:\SeismoPattern\app.py:1502:                    }
+  C:\SeismoPattern\app.py:1503:                }
+  C:\SeismoPattern\app.py:1504:            },
+  C:\SeismoPattern\app.py:1505:            "/api/nlp": {
+  C:\SeismoPattern\app.py:1506:                "get": {
+  C:\SeismoPattern\app.py:1507:                    "summary": "Tarihsel NLP precursor kayitlari",
+  C:\SeismoPattern\app.py:1508:                    "parameters": [
+  C:\SeismoPattern\app.py:1509:                        {"name": "lat", "in": "query", "required": True, "schema": {"type": "number"}},
+
+> C:\SeismoPattern\app.py:1510:                        {"name": "lon", "in": "query", "required": True, "schema": {"type": "number"}}
+  C:\SeismoPattern\app.py:1511:                    ],
+  C:\SeismoPattern\app.py:1512:                    "responses": {
+  C:\SeismoPattern\app.py:1513:                        "200": {"description": "Yakin tarihsel oncu kayitlari"}
+  C:\SeismoPattern\app.py:1514:                    }
+  C:\SeismoPattern\app.py:1515:                }
+  C:\SeismoPattern\app.py:1516:            },
+  C:\SeismoPattern\app.py:1517:            "/api/zones": {
+  C:\SeismoPattern\app.py:1518:                "get": {
+  C:\SeismoPattern\app.py:1519:                    "summary": "Bilinen riskli bolgeler veritabani",
+  C:\SeismoPattern\app.py:1520:                    "responses": {
+  C:\SeismoPattern\app.py:1521:                        "200": {"description": "25 bolgelik genisletilmis veritabani"}
+  C:\SeismoPattern\app.py:1522:                    }
+
+  C:\SeismoPattern\app.py:1560:                    "parameters": [
+  C:\SeismoPattern\app.py:1561:                        {"name": "lat", "in": "query", "required": True, "schema": {"type": "number"}},
+> C:\SeismoPattern\app.py:1562:                        {"name": "lon", "in": "query", "required": True, "schema": {"type": "number"}},
+  C:\SeismoPattern\app.py:1563:                        {"name": "ref_date", "in": "query", "required": False, "schema": {"type": "string"}}
+  C:\SeismoPattern\app.py:1564:                    ],
+  C:\SeismoPattern\app.py:1565:                    "responses": {
+  C:\SeismoPattern\app.py:1566:                        "200": {"description": "PDF dosyasi"}
+  C:\SeismoPattern\app.py:1567:                    }
+  C:\SeismoPattern\app.py:1568:                }
+  C:\SeismoPattern\app.py:1569:            }
+  C:\SeismoPattern\app.py:1570:        }
+  C:\SeismoPattern\app.py:1571:    }
+  C:\SeismoPattern\app.py:1572:
+  C:\SeismoPattern\app.py:1573:
+  C:\SeismoPattern\app.py:1574:@app.route("/api/openapi.json")
+
+  C:\SeismoPattern\app.py:1618:    try:
+  C:\SeismoPattern\app.py:1619:        lat = float(request.args.get("lat", 0))
+> C:\SeismoPattern\app.py:1620:        lon = float(request.args.get("lon", 0))
+  C:\SeismoPattern\app.py:1621:
+
+> C:\SeismoPattern\app.py:1622:        if lat == 0 and lon == 0:
+
+> C:\SeismoPattern\app.py:1623:            return jsonify({"error": "lat ve lon gerekli"}), 400
+  C:\SeismoPattern\app.py:1624:
+
+> C:\SeismoPattern\app.py:1625:        feats, meta = fetch_best(lat, lon, 300, 2.5)
+  C:\SeismoPattern\app.py:1626:        if feats is None:
+  C:\SeismoPattern\app.py:1627:            return jsonify({"error": "Veri alinamadi"}), 400
+  C:\SeismoPattern\app.py:1628:
+  C:\SeismoPattern\app.py:1629:        # Gercek bootstrap belirsizligi
+  C:\SeismoPattern\app.py:1630:        try:
+  C:\SeismoPattern\app.py:1631:            from bootstrap_uncertainty import predict_with_uncertainty
+  C:\SeismoPattern\app.py:1632:        except Exception as e:
+  C:\SeismoPattern\app.py:1633:            return jsonify({
+  C:\SeismoPattern\app.py:1634:                "error": f"bootstrap_uncertainty import hatasi: {e}"
+  C:\SeismoPattern\app.py:1635:            }), 500
+  C:\SeismoPattern\app.py:1636:
+  C:\SeismoPattern\app.py:1637:        result = predict_with_uncertainty(feats)
+
+  C:\SeismoPattern\app.py:1642:        # Meta bilgi ekle
+  C:\SeismoPattern\app.py:1643:        result["lat"] = lat
+> C:\SeismoPattern\app.py:1644:        result["lon"] = lon
+  C:\SeismoPattern\app.py:1645:        result["n_events"] = meta.get("n_total")
+  C:\SeismoPattern\app.py:1646:
+  C:\SeismoPattern\app.py:1647:        raw_source = meta.get("source")
+  C:\SeismoPattern\app.py:1648:        cache_flag = bool(meta.get("cache", False))
+  C:\SeismoPattern\app.py:1649:
+  C:\SeismoPattern\app.py:1650:        # Tutarlilik: source="cache" ise cache de True olmali
+  C:\SeismoPattern\app.py:1651:        if isinstance(raw_source, str) and raw_source.strip().lower() == "cache":
+  C:\SeismoPattern\app.py:1652:            cache_flag = True
+  C:\SeismoPattern\app.py:1653:
+  C:\SeismoPattern\app.py:1654:        result["source"] = raw_source
+  C:\SeismoPattern\app.py:1655:        result["cache"] = cache_flag
+  C:\SeismoPattern\app.py:1656:
+
+  C:\SeismoPattern\app.py:1694:        zone_key = request.args.get("zone")
+  C:\SeismoPattern\app.py:1695:        lat = request.args.get("lat")
+> C:\SeismoPattern\app.py:1696:        lon = request.args.get("lon")
+  C:\SeismoPattern\app.py:1697:        ref = request.args.get("ref_date")
+  C:\SeismoPattern\app.py:1698:
+  C:\SeismoPattern\app.py:1699:        if not HAS_DUAL_RISK:
+  C:\SeismoPattern\app.py:1700:            return jsonify({"error": "Dual risk modulu yuklu degil"}), 500
+  C:\SeismoPattern\app.py:1701:
+  C:\SeismoPattern\app.py:1702:        if zone_key:
+  C:\SeismoPattern\app.py:1703:            result = dr_analyze_zone(zone_key=zone_key, ref_date=ref)
+
+> C:\SeismoPattern\app.py:1704:        elif lat and lon:
+
+> C:\SeismoPattern\app.py:1705:            result = dr_analyze_zone(lat=float(lat), lon=float(lon),
+  C:\SeismoPattern\app.py:1706:                                     ref_date=ref)
+  C:\SeismoPattern\app.py:1707:        else:
+
+> C:\SeismoPattern\app.py:1708:            return jsonify({"error": "zone veya lat/lon gerekli"}), 400
+  C:\SeismoPattern\app.py:1709:
+  C:\SeismoPattern\app.py:1710:        return jsonify(result)
+  C:\SeismoPattern\app.py:1711:    except Exception as e:
+  C:\SeismoPattern\app.py:1712:        return jsonify({"error": str(e)}), 500
+  C:\SeismoPattern\app.py:1713:
+  C:\SeismoPattern\app.py:1714:
+  C:\SeismoPattern\app.py:1715:@app.route("/api/dual_risk_table")
+  C:\SeismoPattern\app.py:1716:def api_dual_risk_table():
+  C:\SeismoPattern\app.py:1717:    """Tüm bölgeler için dual risk tablosu."""
+  C:\SeismoPattern\app.py:1718:    try:
+  C:\SeismoPattern\app.py:1719:        csv_path = Path("output/dual_risk/dual_risk_table.csv")
+  C:\SeismoPattern\app.py:1720:        if not csv_path.exists():
+
+  C:\SeismoPattern\app.py:1751:    try:
+  C:\SeismoPattern\app.py:1752:        lat = float(request.args.get("lat", 0))
+> C:\SeismoPattern\app.py:1753:        lon = float(request.args.get("lon", 0))
+
+> C:\SeismoPattern\app.py:1754:        if lat == 0 and lon == 0:
+
+> C:\SeismoPattern\app.py:1755:            return jsonify({"error": "lat ve lon gerekli"}), 400
+  C:\SeismoPattern\app.py:1756:        if _DEBIASED_MODEL is None:
+  C:\SeismoPattern\app.py:1757:            return jsonify({"error": "Debiased model yuklu degil"}), 500
+  C:\SeismoPattern\app.py:1758:
+
+> C:\SeismoPattern\app.py:1759:        feats, meta = fetch_best(lat, lon, 300, 2.5)
+  C:\SeismoPattern\app.py:1760:        if feats is None:
+  C:\SeismoPattern\app.py:1761:            return jsonify({"error": meta}), 400
+  C:\SeismoPattern\app.py:1762:
+  C:\SeismoPattern\app.py:1763:        row = add_derived(feats)
+  C:\SeismoPattern\app.py:1764:        x = pd.DataFrame([{f: row.get(f, np.nan) for f in _DEBIASED_FEATS}])
+  C:\SeismoPattern\app.py:1765:        score = float(_DEBIASED_MODEL.predict_proba(x)[0, 1])
+  C:\SeismoPattern\app.py:1766:
+  C:\SeismoPattern\app.py:1767:        return jsonify(clean_nans({
+  C:\SeismoPattern\app.py:1768:            "debiased_score": round(score, 4),
+  C:\SeismoPattern\app.py:1769:            "debiased_level": risk_level(score) if score >= 0.75 else
+  C:\SeismoPattern\app.py:1770:                             "YUKSEK" if score >= 0.60 else
+  C:\SeismoPattern\app.py:1771:                             "ORTA" if score >= 0.45 else
+
+  C:\SeismoPattern\app.py:1793:    try:
+  C:\SeismoPattern\app.py:1794:        lat = float(request.args.get("lat", 0))
+> C:\SeismoPattern\app.py:1795:        lon = float(request.args.get("lon", 0))
+  C:\SeismoPattern\app.py:1796:        ref = request.args.get("ref_date")
+  C:\SeismoPattern\app.py:1797:        lt = request.args.get("lt_score")
+  C:\SeismoPattern\app.py:1798:        lt = float(lt) if lt else None
+  C:\SeismoPattern\app.py:1799:
+
+> C:\SeismoPattern\app.py:1800:        if lat == 0 and lon == 0:
+
+> C:\SeismoPattern\app.py:1801:            return jsonify({"error": "lat ve lon gerekli"}), 400
+  C:\SeismoPattern\app.py:1802:        if not HAS_QAR:
+  C:\SeismoPattern\app.py:1803:            return jsonify({"error": "Quality risk modulu yuklu degil"}), 500
+  C:\SeismoPattern\app.py:1804:
+
+> C:\SeismoPattern\app.py:1805:        result = get_adjusted_risk_for_app(lat, lon, ref, lt)
+  C:\SeismoPattern\app.py:1806:        return jsonify(clean_nans(result))
+  C:\SeismoPattern\app.py:1807:    except Exception as e:
+  C:\SeismoPattern\app.py:1808:        return jsonify({"error": str(e)}), 500
+  C:\SeismoPattern\app.py:1809:
+  C:\SeismoPattern\app.py:1810:# =========================================================
+  C:\SeismoPattern\app.py:1811:# SURVIVAL HAZARD API
+  C:\SeismoPattern\app.py:1812:# =========================================================
+  C:\SeismoPattern\app.py:1813:
+  C:\SeismoPattern\app.py:1814:try:
+  C:\SeismoPattern\app.py:1815:    from survival_hazard_model import analyze_hazard
+  C:\SeismoPattern\app.py:1816:    HAS_HAZARD_API = True
+  C:\SeismoPattern\app.py:1817:    print("  Survival hazard modulu yuklendi")
+
+  C:\SeismoPattern\app.py:1825:        zone_key = request.args.get("zone")
+  C:\SeismoPattern\app.py:1826:        lat = request.args.get("lat")
+> C:\SeismoPattern\app.py:1827:        lon = request.args.get("lon")
+  C:\SeismoPattern\app.py:1828:        ref = request.args.get("ref_date")
+  C:\SeismoPattern\app.py:1829:
+  C:\SeismoPattern\app.py:1830:        if not HAS_HAZARD_API:
+  C:\SeismoPattern\app.py:1831:            return jsonify({"error": "Hazard modulu yuklu degil"}), 500
+  C:\SeismoPattern\app.py:1832:
+  C:\SeismoPattern\app.py:1833:        if zone_key:
+  C:\SeismoPattern\app.py:1834:            result = analyze_hazard(zone_key=zone_key, ref_date=ref)
+
+> C:\SeismoPattern\app.py:1835:        elif lat and lon:
+
+> C:\SeismoPattern\app.py:1836:            result = analyze_hazard(lat=float(lat), lon=float(lon), ref_date=ref)
+  C:\SeismoPattern\app.py:1837:        else:
+
+> C:\SeismoPattern\app.py:1838:            return jsonify({"error": "zone veya lat/lon gerekli"}), 400
+  C:\SeismoPattern\app.py:1839:
+  C:\SeismoPattern\app.py:1840:        # Sadece ozet dondur (tam JSON cok buyuk)
+  C:\SeismoPattern\app.py:1841:        hz = result.get("hazards", {})
+
+> C:\SeismoPattern\app.py:1842:        lt = result.get("long_term", {})
+  C:\SeismoPattern\app.py:1843:        st = result.get("short_term", {})
+  C:\SeismoPattern\app.py:1844:        z = result.get("zone", {})
+  C:\SeismoPattern\app.py:1845:
+  C:\SeismoPattern\app.py:1846:        return jsonify(clean_nans({
+  C:\SeismoPattern\app.py:1847:            "zone": z.get("name"),
+
+> C:\SeismoPattern\app.py:1848:            "long_term": {
+  C:\SeismoPattern\app.py:1849:                "score": lt.get("score"),
+  C:\SeismoPattern\app.py:1850:                "level": lt.get("level"),
+  C:\SeismoPattern\app.py:1851:                "factors": lt.get("factors", [])[:4],
+  C:\SeismoPattern\app.py:1852:            },
+  C:\SeismoPattern\app.py:1853:            "short_term": {
+  C:\SeismoPattern\app.py:1854:                "st_raw": st.get("st_raw"),
+  C:\SeismoPattern\app.py:1855:                "st_debiased": st.get("st_debiased"),
+  C:\SeismoPattern\app.py:1856:                "st_adjusted": st.get("st_adjusted"),
+  C:\SeismoPattern\app.py:1857:                "st_adjusted_level": st.get("st_adjusted_level"),
+  C:\SeismoPattern\app.py:1858:                "confidence": st.get("confidence"),
+  C:\SeismoPattern\app.py:1859:                "tectonic_class": st.get("tectonic_class"),
+  C:\SeismoPattern\app.py:1860:            },
+
+---- PATTERN: uncertainty_models ----
+---- PATTERN: calibrated_models ----
+  C:\SeismoPattern\app.py:648:
+  C:\SeismoPattern\app.py:649:    # Kalibre edilmis model
+> C:\SeismoPattern\app.py:650:    cal_path = Path("output/calibrated_models/calibrated_model.joblib")
+
+> C:\SeismoPattern\app.py:651:    cal_feat_path = Path("output/calibrated_models/calibrated_features.json")
+  C:\SeismoPattern\app.py:652:
+  C:\SeismoPattern\app.py:653:    if cal_path.exists():
+  C:\SeismoPattern\app.py:654:        try:
+  C:\SeismoPattern\app.py:655:            cal_model = joblib.load(cal_path)
+  C:\SeismoPattern\app.py:656:
+  C:\SeismoPattern\app.py:657:            if cal_feat_path.exists():
+  C:\SeismoPattern\app.py:658:                with open(cal_feat_path, "r", encoding="utf-8") as f:
+  C:\SeismoPattern\app.py:659:                    cal_feats = json.load(f)
+  C:\SeismoPattern\app.py:660:            else:
+  C:\SeismoPattern\app.py:661:                cal_feats = feature_lists.get("TIP_A", [])
+  C:\SeismoPattern\app.py:662:
+  C:\SeismoPattern\app.py:663:            models["CALIBRATED"] = (cal_model, cal_feats)
+
+  C:\SeismoPattern\app.py:759:        "auc": 0.9087,
+  C:\SeismoPattern\app.py:760:        "isc_enabled": HAS_ISC,
+> C:\SeismoPattern\app.py:761:        "calibrated": Path("output/calibrated_models/calibrated_model.joblib").exists(),
+  C:\SeismoPattern\app.py:762:    })
+  C:\SeismoPattern\app.py:763:
+  C:\SeismoPattern\app.py:764:# =========================================================
+  C:\SeismoPattern\app.py:765:# FAY BILGISI
+  C:\SeismoPattern\app.py:766:# =========================================================
+  C:\SeismoPattern\app.py:767:
+  C:\SeismoPattern\app.py:768:try:
+  C:\SeismoPattern\app.py:769:    from fault_distance import get_fault_info_for_app, get_fault_db
+  C:\SeismoPattern\app.py:770:    _fdb = get_fault_db()
+  C:\SeismoPattern\app.py:771:    HAS_FAULTS = len(_fdb.faults) > 0
+  C:\SeismoPattern\app.py:772:except Exception:
+  C:\SeismoPattern\app.py:773:    HAS_FAULTS = False
+
+---- PATTERN: models ----
+  C:\SeismoPattern\app.py:27:
+  C:\SeismoPattern\app.py:28:# Model cache (zaten var, dokunmuyoruz)
+> C:\SeismoPattern\app.py:29:# MODELS, FL = load_models() — bu zaten dosyanın altında
+  C:\SeismoPattern\app.py:30:
+  C:\SeismoPattern\app.py:31:# Debiased model cache
+  C:\SeismoPattern\app.py:32:_DEB_MODEL_CACHE = None
+  C:\SeismoPattern\app.py:33:_DEB_FEATS_CACHE = None
+  C:\SeismoPattern\app.py:34:
+  C:\SeismoPattern\app.py:35:def _get_debiased():
+  C:\SeismoPattern\app.py:36:    global _DEB_MODEL_CACHE, _DEB_FEATS_CACHE
+  C:\SeismoPattern\app.py:37:    if _DEB_MODEL_CACHE is None:
+  C:\SeismoPattern\app.py:38:        deb_path = Path("output/counterfactual/debiased_model.joblib")
+  C:\SeismoPattern\app.py:39:        deb_feat_path = Path("output/counterfactual/debiased_features.json")
+  C:\SeismoPattern\app.py:40:        if deb_path.exists() and deb_feat_path.exists():
+  C:\SeismoPattern\app.py:41:            _DEB_MODEL_CACHE = joblib.load(deb_path)
+
+  C:\SeismoPattern\app.py:122:    return send_from_directory(str(FLUTTER_BUILD_DIR), "index.html")
+  C:\SeismoPattern\app.py:123:
+> C:\SeismoPattern\app.py:124:MODEL_DIR = Path("output/models")
+  C:\SeismoPattern\app.py:125:
+  C:\SeismoPattern\app.py:126:sys.path.insert(0, "scripts")
+  C:\SeismoPattern\app.py:127:try:
+  C:\SeismoPattern\app.py:128:    from isc_fetch_v2 import fetch_and_analyze as isc_fetch_analyze
+  C:\SeismoPattern\app.py:129:    HAS_ISC = True
+  C:\SeismoPattern\app.py:130:except Exception:
+  C:\SeismoPattern\app.py:131:    HAS_ISC = False
+  C:\SeismoPattern\app.py:132:
+  C:\SeismoPattern\app.py:133:
+  C:\SeismoPattern\app.py:134:# =========================================================
+  C:\SeismoPattern\app.py:135:# YARDIMCI
+  C:\SeismoPattern\app.py:136:# =========================================================
+
+  C:\SeismoPattern\app.py:207:
+  C:\SeismoPattern\app.py:208:
+> C:\SeismoPattern\app.py:209:def predict_risk(features, models, feature_lists):
+  C:\SeismoPattern\app.py:210:    row = add_derived(features)
+  C:\SeismoPattern\app.py:211:    pt = rule_based_type(row)
+  C:\SeismoPattern\app.py:212:
+  C:\SeismoPattern\app.py:213:    component_scores = {}
+  C:\SeismoPattern\app.py:214:
+
+> C:\SeismoPattern\app.py:215:    for tip, (pipe, feats) in models.items():
+  C:\SeismoPattern\app.py:216:        if pipe is None:
+  C:\SeismoPattern\app.py:217:            continue
+  C:\SeismoPattern\app.py:218:        try:
+  C:\SeismoPattern\app.py:219:            x = pd.DataFrame([{f: row.get(f, np.nan) for f in feats}])
+  C:\SeismoPattern\app.py:220:            p = float(pipe.predict_proba(x)[0, 1])
+  C:\SeismoPattern\app.py:221:            component_scores[tip] = round(p, 4)
+  C:\SeismoPattern\app.py:222:        except Exception:
+  C:\SeismoPattern\app.py:223:            component_scores[tip] = None
+  C:\SeismoPattern\app.py:224:
+  C:\SeismoPattern\app.py:225:    valid = {k: v for k, v in component_scores.items() if v is not None}
+  C:\SeismoPattern\app.py:226:    if not valid:
+  C:\SeismoPattern\app.py:227:        return {"error": "Model skoru hesaplanamadi"}
+
+  C:\SeismoPattern\app.py:238:
+  C:\SeismoPattern\app.py:239:    # Kalibre edilmis model varsa onu kullan
+> C:\SeismoPattern\app.py:240:    if "CALIBRATED" in models:
+
+> C:\SeismoPattern\app.py:241:        cal_pipe, cal_feats = models["CALIBRATED"]
+  C:\SeismoPattern\app.py:242:        try:
+  C:\SeismoPattern\app.py:243:            x_cal = pd.DataFrame([{f: row.get(f, np.nan) for f in cal_feats}])
+  C:\SeismoPattern\app.py:244:            cal_score = float(cal_pipe.predict_proba(x_cal)[0, 1])
+  C:\SeismoPattern\app.py:245:
+  C:\SeismoPattern\app.py:246:            # %70 tip-bazli skor + %30 kalibre model
+  C:\SeismoPattern\app.py:247:            final = round(0.70 * final + 0.30 * cal_score, 4)
+  C:\SeismoPattern\app.py:248:            component_scores["CALIBRATED"] = round(cal_score, 4)
+  C:\SeismoPattern\app.py:249:
+  C:\SeismoPattern\app.py:250:        except Exception as e:
+  C:\SeismoPattern\app.py:251:            component_scores["CALIBRATED"] = f"HATA: {str(e)}"
+  C:\SeismoPattern\app.py:252:
+  C:\SeismoPattern\app.py:253:    if final >= 0.75:
+
+  C:\SeismoPattern\app.py:629:# =========================================================
+  C:\SeismoPattern\app.py:630:
+> C:\SeismoPattern\app.py:631:def load_models():
+
+> C:\SeismoPattern\app.py:632:    models = {}
+  C:\SeismoPattern\app.py:633:    feature_lists = {}
+  C:\SeismoPattern\app.py:634:
+  C:\SeismoPattern\app.py:635:    fl_path = MODEL_DIR / "feature_lists.json"
+  C:\SeismoPattern\app.py:636:    if not fl_path.exists():
+  C:\SeismoPattern\app.py:637:        print("  HATA: feature_lists.json bulunamadi")
+
+> C:\SeismoPattern\app.py:638:        return models, feature_lists
+  C:\SeismoPattern\app.py:639:
+  C:\SeismoPattern\app.py:640:    with open(fl_path, "r", encoding="utf-8") as f:
+  C:\SeismoPattern\app.py:641:        feature_lists = json.load(f)
+  C:\SeismoPattern\app.py:642:
+  C:\SeismoPattern\app.py:643:    # Tip bazli modeller
+  C:\SeismoPattern\app.py:644:    for pt in ["TIP_A", "TIP_B", "TIP_C"]:
+  C:\SeismoPattern\app.py:645:        p = MODEL_DIR / f"model_{pt}.joblib"
+  C:\SeismoPattern\app.py:646:        if p.exists():
+
+> C:\SeismoPattern\app.py:647:            models[pt] = (joblib.load(p), feature_lists.get(pt, []))
+  C:\SeismoPattern\app.py:648:
+  C:\SeismoPattern\app.py:649:    # Kalibre edilmis model
+
+> C:\SeismoPattern\app.py:650:    cal_path = Path("output/calibrated_models/calibrated_model.joblib")
+
+> C:\SeismoPattern\app.py:651:    cal_feat_path = Path("output/calibrated_models/calibrated_features.json")
+  C:\SeismoPattern\app.py:652:
+  C:\SeismoPattern\app.py:653:    if cal_path.exists():
+  C:\SeismoPattern\app.py:654:        try:
+  C:\SeismoPattern\app.py:655:            cal_model = joblib.load(cal_path)
+  C:\SeismoPattern\app.py:656:
+  C:\SeismoPattern\app.py:657:            if cal_feat_path.exists():
+  C:\SeismoPattern\app.py:658:                with open(cal_feat_path, "r", encoding="utf-8") as f:
+  C:\SeismoPattern\app.py:659:                    cal_feats = json.load(f)
+  C:\SeismoPattern\app.py:660:            else:
+  C:\SeismoPattern\app.py:661:                cal_feats = feature_lists.get("TIP_A", [])
+  C:\SeismoPattern\app.py:662:
+
+> C:\SeismoPattern\app.py:663:            models["CALIBRATED"] = (cal_model, cal_feats)
+  C:\SeismoPattern\app.py:664:            print(f"  Kalibre model yuklendi: ECE=0.018 | features={len(cal_feats)}")
+  C:\SeismoPattern\app.py:665:        except Exception as e:
+  C:\SeismoPattern\app.py:666:            print(f"  Kalibre model yuklenemedi: {e}")
+  C:\SeismoPattern\app.py:667:
+
+> C:\SeismoPattern\app.py:668:    return models, feature_lists
+  C:\SeismoPattern\app.py:669:
+  C:\SeismoPattern\app.py:670:
+
+> C:\SeismoPattern\app.py:671:MODELS, FL = load_models()
+  C:\SeismoPattern\app.py:672:
+  C:\SeismoPattern\app.py:673:# =========================================================
+  C:\SeismoPattern\app.py:674:# ROUTES
+  C:\SeismoPattern\app.py:675:# =========================================================
+  C:\SeismoPattern\app.py:676:
+  C:\SeismoPattern\app.py:677:from flask import send_from_directory
+  C:\SeismoPattern\app.py:678:
+  C:\SeismoPattern\app.py:679:@app.route("/legacy")
+  C:\SeismoPattern\app.py:680:def index():
+  C:\SeismoPattern\app.py:681:    return send_from_directory("templates", "index.html")
+  C:\SeismoPattern\app.py:682:
+  C:\SeismoPattern\app.py:683:@app.route("/api/predict", methods=["POST"])
+
+  C:\SeismoPattern\app.py:685:    try:
+  C:\SeismoPattern\app.py:686:        f = request.get_json(force=True)
+> C:\SeismoPattern\app.py:687:        result = predict_risk(f, MODELS, FL)
+  C:\SeismoPattern\app.py:688:        return jsonify(clean_nans(result))
+  C:\SeismoPattern\app.py:689:    except Exception as e:
+  C:\SeismoPattern\app.py:690:        return jsonify({"error": str(e)}), 500
+  C:\SeismoPattern\app.py:691:
+  C:\SeismoPattern\app.py:692:
+  C:\SeismoPattern\app.py:693:@app.route("/api/realtime", methods=["POST"])
+  C:\SeismoPattern\app.py:694:def api_realtime():
+  C:\SeismoPattern\app.py:695:    try:
+  C:\SeismoPattern\app.py:696:        b = request.get_json(force=True)
+  C:\SeismoPattern\app.py:697:        lat = float(b["lat"])
+  C:\SeismoPattern\app.py:698:        lon = float(b["lon"])
+  C:\SeismoPattern\app.py:699:        feats, meta = fetch_best(
+
+  C:\SeismoPattern\app.py:705:            return jsonify({"error": meta}), 400
+  C:\SeismoPattern\app.py:706:
+> C:\SeismoPattern\app.py:707:        result = predict_risk(feats, MODELS, FL)
+  C:\SeismoPattern\app.py:708:        result["meta"] = meta
+  C:\SeismoPattern\app.py:709:        result["features"] = feats
+  C:\SeismoPattern\app.py:710:        zone = get_zone_context(lat, lon)
+  C:\SeismoPattern\app.py:711:        result["explanation"] = build_explanation(result, feats, meta, zone)
+  C:\SeismoPattern\app.py:712:
+  C:\SeismoPattern\app.py:713:        return jsonify(clean_nans(result))
+  C:\SeismoPattern\app.py:714:    except Exception as e:
+  C:\SeismoPattern\app.py:715:        return jsonify({"error": str(e)}), 500
+  C:\SeismoPattern\app.py:716:
+  C:\SeismoPattern\app.py:717:
+  C:\SeismoPattern\app.py:718:@app.route("/api/historical", methods=["POST"])
+  C:\SeismoPattern\app.py:719:def api_historical():
+
+  C:\SeismoPattern\app.py:735:            return jsonify({"error": meta}), 400
+  C:\SeismoPattern\app.py:736:
+> C:\SeismoPattern\app.py:737:        result = predict_risk(feats, MODELS, FL)
+  C:\SeismoPattern\app.py:738:        result["meta"] = meta
+  C:\SeismoPattern\app.py:739:        result["features"] = feats
+  C:\SeismoPattern\app.py:740:        zone = get_zone_context(lat, lon)
+  C:\SeismoPattern\app.py:741:        result["explanation"] = build_explanation(result, feats, meta, zone)
+  C:\SeismoPattern\app.py:742:
+  C:\SeismoPattern\app.py:743:        return jsonify(clean_nans(result))
+  C:\SeismoPattern\app.py:744:    except Exception as e:
+  C:\SeismoPattern\app.py:745:        return jsonify({"error": str(e)}), 500
+  C:\SeismoPattern\app.py:746:
+  C:\SeismoPattern\app.py:747:
+  C:\SeismoPattern\app.py:748:@app.route("/api/zones")
+  C:\SeismoPattern\app.py:749:def api_zones():
+
+  C:\SeismoPattern\app.py:756:        "status": "ok",
+  C:\SeismoPattern\app.py:757:        "version": "4.0",
+> C:\SeismoPattern\app.py:758:        "models": list(MODELS.keys()),
+  C:\SeismoPattern\app.py:759:        "auc": 0.9087,
+  C:\SeismoPattern\app.py:760:        "isc_enabled": HAS_ISC,
+
+> C:\SeismoPattern\app.py:761:        "calibrated": Path("output/calibrated_models/calibrated_model.joblib").exists(),
+  C:\SeismoPattern\app.py:762:    })
+  C:\SeismoPattern\app.py:763:
+  C:\SeismoPattern\app.py:764:# =========================================================
+  C:\SeismoPattern\app.py:765:# FAY BILGISI
+  C:\SeismoPattern\app.py:766:# =========================================================
+  C:\SeismoPattern\app.py:767:
+  C:\SeismoPattern\app.py:768:try:
+  C:\SeismoPattern\app.py:769:    from fault_distance import get_fault_info_for_app, get_fault_db
+  C:\SeismoPattern\app.py:770:    _fdb = get_fault_db()
+  C:\SeismoPattern\app.py:771:    HAS_FAULTS = len(_fdb.faults) > 0
+  C:\SeismoPattern\app.py:772:except Exception:
+  C:\SeismoPattern\app.py:773:    HAS_FAULTS = False
+
+  C:\SeismoPattern\app.py:868:        feats, meta = fetch_best(lat, lon, 300, 2.5, ref_date=ref)
+  C:\SeismoPattern\app.py:869:        if feats:
+> C:\SeismoPattern\app.py:870:            risk = predict_risk(feats, MODELS, FL)
+  C:\SeismoPattern\app.py:871:            result["seismic"] = risk
+  C:\SeismoPattern\app.py:872:            result["seismic"]["meta"] = meta
+  C:\SeismoPattern\app.py:873:        else:
+  C:\SeismoPattern\app.py:874:            result["seismic"] = {"error": "Veri alinamadi"}
+  C:\SeismoPattern\app.py:875:
+  C:\SeismoPattern\app.py:876:        # 2. Quality-adjusted short-term
+  C:\SeismoPattern\app.py:877:        if HAS_QAR and feats:
+  C:\SeismoPattern\app.py:878:            try:
+  C:\SeismoPattern\app.py:879:                from quality_adjusted_risk import compute_quality_adjusted_from_data
+  C:\SeismoPattern\app.py:880:                qar = compute_quality_adjusted_from_data(
+  C:\SeismoPattern\app.py:881:                    lat=lat, lon=lon, feats=feats, meta=meta, ref_date=ref
+  C:\SeismoPattern\app.py:882:                )
+
+  C:\SeismoPattern\app.py:1892:    print("SeismoPattern v4")
+  C:\SeismoPattern\app.py:1893:    print(f"ISC aktif: {HAS_ISC}")
+> C:\SeismoPattern\app.py:1894:    print(f"Modeller : {list(MODELS.keys())}")
+  C:\SeismoPattern\app.py:1895:    print("http://127.0.0.1:5000")
+  C:\SeismoPattern\app.py:1896:    print("=" * 50)
+  C:\SeismoPattern\app.py:1897:    app.run(host="0.0.0.0", port=5000, debug=False)
+
+---- PATTERN: load ----
+  C:\SeismoPattern\app.py:16:
+  C:\SeismoPattern\app.py:17:# =========================================================
+> C:\SeismoPattern\app.py:18:# PERFORMANS: GLOBAL LAZY-LOAD CACHE
+  C:\SeismoPattern\app.py:19:# =========================================================
+  C:\SeismoPattern\app.py:20:
+  C:\SeismoPattern\app.py:21:import time as _time
+  C:\SeismoPattern\app.py:22:
+  C:\SeismoPattern\app.py:23:_STARTUP = _time.time()
+  C:\SeismoPattern\app.py:24:
+  C:\SeismoPattern\app.py:25:# Tüm modüller burada bir kez yüklenir
+  C:\SeismoPattern\app.py:26:# Sonraki çağrılarda cache'ten döner
+  C:\SeismoPattern\app.py:27:
+  C:\SeismoPattern\app.py:28:# Model cache (zaten var, dokunmuyoruz)
+
+> C:\SeismoPattern\app.py:29:# MODELS, FL = load_models() — bu zaten dosyanın altında
+  C:\SeismoPattern\app.py:30:
+  C:\SeismoPattern\app.py:31:# Debiased model cache
+  C:\SeismoPattern\app.py:32:_DEB_MODEL_CACHE = None
+  C:\SeismoPattern\app.py:33:_DEB_FEATS_CACHE = None
+  C:\SeismoPattern\app.py:34:
+  C:\SeismoPattern\app.py:35:def _get_debiased():
+  C:\SeismoPattern\app.py:36:    global _DEB_MODEL_CACHE, _DEB_FEATS_CACHE
+  C:\SeismoPattern\app.py:37:    if _DEB_MODEL_CACHE is None:
+  C:\SeismoPattern\app.py:38:        deb_path = Path("output/counterfactual/debiased_model.joblib")
+  C:\SeismoPattern\app.py:39:        deb_feat_path = Path("output/counterfactual/debiased_features.json")
+  C:\SeismoPattern\app.py:40:        if deb_path.exists() and deb_feat_path.exists():
+
+> C:\SeismoPattern\app.py:41:            _DEB_MODEL_CACHE = joblib.load(deb_path)
+  C:\SeismoPattern\app.py:42:            with open(deb_feat_path) as f:
+
+> C:\SeismoPattern\app.py:43:                _DEB_FEATS_CACHE = json.load(f)
+  C:\SeismoPattern\app.py:44:    return _DEB_MODEL_CACHE, _DEB_FEATS_CACHE
+  C:\SeismoPattern\app.py:45:
+  C:\SeismoPattern\app.py:46:
+  C:\SeismoPattern\app.py:47:# Query cache (ISC+USGS sonuçları)
+  C:\SeismoPattern\app.py:48:_QUERY_CACHE_TTL = 7200  # 2 saat
+  C:\SeismoPattern\app.py:49:
+  C:\SeismoPattern\app.py:50:warnings.filterwarnings("ignore")
+  C:\SeismoPattern\app.py:51:
+  C:\SeismoPattern\app.py:52:app = Flask(__name__)
+  C:\SeismoPattern\app.py:53:@app.after_request
+  C:\SeismoPattern\app.py:54:def add_cors_headers(response):
+  C:\SeismoPattern\app.py:55:    response.headers["Access-Control-Allow-Origin"] = "*"
+
+  C:\SeismoPattern\app.py:629:# =========================================================
+  C:\SeismoPattern\app.py:630:
+> C:\SeismoPattern\app.py:631:def load_models():
+  C:\SeismoPattern\app.py:632:    models = {}
+  C:\SeismoPattern\app.py:633:    feature_lists = {}
+  C:\SeismoPattern\app.py:634:
+  C:\SeismoPattern\app.py:635:    fl_path = MODEL_DIR / "feature_lists.json"
+  C:\SeismoPattern\app.py:636:    if not fl_path.exists():
+  C:\SeismoPattern\app.py:637:        print("  HATA: feature_lists.json bulunamadi")
+  C:\SeismoPattern\app.py:638:        return models, feature_lists
+  C:\SeismoPattern\app.py:639:
+  C:\SeismoPattern\app.py:640:    with open(fl_path, "r", encoding="utf-8") as f:
+
+> C:\SeismoPattern\app.py:641:        feature_lists = json.load(f)
+  C:\SeismoPattern\app.py:642:
+  C:\SeismoPattern\app.py:643:    # Tip bazli modeller
+  C:\SeismoPattern\app.py:644:    for pt in ["TIP_A", "TIP_B", "TIP_C"]:
+  C:\SeismoPattern\app.py:645:        p = MODEL_DIR / f"model_{pt}.joblib"
+  C:\SeismoPattern\app.py:646:        if p.exists():
+
+> C:\SeismoPattern\app.py:647:            models[pt] = (joblib.load(p), feature_lists.get(pt, []))
+  C:\SeismoPattern\app.py:648:
+  C:\SeismoPattern\app.py:649:    # Kalibre edilmis model
+  C:\SeismoPattern\app.py:650:    cal_path = Path("output/calibrated_models/calibrated_model.joblib")
+  C:\SeismoPattern\app.py:651:    cal_feat_path = Path("output/calibrated_models/calibrated_features.json")
+  C:\SeismoPattern\app.py:652:
+  C:\SeismoPattern\app.py:653:    if cal_path.exists():
+  C:\SeismoPattern\app.py:654:        try:
+
+> C:\SeismoPattern\app.py:655:            cal_model = joblib.load(cal_path)
+  C:\SeismoPattern\app.py:656:
+  C:\SeismoPattern\app.py:657:            if cal_feat_path.exists():
+  C:\SeismoPattern\app.py:658:                with open(cal_feat_path, "r", encoding="utf-8") as f:
+
+> C:\SeismoPattern\app.py:659:                    cal_feats = json.load(f)
+  C:\SeismoPattern\app.py:660:            else:
+  C:\SeismoPattern\app.py:661:                cal_feats = feature_lists.get("TIP_A", [])
+  C:\SeismoPattern\app.py:662:
+  C:\SeismoPattern\app.py:663:            models["CALIBRATED"] = (cal_model, cal_feats)
+  C:\SeismoPattern\app.py:664:            print(f"  Kalibre model yuklendi: ECE=0.018 | features={len(cal_feats)}")
+  C:\SeismoPattern\app.py:665:        except Exception as e:
+  C:\SeismoPattern\app.py:666:            print(f"  Kalibre model yuklenemedi: {e}")
+  C:\SeismoPattern\app.py:667:
+  C:\SeismoPattern\app.py:668:    return models, feature_lists
+  C:\SeismoPattern\app.py:669:
+  C:\SeismoPattern\app.py:670:
+
+> C:\SeismoPattern\app.py:671:MODELS, FL = load_models()
+  C:\SeismoPattern\app.py:672:
+  C:\SeismoPattern\app.py:673:# =========================================================
+  C:\SeismoPattern\app.py:674:# ROUTES
+  C:\SeismoPattern\app.py:675:# =========================================================
+  C:\SeismoPattern\app.py:676:
+  C:\SeismoPattern\app.py:677:from flask import send_from_directory
+  C:\SeismoPattern\app.py:678:
+  C:\SeismoPattern\app.py:679:@app.route("/legacy")
+  C:\SeismoPattern\app.py:680:def index():
+  C:\SeismoPattern\app.py:681:    return send_from_directory("templates", "index.html")
+  C:\SeismoPattern\app.py:682:
+  C:\SeismoPattern\app.py:683:@app.route("/api/predict", methods=["POST"])
+
+  C:\SeismoPattern\app.py:1591:  <script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+  C:\SeismoPattern\app.py:1592:  <script>
+> C:\SeismoPattern\app.py:1593:    window.onload = function() {
+  C:\SeismoPattern\app.py:1594:      SwaggerUIBundle({
+  C:\SeismoPattern\app.py:1595:        url: "/api/openapi.json",
+  C:\SeismoPattern\app.py:1596:        dom_id: "#swagger-ui",
+  C:\SeismoPattern\app.py:1597:        deepLinking: true,
+  C:\SeismoPattern\app.py:1598:        presets: [SwaggerUIBundle.presets.apis],
+  C:\SeismoPattern\app.py:1599:        layout: "BaseLayout"
+  C:\SeismoPattern\app.py:1600:      });
+  C:\SeismoPattern\app.py:1601:    };
+  C:\SeismoPattern\app.py:1602:  </script>
+  C:\SeismoPattern\app.py:1603:</body>
+  C:\SeismoPattern\app.py:1604:</html>"""
+  C:\SeismoPattern\app.py:1605:
+
+  C:\SeismoPattern\app.py:1738:if deb_path.exists() and deb_feat_path.exists():
+  C:\SeismoPattern\app.py:1739:    try:
+> C:\SeismoPattern\app.py:1740:        _DEBIASED_MODEL = joblib.load(deb_path)
+  C:\SeismoPattern\app.py:1741:        with open(deb_feat_path) as f:
+
+> C:\SeismoPattern\app.py:1742:            _DEBIASED_FEATS = json.load(f)
+  C:\SeismoPattern\app.py:1743:        print(f"  Debiased model yuklendi: {len(_DEBIASED_FEATS)} feature")
+  C:\SeismoPattern\app.py:1744:    except Exception as e:
+  C:\SeismoPattern\app.py:1745:        print(f"  Debiased model yuklenemedi: {e}")
+  C:\SeismoPattern\app.py:1746:
+  C:\SeismoPattern\app.py:1747:
+  C:\SeismoPattern\app.py:1748:@app.route("/api/debiased_predict")
+  C:\SeismoPattern\app.py:1749:def api_debiased():
+  C:\SeismoPattern\app.py:1750:    """Magnitude-free tahmin (bolge imzasi azaltilmis)."""
+  C:\SeismoPattern\app.py:1751:    try:
+  C:\SeismoPattern\app.py:1752:        lat = float(request.args.get("lat", 0))
+  C:\SeismoPattern\app.py:1753:        lon = float(request.args.get("lon", 0))
+  C:\SeismoPattern\app.py:1754:        if lat == 0 and lon == 0:
+

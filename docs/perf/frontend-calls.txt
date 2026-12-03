@@ -1,0 +1,574 @@
+﻿==================================================
+FILE: C:\SeismoPattern\mobile_app\lib\services\api_service.dart
+==================================================
+---- PATTERN: /api/uncertainty ----
+---- PATTERN: /api/predict ----
+---- PATTERN: uncertainty ----
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:78:  }
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:79:
+> C:\SeismoPattern\mobile_app\lib\services\api_service.dart:80:  Future<Map<String, dynamic>> fetchUncertainty({
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:81:    required double lat,
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:82:    required double lon,
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:83:  }) async {
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:84:    final uri = Uri.parse(
+
+> C:\SeismoPattern\mobile_app\lib\services\api_service.dart:85:      '${AppConfig.baseUrl}${AppConfig.uncertaintyPath}',
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:86:    ).replace(queryParameters: {'lat': lat.toString(), 'lon': lon.toString()});
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:87:
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:88:    final response = await http.get(uri).timeout(const Duration(seconds: 60));
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:89:
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:90:    if (response.statusCode != 200) {
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:91:      throw Exception(
+
+> C:\SeismoPattern\mobile_app\lib\services\api_service.dart:92:        'Uncertainty request failed (${response.statusCode}): ${response.body}',
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:93:      );
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:94:    }
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:95:
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:96:    final decoded = jsonDecode(response.body);
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:97:    if (decoded is Map<String, dynamic>) {
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:98:      return decoded;
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:99:    }
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:100:
+
+---- PATTERN: predict ----
+---- PATTERN: http.get ----
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:9:  Future<Map<String, dynamic>> fetchStatus() async {
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:10:    final uri = Uri.parse('${AppConfig.baseUrl}${AppConfig.statusPath}');
+> C:\SeismoPattern\mobile_app\lib\services\api_service.dart:11:    final response = await http.get(uri).timeout(const Duration(seconds: 20));
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:12:
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:13:    if (response.statusCode != 200) {
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:14:      throw Exception(
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:15:        'Status request failed (${response.statusCode}): ${response.body}',
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:16:      );
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:17:    }
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:18:
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:19:    final decoded = jsonDecode(response.body);
+
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:27:  Future<List<ZoneModel>> fetchZones() async {
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:28:    final uri = Uri.parse('${AppConfig.baseUrl}${AppConfig.zonesPath}');
+> C:\SeismoPattern\mobile_app\lib\services\api_service.dart:29:    final response = await http.get(uri).timeout(const Duration(seconds: 20));
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:30:
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:31:    if (response.statusCode != 200) {
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:32:      throw Exception(
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:33:        'Zones request failed (${response.statusCode}): ${response.body}',
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:34:      );
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:35:    }
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:36:
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:37:    final decoded = jsonDecode(response.body);
+
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:86:    ).replace(queryParameters: {'lat': lat.toString(), 'lon': lon.toString()});
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:87:
+> C:\SeismoPattern\mobile_app\lib\services\api_service.dart:88:    final response = await http.get(uri).timeout(const Duration(seconds: 60));
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:89:
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:90:    if (response.statusCode != 200) {
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:91:      throw Exception(
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:92:        'Uncertainty request failed (${response.statusCode}): ${response.body}',
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:93:      );
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:94:    }
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:95:
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:96:    final decoded = jsonDecode(response.body);
+
+---- PATTERN: http.post ----
+---- PATTERN: jsonEncode ----
+---- PATTERN: lat ----
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:79:
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:80:  Future<Map<String, dynamic>> fetchUncertainty({
+> C:\SeismoPattern\mobile_app\lib\services\api_service.dart:81:    required double lat,
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:82:    required double lon,
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:83:  }) async {
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:84:    final uri = Uri.parse(
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:85:      '${AppConfig.baseUrl}${AppConfig.uncertaintyPath}',
+
+> C:\SeismoPattern\mobile_app\lib\services\api_service.dart:86:    ).replace(queryParameters: {'lat': lat.toString(), 'lon': lon.toString()});
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:87:
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:88:    final response = await http.get(uri).timeout(const Duration(seconds: 60));
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:89:
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:90:    if (response.statusCode != 200) {
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:91:      throw Exception(
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:92:        'Uncertainty request failed (${response.statusCode}): ${response.body}',
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:93:      );
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:94:    }
+
+---- PATTERN: lon ----
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:80:  Future<Map<String, dynamic>> fetchUncertainty({
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:81:    required double lat,
+> C:\SeismoPattern\mobile_app\lib\services\api_service.dart:82:    required double lon,
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:83:  }) async {
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:84:    final uri = Uri.parse(
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:85:      '${AppConfig.baseUrl}${AppConfig.uncertaintyPath}',
+
+> C:\SeismoPattern\mobile_app\lib\services\api_service.dart:86:    ).replace(queryParameters: {'lat': lat.toString(), 'lon': lon.toString()});
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:87:
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:88:    final response = await http.get(uri).timeout(const Duration(seconds: 60));
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:89:
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:90:    if (response.statusCode != 200) {
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:91:      throw Exception(
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:92:        'Uncertainty request failed (${response.statusCode}): ${response.body}',
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:93:      );
+  C:\SeismoPattern\mobile_app\lib\services\api_service.dart:94:    }
+
+---- PATTERN: Marmara ----
+---- PATTERN: preset ----
+
+==================================================
+FILE: C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart
+==================================================
+---- PATTERN: /api/uncertainty ----
+---- PATTERN: /api/predict ----
+---- PATTERN: uncertainty ----
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:47:
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:48:    try {
+> C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:49:      final data = await _apiService.fetchUncertainty(lat: lat, lon: lon);
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:50:      setState(() {
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:51:        _result = data;
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:52:        _loading = false;
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:53:      });
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:54:    } catch (e) {
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:55:      setState(() {
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:56:        _error = e.toString();
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:57:        _loading = false;
+
+---- PATTERN: predict ----
+---- PATTERN: http.get ----
+---- PATTERN: http.post ----
+---- PATTERN: jsonEncode ----
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:353:                  color: Colors.grey.shade100,
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:354:                  child: SelectableText(
+> C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:355:                    const JsonEncoder.withIndent('  ').convert(data),
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:356:                    style: const TextStyle(fontFamily: 'monospace'),
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:357:                  ),
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:358:                ),
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:359:              ],
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:360:            ),
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:361:          ],
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:362:        ),
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:363:      ),
+
+---- PATTERN: lat ----
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:15:class _AnalyzeScreenState extends State<AnalyzeScreen> {
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:16:  final _formKey = GlobalKey<FormState>();
+> C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:17:  final _latController = TextEditingController(text: '40.77');
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:18:  final _lonController = TextEditingController(text: '29.00');
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:19:  final _apiService = ApiService();
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:20:
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:21:  bool _loading = false;
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:22:  String? _error;
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:23:  Map<String, dynamic>? _result;
+
+> C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:24:  double? _lastLat;
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:25:  double? _lastLon;
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:26:
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:27:  @override
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:28:  void dispose() {
+
+> C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:29:    _latController.dispose();
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:30:    _lonController.dispose();
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:31:    super.dispose();
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:32:  }
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:33:
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:34:  Future<void> _analyze() async {
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:35:    if (!_formKey.currentState!.validate()) return;
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:36:
+
+> C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:37:    final lat = double.parse(_latController.text.trim());
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:38:    final lon = double.parse(_lonController.text.trim());
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:39:
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:40:    setState(() {
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:41:      _loading = true;
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:42:      _error = null;
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:43:      _result = null;
+
+> C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:44:      _lastLat = lat;
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:45:      _lastLon = lon;
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:46:    });
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:47:
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:48:    try {
+
+> C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:49:      final data = await _apiService.fetchUncertainty(lat: lat, lon: lon);
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:50:      setState(() {
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:51:        _result = data;
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:52:        _loading = false;
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:53:      });
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:54:    } catch (e) {
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:55:      setState(() {
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:56:        _error = e.toString();
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:57:        _loading = false;
+
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:60:  }
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:61:
+> C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:62:  void _usePreset(String label, double lat, double lon) {
+
+> C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:63:    _latController.text = lat.toString();
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:64:    _lonController.text = lon.toString();
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:65:    setState(() {});
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:66:  }
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:67:
+
+> C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:68:  String? _validateLat(String? v) {
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:69:    if (v == null || v.trim().isEmpty) return 'Enlem gerekli';
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:70:    final d = double.tryParse(v.trim());
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:71:    if (d == null) return 'Sayı olmalı';
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:72:    if (d < -90 || d > 90) return '-90 ile 90 arası';
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:73:    return null;
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:74:  }
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:75:
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:76:  String? _validateLon(String? v) {
+
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:125:                      Expanded(
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:126:                        child: TextFormField(
+> C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:127:                          controller: _latController,
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:128:                          decoration: const InputDecoration(
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:129:                            border: OutlineInputBorder(),
+
+> C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:130:                            labelText: 'Enlem (Lat)',
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:131:                            hintText: '40.77',
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:132:                          ),
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:133:                          keyboardType: const TextInputType.numberWithOptions(
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:134:                            decimal: true,
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:135:                            signed: true,
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:136:                          ),
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:137:                          inputFormatters: [
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:138:                            FilteringTextInputFormatter.allow(
+
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:140:                            ),
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:141:                          ],
+> C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:142:                          validator: _validateLat,
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:143:                        ),
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:144:                      ),
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:145:                      const SizedBox(width: 12),
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:146:                      Expanded(
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:147:                        child: TextFormField(
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:148:                          controller: _lonController,
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:149:                          decoration: const InputDecoration(
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:150:                            border: OutlineInputBorder(),
+
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:247:  }
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:248:
+> C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:249:  Widget _preset(String label, double lat, double lon) {
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:250:    return ActionChip(
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:251:      label: Text(label),
+
+> C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:252:      onPressed: () => _usePreset(label, lat, lon),
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:253:    );
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:254:  }
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:255:
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:256:  Widget _buildResult(Map<String, dynamic> data) {
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:257:    if (data['error'] != null) {
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:258:      return Card(
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:259:        color: Colors.orange.shade50,
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:260:        child: Padding(
+
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:304:                const SizedBox(width: 10),
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:305:                Text(
+> C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:306:                  '${_lastLat?.toStringAsFixed(3)}, ${_lastLon?.toStringAsFixed(3)}',
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:307:                  style: const TextStyle(fontWeight: FontWeight.w600),
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:308:                ),
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:309:              ],
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:310:            ),
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:311:            const SizedBox(height: 14),
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:312:            const Text('Mean (ortalama skor)'),
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:313:            const SizedBox(height: 4),
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:314:            _bar(mean, color),
+
+---- PATTERN: lon ----
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:16:  final _formKey = GlobalKey<FormState>();
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:17:  final _latController = TextEditingController(text: '40.77');
+> C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:18:  final _lonController = TextEditingController(text: '29.00');
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:19:  final _apiService = ApiService();
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:20:
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:21:  bool _loading = false;
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:22:  String? _error;
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:23:  Map<String, dynamic>? _result;
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:24:  double? _lastLat;
+
+> C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:25:  double? _lastLon;
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:26:
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:27:  @override
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:28:  void dispose() {
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:29:    _latController.dispose();
+
+> C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:30:    _lonController.dispose();
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:31:    super.dispose();
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:32:  }
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:33:
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:34:  Future<void> _analyze() async {
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:35:    if (!_formKey.currentState!.validate()) return;
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:36:
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:37:    final lat = double.parse(_latController.text.trim());
+
+> C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:38:    final lon = double.parse(_lonController.text.trim());
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:39:
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:40:    setState(() {
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:41:      _loading = true;
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:42:      _error = null;
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:43:      _result = null;
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:44:      _lastLat = lat;
+
+> C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:45:      _lastLon = lon;
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:46:    });
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:47:
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:48:    try {
+
+> C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:49:      final data = await _apiService.fetchUncertainty(lat: lat, lon: lon);
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:50:      setState(() {
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:51:        _result = data;
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:52:        _loading = false;
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:53:      });
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:54:    } catch (e) {
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:55:      setState(() {
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:56:        _error = e.toString();
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:57:        _loading = false;
+
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:60:  }
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:61:
+> C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:62:  void _usePreset(String label, double lat, double lon) {
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:63:    _latController.text = lat.toString();
+
+> C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:64:    _lonController.text = lon.toString();
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:65:    setState(() {});
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:66:  }
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:67:
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:68:  String? _validateLat(String? v) {
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:69:    if (v == null || v.trim().isEmpty) return 'Enlem gerekli';
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:70:    final d = double.tryParse(v.trim());
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:71:    if (d == null) return 'Sayı olmalı';
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:72:    if (d < -90 || d > 90) return '-90 ile 90 arası';
+
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:74:  }
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:75:
+> C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:76:  String? _validateLon(String? v) {
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:77:    if (v == null || v.trim().isEmpty) return 'Boylam gerekli';
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:78:    final d = double.tryParse(v.trim());
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:79:    if (d == null) return 'Sayı olmalı';
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:80:    if (d < -180 || d > 180) return '-180 ile 180 arası';
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:81:    return null;
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:82:  }
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:83:
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:84:  Color _confidenceColor(double mean) {
+
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:146:                      Expanded(
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:147:                        child: TextFormField(
+> C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:148:                          controller: _lonController,
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:149:                          decoration: const InputDecoration(
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:150:                            border: OutlineInputBorder(),
+
+> C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:151:                            labelText: 'Boylam (Lon)',
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:152:                            hintText: '29.00',
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:153:                          ),
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:154:                          keyboardType: const TextInputType.numberWithOptions(
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:155:                            decimal: true,
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:156:                            signed: true,
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:157:                          ),
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:158:                          inputFormatters: [
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:159:                            FilteringTextInputFormatter.allow(
+
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:161:                            ),
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:162:                          ],
+> C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:163:                          validator: _validateLon,
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:164:                        ),
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:165:                      ),
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:166:                    ],
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:167:                  ),
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:168:                ),
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:169:                const SizedBox(height: 12),
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:170:                SizedBox(
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:171:                  width: double.infinity,
+
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:247:  }
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:248:
+> C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:249:  Widget _preset(String label, double lat, double lon) {
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:250:    return ActionChip(
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:251:      label: Text(label),
+
+> C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:252:      onPressed: () => _usePreset(label, lat, lon),
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:253:    );
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:254:  }
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:255:
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:256:  Widget _buildResult(Map<String, dynamic> data) {
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:257:    if (data['error'] != null) {
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:258:      return Card(
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:259:        color: Colors.orange.shade50,
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:260:        child: Padding(
+
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:304:                const SizedBox(width: 10),
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:305:                Text(
+> C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:306:                  '${_lastLat?.toStringAsFixed(3)}, ${_lastLon?.toStringAsFixed(3)}',
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:307:                  style: const TextStyle(fontWeight: FontWeight.w600),
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:308:                ),
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:309:              ],
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:310:            ),
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:311:            const SizedBox(height: 14),
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:312:            const Text('Mean (ortalama skor)'),
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:313:            const SizedBox(height: 4),
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:314:            _bar(mean, color),
+
+---- PATTERN: Marmara ----
+---- PATTERN: preset ----
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:60:  }
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:61:
+> C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:62:  void _usePreset(String label, double lat, double lon) {
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:63:    _latController.text = lat.toString();
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:64:    _lonController.text = lon.toString();
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:65:    setState(() {});
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:66:  }
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:67:
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:68:  String? _validateLat(String? v) {
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:69:    if (v == null || v.trim().isEmpty) return 'Enlem gerekli';
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:70:    final d = double.tryParse(v.trim());
+
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:202:                  runSpacing: 6,
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:203:                  children: [
+> C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:204:                    _preset('İstanbul', 41.01, 28.98),
+
+> C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:205:                    _preset('Tokyo', 35.68, 139.69),
+
+> C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:206:                    _preset('San Francisco', 37.77, -122.42),
+
+> C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:207:                    _preset('Los Angeles', 34.05, -118.24),
+
+> C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:208:                    _preset('Lima', -12.05, -77.04),
+
+> C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:209:                    _preset('Katmandu', 27.72, 85.32),
+
+> C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:210:                    _preset('Santiago', -33.45, -70.66),
+
+> C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:211:                    _preset('Anchorage', 61.22, -149.90),
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:212:                  ],
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:213:                ),
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:214:              ],
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:215:            ),
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:216:          ),
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:217:        ),
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:218:        const SizedBox(height: 8),
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:219:        if (_error != null)
+
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:247:  }
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:248:
+> C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:249:  Widget _preset(String label, double lat, double lon) {
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:250:    return ActionChip(
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:251:      label: Text(label),
+
+> C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:252:      onPressed: () => _usePreset(label, lat, lon),
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:253:    );
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:254:  }
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:255:
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:256:  Widget _buildResult(Map<String, dynamic> data) {
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:257:    if (data['error'] != null) {
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:258:      return Card(
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:259:        color: Colors.orange.shade50,
+  C:\SeismoPattern\mobile_app\lib\screens\analyze_screen.dart:260:        child: Padding(
+
+
+==================================================
+FILE: C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart
+==================================================
+---- PATTERN: /api/uncertainty ----
+---- PATTERN: /api/predict ----
+---- PATTERN: uncertainty ----
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:34:      return {'error': 'Bu zone için koordinat bulunamadı.'};
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:35:    }
+> C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:36:    return _apiService.fetchUncertainty(
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:37:      lat: widget.zone.lat!,
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:38:      lon: widget.zone.lon!,
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:39:    );
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:40:  }
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:41:
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:42:  String _fmt(dynamic value) {
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:43:    if (value == null) return '-';
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:44:    if (value is int) return value.toString();
+
+---- PATTERN: predict ----
+---- PATTERN: http.get ----
+---- PATTERN: http.post ----
+---- PATTERN: jsonEncode ----
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:230:                      padding: const EdgeInsets.all(10),
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:231:                      child: SelectableText(
+> C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:232:                        const JsonEncoder.withIndent('  ')
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:233:                            .convert(snapshot.data),
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:234:                        style: const TextStyle(fontFamily: 'monospace'),
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:235:                      ),
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:236:                    ),
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:237:                  ),
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:238:                ],
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:239:              ],
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:240:              const SizedBox(height: 16),
+
+---- PATTERN: lat ----
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:22:class _ZoneDetailScreenState extends State<ZoneDetailScreen> {
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:23:  final ApiService _apiService = ApiService();
+> C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:24:  late Future<Map<String, dynamic>> _future;
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:25:
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:26:  @override
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:27:  void initState() {
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:28:    super.initState();
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:29:    _future = _loadData();
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:30:  }
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:31:
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:32:  Future<Map<String, dynamic>> _loadData() async {
+
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:35:    }
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:36:    return _apiService.fetchUncertainty(
+> C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:37:      lat: widget.zone.lat!,
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:38:      lon: widget.zone.lon!,
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:39:    );
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:40:  }
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:41:
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:42:  String _fmt(dynamic value) {
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:43:    if (value == null) return '-';
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:44:    if (value is int) return value.toString();
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:45:    if (value is double) {
+
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:108:            if (zone.region.isNotEmpty) _kv('Bölge', zone.region),
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:109:            if (zone.expectedMw.isNotEmpty) _kv('Beklenen Mw', zone.expectedMw),
+> C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:110:            if (zone.populationRisk.isNotEmpty)
+
+> C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:111:              _kv('Nüfus riski', zone.populationRisk),
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:112:            if (zone.couplingRatio != null)
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:113:              _kv('Coupling ratio', zone.couplingRatio!.toStringAsFixed(2)),
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:114:            if (zone.slipDeficitM != null)
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:115:              _kv('Slip deficit', '${zone.slipDeficitM!.toStringAsFixed(2)} m'),
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:116:            if (zone.lastMajorYear != null || zone.lastMajorMw != null)
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:117:              _kv(
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:118:                'Son büyük deprem',
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:119:                [
+
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:125:            _kv(
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:126:              'Konum',
+> C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:127:              '${zone.lat?.toStringAsFixed(3) ?? '-'}, ${zone.lon?.toStringAsFixed(3) ?? '-'}',
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:128:            ),
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:129:          ],
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:130:        ),
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:131:      ),
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:132:    );
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:133:  }
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:134:
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:135:  Widget _kv(String k, String v) {
+
+---- PATTERN: lon ----
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:36:    return _apiService.fetchUncertainty(
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:37:      lat: widget.zone.lat!,
+> C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:38:      lon: widget.zone.lon!,
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:39:    );
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:40:  }
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:41:
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:42:  String _fmt(dynamic value) {
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:43:    if (value == null) return '-';
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:44:    if (value is int) return value.toString();
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:45:    if (value is double) {
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:46:      if (value == value.roundToDouble() && value.abs() < 1e9) {
+
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:125:            _kv(
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:126:              'Konum',
+> C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:127:              '${zone.lat?.toStringAsFixed(3) ?? '-'}, ${zone.lon?.toStringAsFixed(3) ?? '-'}',
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:128:            ),
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:129:          ],
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:130:        ),
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:131:      ),
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:132:    );
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:133:  }
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:134:
+  C:\SeismoPattern\mobile_app\lib\screens\zone_detail_screen.dart:135:  Widget _kv(String k, String v) {
+
+---- PATTERN: Marmara ----
+---- PATTERN: preset ----
+

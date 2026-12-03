@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <!--
+    If you are serving your web app in a path other than the root, change the
+    href value below to reflect the base path you are serving from.
+
+    The path provided below has to start and end with a slash "/" in order for
+    it to work correctly.
+
+    For more details:
+    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
+
+    This is a placeholder for base href that will be replaced by the value of
+    the `--base-href` argument provided to `flutter build`.
+  -->
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="A new Flutter project.">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="mobile_app">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>mobile_app</title>
+  <link rel="manifest" href="manifest.json">
+
+  <style>
+    body {
+      margin: 0;
+      background: linear-gradient(135deg, #FF7043 0%, #F4511E 100%);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      overflow: hidden;
+    }
+    #splash {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity 0.5s;
+    }
+    #splash.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .splash-icon {
+      width: 90px;
+      height: 90px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+    }
+    .splash-icon svg {
+      width: 56px;
+      height: 56px;
+      fill: white;
+    }
+    .splash-title {
+      color: white;
+      font-size: 32px;
+      font-weight: 700;
+      margin: 0 0 8px 0;
+      letter-spacing: -0.5px;
+    }
+    .splash-subtitle {
+      color: rgba(255,255,255,0.85);
+      font-size: 14px;
+      margin: 0 0 40px 0;
+    }
+    .splash-spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid rgba(255,255,255,0.25);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+      margin-bottom: 16px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .splash-status {
+      color: rgba(255,255,255,0.9);
+      font-size: 13px;
+      text-align: center;
+      max-width: 320px;
+      line-height: 1.5;
+      padding: 0 20px;
+    }
+    .splash-hint {
+      color: rgba(255,255,255,0.7);
+      font-size: 11px;
+      margin-top: 24px;
+      text-align: center;
+      padding: 0 20px;
+    }
+  </style>
+
+  <script>
+    // In-app browser icin manuel Chrome/Safari yonlendirme
+    (function() {
+      const ua = navigator.userAgent || '';
+      const isInApp =
+        /LinkedInApp/i.test(ua) ||
+        /Instagram/i.test(ua) ||
+        /FBAN|FBAV/i.test(ua) ||
+        /TikTok/i.test(ua);
+
+      if (!isInApp) return;
+
+      // Splash icine uyari mesaji ekle
+      window.addEventListener('DOMContentLoaded', function() {
+        const splash = document.getElementById('splash');
+        if (!splash) return;
+
+        const statusEl = document.getElementById('splash-status');
+        if (statusEl) {
+          statusEl.innerHTML = 'En iyi deneyim icin<br><b>Chrome veya Safari</b> kullanin';
+        }
+
+        // Buton ekle
+        const btn = document.createElement('button');
+        btn.textContent = 'Chrome/Safari ile Ac';
+        btn.style.cssText = 'margin-top:20px;background:white;color:#F4511E;border:none;padding:14px 28px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.2);';
+        btn.onclick = function() {
+          const url = window.location.href;
+          // Android Chrome intent
+          if (/Android/i.test(ua)) {
+            window.location.href = 'intent://' + url.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end';
+          } else {
+            // iOS Safari - kopyala
+            if (navigator.clipboard) {
+              navigator.clipboard.writeText(url);
+              btn.textContent = 'Link kopyalandi! Safariye yapistirin';
+            } else {
+              window.open(url, '_blank');
+            }
+          }
+        };
+        splash.appendChild(btn);
+
+        // Hint metnini guncelle
+        const hint = splash.querySelector('.splash-hint');
+        if (hint) {
+          hint.innerHTML = 'Bu uygulama sosyal medya tarayicilarinda tam calismaz.<br>Yukaridaki butona basin veya sag ust menuden "Tarayicida ac" secin.';
+        }
+      });
+
+      // Flutter yuklenmesini engelle
+      const stopFlutter = setInterval(function() {
+        if (window._flutter) {
+          try { window._flutter = null; } catch(e) {}
+        }
+      }, 100);
+      setTimeout(function() { clearInterval(stopFlutter); }, 10000);
+    })();
+  </script>
+</head>
+<body>
+  <div id="splash">
+    <div class="splash-icon">
+      <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.94-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+    </div>
+    <h1 class="splash-title">SeismoPattern</h1>
+    <p class="splash-subtitle">v4.0 - Kalibre risk izleme</p>
+    <div class="splash-spinner"></div>
+    <p class="splash-status" id="splash-status">Uygulama yukleniyor...</p>
+    <p class="splash-hint">Ilk acilis 30 saniyeye kadar surebilir</p>
+  </div>
+  <script>
+    // Cold start uyari mesajlari
+    const statusEl = document.getElementById('splash-status');
+    const messages = [
+      'Uygulama yukleniyor...',
+      'Modeller hazirlaniyor...',
+      'Deprem verileri cekiliyor...',
+      'Neredeyse hazir...',
+    ];
+    let msgIdx = 0;
+    const msgInterval = setInterval(() => {
+      msgIdx = (msgIdx + 1) % messages.length;
+      if (statusEl) statusEl.textContent = messages[msgIdx];
+    }, 4000);
+
+    // Flutter yuklendiginde splash'i gizle
+    window.addEventListener('flutter-first-frame', () => {
+      clearInterval(msgInterval);
+      const splash = document.getElementById('splash');
+      if (splash) {
+        splash.classList.add('hidden');
+        setTimeout(() => splash.remove(), 600);
+      }
+    });
+  </script>
+
+  <!--
+    You can customize the "flutter_bootstrap.js" script.
+    This is useful to provide a custom configuration to the Flutter loader
+    or to give the user feedback during the initialization process.
+
+    For more details:
+    * https://docs.flutter.dev/platform-integration/web/initialization
+  -->
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

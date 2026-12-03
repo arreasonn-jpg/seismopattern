@@ -1,0 +1,54 @@
+﻿# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+venv/
+.venv/
+env/
+.env
+
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# Testing / dev
+.pytest_cache/
+.mypy_cache/
+.coverage
+tests/
+*.tar
+image.tar
+
+# Mobile: source hariç, sadece web build gerekli
+mobile_app/
+!mobile_app/build/
+!mobile_app/build/web/
+!mobile_app/build/web/**
+
+# Logs
+logs/
+*.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Docs artifacts
+*.pdf
+
+# Docker
+docker-compose*.yml
+Dockerfile.dev
+
+# Large files not needed at runtime
+output/lstm/
+output/counterfactual/*.png
+output/shap_analysis/*.png
+output/stats_validation/*.png
+output/all_earthquakes.csv
+output/aftershocks_removed.csv
+output/seismo_pattern.db
