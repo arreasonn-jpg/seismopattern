@@ -21,6 +21,9 @@ COPY data/ /app/data/
 COPY output/ /app/output/
 COPY mobile_app/build/web /app/mobile_app/build/web
 
+# Ensure required directories exist even if empty
+RUN mkdir -p /app/output/models /app/output/calibrated_models /app/output/counterfactual /app/output/shap_analysis /app/output/dual_risk /app/output/survival_hazard /app/output/uncertainty_models /app/output/quality_risk /app/output/nlp /app/output/isc_regional /app/output/reports /app/mobile_app/build/web
+
 ENV PORT=5000
 EXPOSE 5000
 
