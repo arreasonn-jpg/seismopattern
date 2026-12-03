@@ -1,0 +1,72 @@
+{
+  "shap_top5": [
+    "w3_max_mw",
+    "accel_90d",
+    "w1_mean_dist_km",
+    "w3_mean_mw",
+    "w1_max_mw"
+  ],
+  "ensemble": {
+    "XGBoost": {
+      "auc": 0.7083,
+      "ap": 0.6812,
+      "brier": 0.1916
+    },
+    "LightGBM": {
+      "auc": 0.712,
+      "ap": 0.6825,
+      "brier": 0.1911
+    },
+    "CatBoost": {
+      "auc": 0.702,
+      "ap": 0.6779,
+      "brier": 0.1953
+    },
+    "GradientBoosting": {
+      "auc": 0.7084,
+      "ap": 0.6803,
+      "brier": 0.1827
+    },
+    "ExtraTrees": {
+      "auc": 0.6831,
+      "ap": 0.6497,
+      "brier": 0.2149
+    },
+    "RandomForest": {
+      "auc": 0.707,
+      "ap": 0.6787,
+      "brier": 0.1958
+    },
+    "ENSEMBLE": {
+      "auc": 0.7103,
+      "ap": 0.6842,
+      "brier": 0.1891
+    }
+  },
+  "uncertainty": {
+    "mean_std": 0.0802,
+    "real_std": 0.0832,
+    "ctrl_std": 0.0785
+  },
+  "external": {
+    "radius_100km": {
+      "auc": 0.6607,
+      "std": 0.0309,
+      "n": 1779
+    },
+    "radius_200km": {
+      "auc": 0.7038,
+      "std": 0.0229,
+      "n": 1779
+    },
+    "radius_300km": {
+      "auc": 0.7558,
+      "std": 0.0111,
+      "n": 1779
+    },
+    "declustered": {
+      "auc": 0.6248,
+      "std": 0.0174
+    }
+  }
+}
