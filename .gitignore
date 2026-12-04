@@ -52,6 +52,8 @@ output/model_archive/
 *.swo
 .DS_Store
 Thumbs.db
+# Windows indirme metadata yan dosyalari
+*Zone.Identifier
 
 # Temporary
 *.log
