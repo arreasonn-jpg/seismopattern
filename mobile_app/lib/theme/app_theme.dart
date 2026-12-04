@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'risk_level.dart';
+
 /// SeismoPattern Uygulama Teması
 /// Koyu bilimsel dashboard tasarımı - deprem izleme uygulaması için optimize edilmiş
 class AppTheme {
@@ -514,6 +516,8 @@ class AppTheme {
   static Color get criticalRed => _criticalRed;
   static Color get highOrange => _highOrange;
   static Color get mediumAmber => _mediumYellow;
+  static Color get mediumYellow => _mediumYellow;
+  static Color get textMuted => _textMuted;
   static Color get attentionAmber => _lowAmber;
   static Color get lowGreen => _minimalGreen;
   static Color get infoBlue => _infoBlue;
@@ -606,20 +610,11 @@ class AppTheme {
   }
 
   /// Risk seviyesine göre renk döndürür (RiskLevel enum tabanlı)
-  static Color getRiskColor(RiskLevel level) {
-    switch (level) {
-      case RiskLevel.critical:
-        return _criticalRed;
-      case RiskLevel.high:
-        return _highOrange;
-      case RiskLevel.medium:
-        return _mediumYellow;
-      case RiskLevel.attention:
-        return _lowAmber;
-      case RiskLevel.low:
-        return _minimalGreen;
-    }
-  }
+  static Color getRiskColor(RiskLevel level) => level.color;
+
+  static String getRiskLabel(RiskLevel level) => level.label;
+
+  static IconData getRiskIcon(RiskLevel level) => level.icon;
 
   /// Risk seviyesine göre gradyan döndürür
   static LinearGradient riskGradient(String riskLevel) {
@@ -890,7 +885,6 @@ class AppTheme {
   static const double radiusMedium = 12;
   static const double radiusLarge = 16;
   static const double radiusXLarge = 24;
-  static const double radiusRound = 9999;
 
   // ==========================================
   // Boşluk (Spacing)
@@ -909,7 +903,6 @@ class AppTheme {
 
 /// Tema genişletmeleri için extension
 extension AppThemeExtension on BuildContext {
-  AppTheme get appTheme => AppTheme;
   ThemeData get theme => Theme.of(this);
   ColorScheme get colors => Theme.of(this).colorScheme;
   TextTheme get textTheme => Theme.of(this).textTheme;

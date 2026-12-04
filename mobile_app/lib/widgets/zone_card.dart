@@ -94,7 +94,7 @@ class _ZoneCardState extends State<ZoneCard>
   }
 
   void _onHover(bool hovered) {
-    if (!AppTheme.respectReducedMotion) return;
+    if (AppTheme.respectReducedMotion) return;
     setState(() => _isHovered = hovered);
     if (hovered) {
       _animationController.forward();

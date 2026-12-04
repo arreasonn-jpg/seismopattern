@@ -556,6 +556,7 @@ class _EventFeedItem extends StatefulWidget {
   final VoidCallback? onLongPress;
 
   const _EventFeedItem({
+    super.key,
     required this.event,
     required this.isSelected,
     required this.variant,
@@ -614,7 +615,7 @@ class _EventFeedItemState extends State<_EventFeedItem>
   }
 
   void _onHover(bool hovered) {
-    if (!AppTheme.respectReducedMotion) return;
+    if (AppTheme.respectReducedMotion) return;
     setState(() => _isHovered = hovered);
     if (hovered) {
       _animationController.forward();

@@ -1,10 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../services/api_service.dart';
-
-// Web icin dart:html kullan
-// ignore: avoid_web_libraries_in_flutter
-import 'dart:html' as html;
 
 enum _PdfState { idle, starting, polling, ready, error }
 
@@ -162,26 +159,16 @@ class _PdfDownloadButtonState extends State<PdfDownloadButton> {
     } catch (_) {}
   }
 
-  void _download() {
+  Future<void> _download() async {
     final url = _api.getPdfDownloadUrl(
       lat: widget.lat,
       lon: widget.lon,
       refDate: widget.refDate,
     );
-
-    try {
-      final anchor = html.AnchorElement(href: url)
-        ..setAttribute('download', 'SeismoPattern_rapor.pdf')
-        ..setAttribute('target', '_blank')
-        ..click();
-      anchor.remove();
-    } catch (e) {
-      try {
-        html.window.open(url, '_blank');
-      } catch (_) {}
+    final uri = Uri.parse(url);
+    if (!await launchUrl(uri, mode: LaunchMode.externalApplication) && mounted) {
+      setState(() => _errorMsg = 'PDF tarayıcıda açılamadı.');
     }
-
-    // State ready kalsin, idle'a donme
   }
 
   @override
@@ -218,7 +205,7 @@ class _PdfDownloadButtonState extends State<PdfDownloadButton> {
         ),
       ),
       _PdfState.ready => ElevatedButton.icon(
-        onPressed: _download,
+        onPressed: () => _download(),
         icon: const Icon(Icons.download_done),
         label: const Text('PDF Hazir - Indir'),
         style: ElevatedButton.styleFrom(

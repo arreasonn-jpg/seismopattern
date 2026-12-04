@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/index.dart';
+import 'risk_badge.dart';
 
 /// İstatistik kartı bileşeni - risk seviyesi, metrik değeri ve etiket gösterir
 class StatCard extends StatefulWidget {
@@ -22,6 +23,35 @@ class StatCard extends StatefulWidget {
     this.subtitle,
     this.icon,
     this.riskLevel,
+    this.customColor,
+    this.onTap,
+    this.trailing,
+    this.showTrend = false,
+    this.trendValue,
+    this.trendDirection,
+  });
+
+  const StatCard.metric({
+    super.key,
+    required this.label,
+    required this.value,
+    this.subtitle,
+    this.icon,
+    this.customColor,
+    this.onTap,
+    this.trailing,
+  })  : riskLevel = null,
+        showTrend = false,
+        trendValue = null,
+        trendDirection = null;
+
+  const StatCard.risk({
+    super.key,
+    required this.label,
+    required this.value,
+    required RiskLevel this.riskLevel,
+    this.subtitle,
+    this.icon,
     this.customColor,
     this.onTap,
     this.trailing,
@@ -95,7 +125,7 @@ class _StatCardState extends State<StatCard>
   }
 
   void _onHover(bool hovered) {
-    if (!AppTheme.respectReducedMotion) return;
+    if (AppTheme.respectReducedMotion) return;
     setState(() => _isHovered = hovered);
     if (hovered) {
       _animationController.forward();
@@ -265,70 +295,4 @@ enum TrendDirection {
   up,
   down,
   neutral,
-}
-
-/// StatCard için kolay factory metotları
-extension StatCardFactory on StatCard {
-  /// Risk seviyesine göre renkli kart oluştur
-  static StatCard risk({
-    required String label,
-    required String value,
-    required RiskLevel riskLevel,
-    String? subtitle,
-    IconData? icon,
-    VoidCallback? onTap,
-    bool showTrend = false,
-    double? trendValue,
-    TrendDirection? trendDirection,
-  }) {
-    return StatCard(
-      label: label,
-      value: value,
-      subtitle: subtitle,
-      icon: icon,
-      riskLevel: riskLevel,
-      onTap: onTap,
-      showTrend: showTrend,
-      trendValue: trendValue,
-      trendDirection: trendDirection,
-    );
-  }
-
-  /// Özel renkli kart oluştur
-  static StatCard custom({
-    required String label,
-    required String value,
-    required Color color,
-    String? subtitle,
-    IconData? icon,
-    VoidCallback? onTap,
-    Widget? trailing,
-  }) {
-    return StatCard(
-      label: label,
-      value: value,
-      subtitle: subtitle,
-      icon: icon,
-      customColor: color,
-      onTap: onTap,
-      trailing: trailing,
-    );
-  }
-
-  /// Basit metrik kartı
-  static StatCard metric({
-    required String label,
-    required String value,
-    String? subtitle,
-    IconData? icon,
-    VoidCallback? onTap,
-  }) {
-    return StatCard(
-      label: label,
-      value: value,
-      subtitle: subtitle,
-      icon: icon,
-      onTap: onTap,
-    );
-  }
 }

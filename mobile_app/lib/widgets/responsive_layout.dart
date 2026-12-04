@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import '../theme/index.dart';
 
 /// Ekran boyutu breakpoint'leri
@@ -42,14 +43,14 @@ class ResponsiveGridDelegate extends SliverGridDelegate {
   SliverGridLayout getLayout(SliverConstraints constraints) {
     final crossAxisExtent = constraints.crossAxisExtent;
     final itemCount = (crossAxisExtent / minItemWidth).floor().clamp(1, 10);
-    final itemWidth = (crossAxisExtent / itemCount).clamp(minItemWidth, maxItemWidth);
-    final crossAxisCount = (crossAxisExtent / itemWidth).floor().clamp(1, 10);
+    final itemWidth = (crossAxisExtent - (itemCount - 1) * crossAxisSpacing) / itemCount;
+    final childHeight = itemWidth / childAspectRatio;
 
     return SliverGridRegularTileLayout(
-      crossAxisCount: crossAxisCount,
-      mainAxisStride: itemWidth * childAspectRatio + mainAxisSpacing,
+      crossAxisCount: itemCount,
+      mainAxisStride: childHeight + mainAxisSpacing,
       crossAxisStride: itemWidth + crossAxisSpacing,
-      childMainAxisExtent: itemWidth * childAspectRatio,
+      childMainAxisExtent: childHeight,
       childCrossAxisExtent: itemWidth,
       reverseCrossAxis: axisDirectionIsReversed(constraints.crossAxisDirection),
     );
@@ -57,11 +58,11 @@ class ResponsiveGridDelegate extends SliverGridDelegate {
 
   @override
   bool shouldRelayout(covariant SliverGridDelegate oldDelegate) {
-    return oldDelegate is ResponsiveGridDelegate &&
-        oldDelegate.minItemWidth != minItemWidth &&
-        oldDelegate.maxItemWidth != maxItemWidth &&
-        oldDelegate.childAspectRatio != childAspectRatio &&
-        oldDelegate.crossAxisSpacing != crossAxisSpacing &&
+    return oldDelegate is! ResponsiveGridDelegate ||
+        oldDelegate.minItemWidth != minItemWidth ||
+        oldDelegate.maxItemWidth != maxItemWidth ||
+        oldDelegate.childAspectRatio != childAspectRatio ||
+        oldDelegate.crossAxisSpacing != crossAxisSpacing ||
         oldDelegate.mainAxisSpacing != mainAxisSpacing;
   }
 }
@@ -349,14 +350,14 @@ class ResponsiveGridView extends StatelessWidget {
     this.spacing = AppTheme.spaceMD,
     this.padding,
     this.physics,
-    this.shrinkWrap = false,
+    this.shrinkWrap = true,
   });
 
   @override
   Widget build(BuildContext context) {
     return GridView.builder(
       padding: padding,
-      physics: physics,
+      physics: physics ?? (shrinkWrap ? const NeverScrollableScrollPhysics() : null),
       shrinkWrap: shrinkWrap,
       gridDelegate: ResponsiveGridDelegate(
         minItemWidth: minItemWidth,

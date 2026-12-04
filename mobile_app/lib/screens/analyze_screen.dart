@@ -322,6 +322,7 @@ class _AnalyzeScreenState extends State<AnalyzeScreen> {
   }
 
   Widget _preset(String label, double lat, double lon) {
+    final theme = Theme.of(context);
     return ActionChip(
       label: Text(label),
       onPressed: () => _usePreset(label, lat, lon),
@@ -332,6 +333,7 @@ class _AnalyzeScreenState extends State<AnalyzeScreen> {
   }
 
   Widget _buildResult(Map<String, dynamic> data) {
+    final theme = Theme.of(context);
     if (data['error'] != null) {
       return Card(
         color: AppTheme.warningAmber.withValues(alpha: 0.1),
@@ -534,6 +536,7 @@ class _AnalyzeScreenState extends State<AnalyzeScreen> {
   }
 
   Widget _buildOmoriSection() {
+    final theme = Theme.of(context);
     final lat = _lastLat;
     final lon = _lastLon;
     if (lat == null || lon == null) return const SizedBox.shrink();
@@ -652,6 +655,7 @@ class _AnalyzeScreenState extends State<AnalyzeScreen> {
   }
 
   Widget _buildDebiasedSection() {
+    final theme = Theme.of(context);
     final lat = _lastLat;
     final lon = _lastLon;
     if (lat == null || lon == null) return const SizedBox.shrink();
@@ -688,6 +692,7 @@ class _AnalyzeScreenState extends State<AnalyzeScreen> {
   }
 
   Widget _buildShapSection() {
+    final theme = Theme.of(context);
     return Card(
       child: ExpansionTile(
         leading: Icon(Icons.insights_outlined, color: AppTheme.infoBlue, size: 22),

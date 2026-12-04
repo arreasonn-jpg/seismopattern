@@ -222,15 +222,28 @@ class _LiveScreenState extends State<LiveScreen> {
         borderRadius: BorderRadius.circular(AppTheme.radiusLG),
       ),
       child: EventFeed(
-        events: _quakes,
-        onEventTap: (quake) {
+        events: _quakes.map((quake) => FeedEvent(
+          id: quake.id,
+          location: quake.place,
+          region: quake.place,
+          magnitude: quake.magnitude,
+          depth: quake.depth,
+          time: quake.time,
+          riskLevel: RiskLevel.low,
+          type: quake.magType,
+          additionalInfo: {
+            'station_count': quake.nst,
+            'gap': quake.gap,
+            'url': quake.url,
+          },
+        )).toList(),
+        onEventTap: (event) {
           setState(() {
-            _selectedId = quake.id;
-            _expandedId = quake.id;
+            _selectedId = event.id;
+            _expandedId = event.id;
           });
-        },
-        onEventLongPress: (quake) {
-          // Could add map focus here
+          final url = event.additionalInfo?['url']?.toString();
+          if (url != null && url.isNotEmpty) _openUrl(url);
         },
       ),
     );

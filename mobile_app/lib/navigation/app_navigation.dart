@@ -70,7 +70,7 @@ enum AppNavigationItem {
 class NavigationState extends ChangeNotifier {
   AppNavigationItem _selectedItem = AppNavigationItem.home;
   bool _isDrawerOpen = false;
-  bool _isRailExtended = true;
+  bool _isRailExtended = false;
 
   AppNavigationItem get selectedItem => _selectedItem;
   bool get isDrawerOpen => _isDrawerOpen;
@@ -203,26 +203,31 @@ class _ResponsiveNavigationScaffoldState extends State<ResponsiveNavigationScaff
           AnimatedContainer(
             duration: AppTheme.durationNormal,
             width: navState.isRailExtended ? 280 : 72,
-            child: NavigationRail(
-              extended: navState.isRailExtended,
-              minWidth: 72,
-              maxExtendedWidth: 280,
-              selectedIndex: AppNavigationItem.values.indexOf(navState.selectedItem),
-              onDestinationSelected: (index) {
-                navState.selectItem(AppNavigationItem.values[index]);
-              },
-              labelType: navState.isRailExtended
-                  ? NavigationRailLabelType.all
-                  : NavigationRailLabelType.none,
-              leading: _buildRailHeader(context),
-              trailing: _buildRailFooter(context),
-              destinations: AppNavigationItem.values.map((item) {
-                return NavigationRailDestination(
-                  icon: Icon(item.iconOutlined),
-                  selectedIcon: Icon(item.iconFilled),
-                  label: Text(item.label),
-                );
-              }).toList(),
+            child: LayoutBuilder(
+              builder: (context, constraints) => SingleChildScrollView(
+                child: SizedBox(
+                  height: constraints.maxHeight,
+                  child: NavigationRail(
+                    extended: navState.isRailExtended,
+                    minWidth: 72,
+                    minExtendedWidth: 280,
+                    selectedIndex: AppNavigationItem.values.indexOf(navState.selectedItem),
+                    onDestinationSelected: (index) {
+                      navState.selectItem(AppNavigationItem.values[index]);
+                    },
+                    labelType: NavigationRailLabelType.none,
+                    leading: _buildRailHeader(context),
+                    trailing: _buildRailFooter(context),
+                    destinations: AppNavigationItem.values.map((item) {
+                      return NavigationRailDestination(
+                        icon: Icon(item.iconOutlined),
+                        selectedIcon: Icon(item.iconFilled),
+                        label: Text(item.label),
+                      );
+                    }).toList(),
+                  ),
+                ),
+              ),
             ),
           ),
           const VerticalDivider(width: 1, thickness: 1),
@@ -274,26 +279,31 @@ class _ResponsiveNavigationScaffoldState extends State<ResponsiveNavigationScaff
                 ),
               ),
             ),
-            child: NavigationRail(
-              extended: navState.isRailExtended,
-              minWidth: 72,
-              maxExtendedWidth: 280,
-              selectedIndex: AppNavigationItem.values.indexOf(navState.selectedItem),
-              onDestinationSelected: (index) {
-                navState.selectItem(AppNavigationItem.values[index]);
-              },
-              labelType: navState.isRailExtended
-                  ? NavigationRailLabelType.all
-                  : NavigationRailLabelType.none,
-              leading: _buildRailHeader(context),
-              trailing: _buildRailFooter(context),
-              destinations: AppNavigationItem.values.map((item) {
-                return NavigationRailDestination(
-                  icon: Icon(item.iconOutlined),
-                  selectedIcon: Icon(item.iconFilled),
-                  label: Text(item.label),
-                );
-              }).toList(),
+            child: LayoutBuilder(
+              builder: (context, constraints) => SingleChildScrollView(
+                child: SizedBox(
+                  height: constraints.maxHeight,
+                  child: NavigationRail(
+                    extended: navState.isRailExtended,
+                    minWidth: 72,
+                    minExtendedWidth: 280,
+                    selectedIndex: AppNavigationItem.values.indexOf(navState.selectedItem),
+                    onDestinationSelected: (index) {
+                      navState.selectItem(AppNavigationItem.values[index]);
+                    },
+                    labelType: NavigationRailLabelType.none,
+                    leading: _buildRailHeader(context),
+                    trailing: _buildRailFooter(context),
+                    destinations: AppNavigationItem.values.map((item) {
+                      return NavigationRailDestination(
+                        icon: Icon(item.iconOutlined),
+                        selectedIcon: Icon(item.iconFilled),
+                        label: Text(item.label),
+                      );
+                    }).toList(),
+                  ),
+                ),
+              ),
             ),
           ),
           const VerticalDivider(width: 1, thickness: 1),
@@ -561,6 +571,6 @@ class NavigationProvider extends InheritedNotifier<NavigationState> {
   static NavigationState of(BuildContext context) {
     return context
         .dependOnInheritedWidgetOfExactType<NavigationProvider>()!
-        .notifier;
+        .notifier!;
   }
 }

@@ -48,7 +48,9 @@ class SeismoPatternApp extends StatelessWidget {
         '/map': (_) => const MapScreen(),
         '/live': (_) => const LiveScreen(),
         '/analyze': (_) => const AnalyzeScreen(),
-        '/compare': (_) => const ZoneCompareScreen(),
+        '/compare': (context) => ZoneCompareScreen(
+          zones: context.read<AppProvider>().zones,
+        ),
         '/settings': (_) => const SettingsScreen(),
         '/about': (_) => const AboutScreen(),
       },
@@ -56,7 +58,19 @@ class SeismoPatternApp extends StatelessWidget {
         if (settings.name == '/zone-detail') {
           final args = settings.arguments as Map<String, dynamic>?;
           return MaterialPageRoute(
-            builder: (_) => ZoneDetailScreen(zoneId: args?['zoneId'] ?? ''),
+            builder: (context) {
+              final zoneId = args?['zoneId']?.toString();
+              final zone = context.read<AppProvider>().zones.cast<dynamic>().firstWhere(
+                (item) => item.id == zoneId,
+                orElse: () => null,
+              );
+              if (zone == null) {
+                return const Scaffold(
+                  body: Center(child: Text('Bölge bulunamadı.')),
+                );
+              }
+              return ZoneDetailScreen(zone: zone);
+            },
           );
         }
         return null;
@@ -120,7 +134,7 @@ class _RootShellState extends State<RootShell> {
       case AppNavigationItem.analyze:
         return const AnalyzeScreen();
       case AppNavigationItem.compare:
-        return const ZoneCompareScreen();
+        return ZoneCompareScreen(zones: context.read<AppProvider>().zones);
       case AppNavigationItem.settings:
         return const SettingsScreen();
       case AppNavigationItem.about:

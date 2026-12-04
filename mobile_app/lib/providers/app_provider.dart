@@ -75,17 +75,17 @@ class AppProvider extends ChangeNotifier {
 
   void focusOnMap(ZoneModel zone) {
     focusedZone = zone;
-    desiredTabIndex = 3;
-    notifyListeners();
-  }
-
-  void goToLiveTab() {
     desiredTabIndex = 2;
     notifyListeners();
   }
 
-  void goToMapTab() {
+  void goToLiveTab() {
     desiredTabIndex = 3;
+    notifyListeners();
+  }
+
+  void goToMapTab() {
+    desiredTabIndex = 2;
     notifyListeners();
   }
 

@@ -10,6 +10,23 @@ import 'zone_compare_screen.dart';
 
 enum ZoneSortMode { risk, name }
 
+RiskLevel _riskLevel(String value) {
+  switch (value.toUpperCase()) {
+    case 'KRITIK':
+      return RiskLevel.critical;
+    case 'YUKSEK':
+    case 'YÜKSEK':
+      return RiskLevel.high;
+    case 'ORTA':
+      return RiskLevel.medium;
+    case 'DIKKAT':
+    case 'DİKKAT':
+      return RiskLevel.attention;
+    default:
+      return RiskLevel.low;
+  }
+}
+
 class ZonesScreen extends StatefulWidget {
   const ZonesScreen({super.key});
 
@@ -209,7 +226,15 @@ class _ZonesScreenState extends State<ZonesScreen> {
                   itemBuilder: (context, index) {
                     final zone = visible[index];
                     return ZoneCard(
-                      zone: zone,
+                      zoneId: zone.id,
+                      zoneName: zone.displayName,
+                      riskScore: zone.riskSortKey,
+                      riskLevel: _riskLevel(zone.riskLevelDisplay),
+                      eventCount: (zone.raw['n_events'] as num?)?.toInt() ?? 0,
+                      maxMagnitude: zone.lastMajorMw,
+                      latitude: zone.lat,
+                      longitude: zone.lon,
+                      regionType: zone.tectonicType,
                       onTap: () {
                         Navigator.of(context).push(
                           MaterialPageRoute(

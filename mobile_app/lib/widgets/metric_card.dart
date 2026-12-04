@@ -36,6 +36,24 @@ class MetricCard extends StatefulWidget {
     this.variant = MetricCardVariant.standard,
   });
 
+  const MetricCard.validated({
+    super.key,
+    required this.title,
+    required this.value,
+    required this.validationMethod,
+    this.dataset,
+    this.modelVersion,
+    this.confidenceIntervalLow,
+    this.confidenceIntervalHigh,
+    this.icon,
+    this.color,
+    this.onTap,
+    this.trailing,
+    this.showWarning = true,
+    this.warningText,
+    this.variant = MetricCardVariant.standard,
+  });
+
   @override
   State<MetricCard> createState() => _MetricCardState();
 }
@@ -95,7 +113,7 @@ class _MetricCardState extends State<MetricCard>
   }
 
   void _onHover(bool hovered) {
-    if (!AppTheme.respectReducedMotion) return;
+    if (AppTheme.respectReducedMotion) return;
     setState(() => _isHovered = hovered);
     if (hovered) {
       _animationController.forward();
@@ -337,7 +355,7 @@ class _MetricCardState extends State<MetricCard>
             _DetailRow(
               label: 'Model Sürümü',
               value: widget.modelVersion!,
-              icon: Icons.version_outlined,
+              icon: Icons.tag_outlined,
             ),
           if (widget.validationMethod != null)
             _DetailRow(
