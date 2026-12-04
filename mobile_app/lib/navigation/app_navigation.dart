@@ -111,6 +111,7 @@ class ResponsiveNavigationScaffold extends StatefulWidget {
   final PreferredSizeWidget? appBar;
   final Widget? floatingActionButton;
   final FloatingActionButtonLocation? floatingActionButtonLocation;
+  final Future<void> Function()? onRefresh;
 
   const ResponsiveNavigationScaffold({
     super.key,
@@ -119,6 +120,7 @@ class ResponsiveNavigationScaffold extends StatefulWidget {
     this.appBar,
     this.floatingActionButton,
     this.floatingActionButtonLocation,
+    this.onRefresh,
   });
 
   @override
@@ -126,6 +128,25 @@ class ResponsiveNavigationScaffold extends StatefulWidget {
 }
 
 class _ResponsiveNavigationScaffoldState extends State<ResponsiveNavigationScaffold> {
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+
+  /// Scaffold.drawer'i gercekten acar (navigationState.isDrawerOpen degil).
+  void _openDrawer() {
+    _scaffoldKey.currentState?.openDrawer();
+    widget.navigationState.setDrawerOpen(true);
+  }
+
+  Future<void> _handleRefresh() async {
+    final cb = widget.onRefresh;
+    if (cb == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Yenileme islevi kullanilamiyor.')),
+      );
+      return;
+    }
+    await cb();
+  }
+
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
@@ -149,18 +170,19 @@ class _ResponsiveNavigationScaffoldState extends State<ResponsiveNavigationScaff
     final navState = widget.navigationState;
 
     return Scaffold(
+      key: _scaffoldKey,
       appBar: widget.appBar ??
           AppBar(
             title: Text(navState.selectedItem.label),
             leading: IconButton(
               icon: const Icon(Icons.menu),
-              onPressed: () => navState.toggleDrawer(),
+              onPressed: _openDrawer,
               tooltip: 'Menü',
             ),
             actions: [
               IconButton(
                 icon: const Icon(Icons.refresh_outlined),
-                onPressed: () {}, // Refresh callback would be passed in
+                onPressed: _handleRefresh,
                 tooltip: 'Yenile',
               ),
             ],
@@ -177,12 +199,13 @@ class _ResponsiveNavigationScaffoldState extends State<ResponsiveNavigationScaff
     final navState = widget.navigationState;
 
     return Scaffold(
+      key: _scaffoldKey,
       appBar: widget.appBar ??
           AppBar(
             title: Text(navState.selectedItem.label),
             leading: IconButton(
               icon: const Icon(Icons.menu),
-              onPressed: () => navState.toggleDrawer(),
+              onPressed: _openDrawer,
               tooltip: 'Menü',
             ),
             actions: [
@@ -193,7 +216,7 @@ class _ResponsiveNavigationScaffoldState extends State<ResponsiveNavigationScaff
               ),
               IconButton(
                 icon: const Icon(Icons.refresh_outlined),
-                onPressed: () {},
+                onPressed: _handleRefresh,
                 tooltip: 'Yenile',
               ),
             ],
@@ -255,7 +278,7 @@ class _ResponsiveNavigationScaffoldState extends State<ResponsiveNavigationScaff
             actions: [
               IconButton(
                 icon: const Icon(Icons.refresh_outlined),
-                onPressed: () {},
+                onPressed: _handleRefresh,
                 tooltip: 'Yenile',
               ),
               IconButton(

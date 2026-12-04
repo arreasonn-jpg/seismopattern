@@ -200,11 +200,25 @@ def compute_hazard_scores(zone, long_term, short_term, cff_info=None, nlp_info=N
     if zone is None:
         return {}
 
+    # Kisa vadeli skor gecersizse (model/veri yok) hazard URETILMEZ.
+    # Sessizce 0 varsayimi yapmak "model calismiyor" durumunu "dusuk
+    # tehlike" gibi gostermemeli.
+    st_score = short_term.get("st_adjusted") if short_term else None
+    st_valid = short_term.get("valid", True) if short_term else True
+    if st_score is None or not st_valid:
+        return {
+            "valid": False,
+            "status": "SHORT_TERM_UNAVAILABLE",
+            "error": "Kisa vadeli skor yok; hazard hesaplanmadi.",
+            "claim_scope": "none",
+            "note": "Hazard yuzdeleri model-implied operasyonel gostergedir, "
+                    "kalibre olasilik degildir.",
+        }
+
     rec = zone.get("recurrence_years", 250)
     base_lambda = 1.0 / rec
 
     lt_score = long_term.get("score", 0) if long_term else 0
-    st_score = short_term.get("st_adjusted", 0) if short_term else 0
     confidence = short_term.get("confidence", "ORTA") if short_term else "ORTA"
 
     # 1) Segment multiplier (0.5 .. 2.3)
@@ -261,6 +275,10 @@ def compute_hazard_scores(zone, long_term, short_term, cff_info=None, nlp_info=N
     h5y = p_days(365 * 5)
 
     return {
+        "valid": True,
+        "claim_scope": "model_implied_operational_hazard",
+        "note": ("Bu yuzdeler gercek olay olasiligi degil, kalibre edilmemis "
+                 "carpanlarla uretilmis operasyonel tehlike gostergesidir."),
         "30d": h30,
         "90d": h90,
         "1y": h1y,
@@ -300,7 +318,14 @@ def analyze_hazard(zone_key=None, lat=None, lon=None, ref_date=None):
             lat=lat, lon=lon, ref_date=ref_date, lt_score=lt["score"]
         )
     else:
-        st = {"st_adjusted": 0.0, "confidence": "DUSUK"}
+        # Quality-adjusted modul yoksa skor UYDURULMAZ.
+        st = {
+            "valid": False,
+            "status": "QAR_UNAVAILABLE",
+            "error": "Quality-adjusted risk modulu yuklu degil.",
+            "st_adjusted": None,
+            "confidence": None,
+        }
 
     # cff
     cff = None

@@ -164,86 +164,134 @@ def get_baseline_predictions(X, y, feature="w3_max_mw"):
 # 1. DeLong TEST
 # =========================================================
 
-def delong_roc_variance(ground_truth, predictions):
-    """
-    DeLong AUC varyans hesabi.
-    Sun & Xu (2014) yontemi.
-    """
-    order = np.argsort(-predictions)
-    label_ordered = ground_truth[order]
-
-    positive_examples = np.sum(label_ordered == 1)
-    negative_examples = np.sum(label_ordered == 0)
-
-    if positive_examples == 0 or negative_examples == 0:
-        return 0.5, 0.0
-
-    # Placement values
-    k = len(label_ordered)
-    tx = np.zeros(k)
-    ty = np.zeros(k)
-
-    # Siralamaya gore placement
-    sorted_preds = predictions[order]
-
-    # Ties icin ortalama rank
-    ranks = np.zeros(k)
+def _compute_midrank(x):
+    """Ties icin ortalama rank (fast DeLong, Sun & Xu 2014)."""
+    J = np.argsort(x)
+    Z = x[J]
+    N = len(x)
+    T = np.zeros(N, dtype=float)
     i = 0
-    while i < k:
+    while i < N:
         j = i
-        while j < k and sorted_preds[j] == sorted_preds[i]:
+        while j < N and Z[j] == Z[i]:
             j += 1
-        avg_rank = (i + j - 1) / 2.0 + 1
-        for l in range(i, j):
-            ranks[l] = avg_rank
+        T[i:j] = 0.5 * (i + j - 1) + 1
         i = j
+    T2 = np.empty(N, dtype=float)
+    T2[J] = T
+    return T2
 
-    # Pozitif ve negatif ornekler icin placement
-    pos_ranks = ranks[label_ordered == 1]
-    neg_ranks = ranks[label_ordered == 0]
 
-    auc = (np.sum(pos_ranks) - positive_examples *
-           (positive_examples + 1) / 2) / (positive_examples * negative_examples)
+def _compute_ground_truth_statistics(y_true):
+    y_true = np.asarray(y_true)
+    order = np.argsort(-y_true, kind="mergesort")
+    y_ord = y_true[order]
+    m = int(np.sum(y_ord == 1))
+    n = int(np.sum(y_ord == 0))
+    return order, m, n
 
-    # Varyans (Hanley & McNeil yaklasimi)
-    q1 = auc / (2 - auc)
-    q2 = 2 * auc**2 / (1 + auc)
 
-    var = (auc * (1 - auc) +
-           (positive_examples - 1) * (q1 - auc**2) +
-           (negative_examples - 1) * (q2 - auc**2)) / \
-          (positive_examples * negative_examples)
+def fast_delong(scores_pos_and_neg_by_model, y_true):
+    """
+    Gercek (eslestirilmis) DeLong hesabi - Sun & Xu (2014) fastDeLong.
 
-    return auc, var
+    Ayni ornekler uzerinde K modelin AUC'leri ve aralarindaki
+    kovaryans matrisi birlikte hesaplanir.
+
+    Returns:
+        aucs: (K,) AUC degerleri
+        cov:  (K, K) AUC kovaryans matrisi
+    """
+    y_true = np.asarray(y_true)
+    z = np.asarray(scores_pos_and_neg_by_model)
+    if z.ndim == 1:
+        z = z[None, :]
+
+    order, m, n = _compute_ground_truth_statistics(y_true)
+    if m == 0 or n == 0:
+        raise ValueError("DeLong icin her iki siniftan da ornek gerekli")
+
+    z = z[:, order]
+    k = z.shape[0]
+    pos = z[:, :m]
+    neg = z[:, m:]
+    tx = np.array([_compute_midrank(pos[r]) for r in range(k)])
+    ty = np.array([_compute_midrank(neg[r]) for r in range(k)])
+    tz = np.array([_compute_midrank(z[r]) for r in range(k)])
+
+    aucs = tz[:, :m].sum(axis=1) / (m * n) - (m + 1.0) / (2.0 * n)
+    v01 = (tz[:, :m] - tx) / n
+    v10 = 1.0 - (tz[:, m:] - ty) / m
+    sx = np.cov(v01)
+    sy = np.cov(v10)
+    cov = sx / m + sy / n
+
+    aucs = np.atleast_1d(aucs)
+    cov = np.atleast_2d(cov)
+    return aucs, cov, v01, v10
+
+
+def delong_roc_variance(ground_truth, predictions):
+    """Tek model icin DeLong AUC ve varyansi (gercek DeLong)."""
+    aucs, cov, _, _ = fast_delong([predictions], ground_truth)
+    return float(aucs[0]), float(cov[0, 0])
 
 
 def delong_test(y_true, y_pred_model, y_pred_baseline):
     """
-    DeLong testi: iki AUC arasinda anlamli fark var mi?
+    Eslestirilmis (paired) DeLong testi: iki AUC arasinda fark var mi?
 
     H0: AUC_model = AUC_baseline
     H1: AUC_model != AUC_baseline
-    """
-    auc1, var1 = delong_roc_variance(y_true, y_pred_model)
-    auc2, var2 = delong_roc_variance(y_true, y_pred_baseline)
 
-    # Kovaryans tahmini (basitlestirilmis)
-    # Tam DeLong kovaryans icin daha karmasik hesap gerekir
-    # Burada bagimsiz varsayimi yapiyoruz (muhafazakar)
-    z = (auc1 - auc2) / np.sqrt(var1 + var2)
+    Ayni ornekler uzerinde korelasyonlu tahminler icin DeLong kovaryansi
+    kullanilir: var(diff) = var1 + var2 - 2*cov12
+    """
+    aucs, cov, _, _ = fast_delong([y_pred_model, y_pred_baseline], y_true)
+    auc1, auc2 = aucs[0], aucs[1]
+    var1 = cov[0, 0]
+    var2 = cov[1, 1]
+    cov12 = cov[0, 1]
+    var_diff = max(var1 + var2 - 2.0 * cov12, 1e-12)
+
+    z = (auc1 - auc2) / np.sqrt(var_diff)
     p_value = 2 * (1 - stats.norm.cdf(abs(z)))
+    se_diff = np.sqrt(var_diff)
+    ci_lower = (auc1 - auc2) - 1.959964 * se_diff
+    ci_upper = (auc1 - auc2) + 1.959964 * se_diff
 
     return {
         "auc_model": round(float(auc1), 4),
         "auc_baseline": round(float(auc2), 4),
         "auc_difference": round(float(auc1 - auc2), 4),
+        "diff_95ci": [round(float(ci_lower), 4), round(float(ci_upper), 4)],
         "z_statistic": round(float(z), 4),
         "p_value": round(float(p_value), 6),
         "significant_005": p_value < 0.05,
         "significant_001": p_value < 0.01,
         "var_model": round(float(var1), 8),
         "var_baseline": round(float(var2), 8),
+        "covariance": round(float(cov12), 8),
+        "method": "paired_delong",
     }
+
+
+def holm_bonferroni(p_values):
+    """
+    Holm-Bonferroni coklu karsilastirma duzeltmesi (FWER kontrolu).
+    """
+    p = np.asarray(p_values, dtype=float)
+    k = len(p)
+    order = np.argsort(p)
+    adjusted_sorted = np.empty(k)
+    running_max = 0.0
+    for rank, idx in enumerate(order):
+        val = min(1.0, (k - rank) * p[idx])
+        running_max = max(running_max, val)
+        adjusted_sorted[rank] = running_max
+    adjusted = np.empty(k)
+    adjusted[order] = adjusted_sorted
+    return adjusted
 
 
 def run_delong_tests(y_true, y_prob_model, X, y):
@@ -313,8 +361,24 @@ def run_delong_tests(y_true, y_prob_model, X, y):
         dl_top3["baseline_name"] = "Top-3 Feature Model"
         results.append(dl_top3)
 
-    n_sig = sum(1 for r in results if r["significant_005"])
-    print(f"\n  Anlamli fark (p<0.05): {n_sig}/{len(results)} baseline")
+    # Coklu karsilastirma duzeltmesi (Holm-Bonferroni, FWER kontrol)
+    if results:
+        raw_p = [r["p_value"] for r in results]
+        adj_p = holm_bonferroni(raw_p)
+        for r, p_adj in zip(results, adj_p):
+            r["p_value_holm"] = round(float(p_adj), 6)
+            r["significant_holm_005"] = bool(p_adj < 0.05)
+
+    print(f"\n  {'Baseline':<30} {'raw p':>9} {'Holm p':>9} {'Anlamli(Holm)'}")
+    print(f"  {'-'*70}")
+    for r in results:
+        sig = "yes" if r.get("significant_holm_005") else "no"
+        print(f"  {r['baseline_name']:<30} {r['p_value']:>9.6f} "
+              f"{r['p_value_holm']:>9.6f} {sig}")
+
+    n_sig = sum(1 for r in results if r.get("significant_holm_005"))
+    print(f"\n  Holm sonrasi anlamli fark (FWER<0.05): {n_sig}/{len(results)} baseline")
+    print(f"  Not: p-degerleri eslestirilmis DeLong + Holm duzeltmesi ile hesaplandi.")
 
     return results
 
@@ -436,6 +500,55 @@ def bootstrap_auc_ci(y_true, y_prob, n_bootstrap=1000,
 # 3. CALIBRATION ANALYSIS
 # =========================================================
 
+def compute_calibration_bins(y_true, y_prob, n_bins=10):
+    """
+    Tek kaynakli bin hesabi (reliability diagram + ECE).
+    calibration_curve() bos binleri SILER; bu nedenle indeks ile bin
+    eslestirmek hatali ECE'ye yol acar. Burada her bin acikca maskelenir,
+    bos binler korunur (n=0), son binin ust siniri (1.0) dahil edilir.
+    """
+    y_true = np.asarray(y_true, dtype=float)
+    y_prob = np.asarray(y_prob, dtype=float)
+    edges = np.linspace(0.0, 1.0, n_bins + 1)
+    rows = []
+    for i in range(n_bins):
+        lo, hi = edges[i], edges[i + 1]
+        if i == n_bins - 1:
+            mask = (y_prob >= lo) & (y_prob <= hi)   # son bin: 1.0 dahil
+        else:
+            mask = (y_prob >= lo) & (y_prob < hi)
+        n = int(mask.sum())
+        if n > 0:
+            pred_mean = float(y_prob[mask].mean())
+            true_mean = float(y_true[mask].mean())
+        else:
+            pred_mean = float("nan")
+            true_mean = float("nan")
+        rows.append({
+            "bin": i,
+            "lower": round(float(lo), 4),
+            "upper": round(float(hi), 4),
+            "n": n,
+            "pred_mean": pred_mean,
+            "true_mean": true_mean,
+            "diff": pred_mean - true_mean,
+        })
+    return rows
+
+
+def expected_calibration_error(bin_rows, total=None):
+    """ECE'yi yukaridaki tek kaynakli binlerden hesapla."""
+    if total is None:
+        total = sum(b["n"] for b in bin_rows)
+    if total <= 0:
+        return 0.0
+    ece = 0.0
+    for b in bin_rows:
+        if b["n"] > 0:
+            ece += (b["n"] / total) * abs(b["pred_mean"] - b["true_mean"])
+    return ece
+
+
 def calibration_analysis(y_true, y_prob):
     """
     Kalibrasyon analizi:
@@ -462,50 +575,34 @@ def calibration_analysis(y_true, y_prob):
         brier_verdict = "KOTU kalibrasyon (rastgeleden kotu)"
     print(f"  Degerlendirme: {brier_verdict}")
 
-    # Calibration Curve
+    # Calibration Curve - tek kaynakli bin hesabi (bos binler dahil)
     n_bins = 10
-    prob_true, prob_pred = calibration_curve(y_true, y_prob, n_bins=n_bins,
-                                              strategy="uniform")
+    raw_bins = compute_calibration_bins(y_true, y_prob, n_bins=n_bins)
 
     print(f"\n  Reliability Diagram ({n_bins} bin):")
     print(f"  {'Tahmin Ort':>12} {'Gercek Ort':>12} {'Fark':>8} {'n':>6}")
     print(f"  {'-'*42}")
 
-    bin_edges = np.linspace(0, 1, n_bins + 1)
-    bin_counts = []
     bin_details = []
-
-    for i in range(len(prob_true)):
-        pred_mean = prob_pred[i]
-        true_mean = prob_true[i]
-        diff = pred_mean - true_mean
-
-        # Bu bin'deki ornek sayisi
-        if i < len(bin_edges) - 1:
-            mask = (y_prob >= bin_edges[i]) & (y_prob < bin_edges[i + 1])
-            n_in_bin = mask.sum()
+    for b in raw_bins:
+        if b["n"] > 0:
+            print(f"  {b['pred_mean']:>12.4f} {b['true_mean']:>12.4f} "
+                  f"{b['diff']:>+8.4f} {b['n']:>6}")
         else:
-            n_in_bin = 0
-
-        bin_counts.append(int(n_in_bin))
-
-        print(f"  {pred_mean:>12.4f} {true_mean:>12.4f} "
-              f"{diff:>+8.4f} {n_in_bin:>6}")
-
+            print(f"  {'(bos)':>12} {'-':>12} {'-':>8} {0:>6}")
         bin_details.append({
-            "pred_mean": round(float(pred_mean), 4),
-            "true_mean": round(float(true_mean), 4),
-            "diff": round(float(diff), 4),
-            "n": int(n_in_bin),
+            "bin": b["bin"],
+            "lower": b["lower"],
+            "upper": b["upper"],
+            "pred_mean": None if b["n"] == 0 else round(b["pred_mean"], 4),
+            "true_mean": None if b["n"] == 0 else round(b["true_mean"], 4),
+            "diff": None if b["n"] == 0 else round(b["diff"], 4),
+            "n": b["n"],
         })
 
-    # Expected Calibration Error (ECE)
+    # Expected Calibration Error (ECE) - ayni bin kaynagi uzerinden
     total = len(y_true)
-    ece = 0
-    for i in range(len(prob_true)):
-        n_bin = bin_counts[i] if i < len(bin_counts) else 0
-        if n_bin > 0:
-            ece += (n_bin / total) * abs(prob_pred[i] - prob_true[i])
+    ece = expected_calibration_error(raw_bins, total=total)
 
     print(f"\n  Expected Calibration Error (ECE): {ece:.4f}")
     print(f"  (0=mukemmel kalibre, dusuk=iyi)")
@@ -520,9 +617,11 @@ def calibration_analysis(y_true, y_prob):
         ece_verdict = "KOTU kalibrasyon"
     print(f"  Degerlendirme: {ece_verdict}")
 
-    # Over/under-confidence analizi
-    overconfident = sum(1 for d in bin_details if d["diff"] > 0.05)
-    underconfident = sum(1 for d in bin_details if d["diff"] < -0.05)
+    # Over/under-confidence analizi (bos binler haric)
+    overconfident = sum(1 for d in bin_details
+                        if d["diff"] is not None and d["diff"] > 0.05)
+    underconfident = sum(1 for d in bin_details
+                         if d["diff"] is not None and d["diff"] < -0.05)
 
     if overconfident > underconfident:
         conf_verdict = "Model ASIRI GUVENLI (overconfident)"
@@ -531,9 +630,10 @@ def calibration_analysis(y_true, y_prob):
     else:
         conf_verdict = "Model DENGELI"
 
+    n_nonempty = sum(1 for d in bin_details if d["n"] > 0)
     print(f"\n  Guven analizi:")
-    print(f"    Asiri guvenli bin: {overconfident}/{len(bin_details)}")
-    print(f"    Az guvenli bin:    {underconfident}/{len(bin_details)}")
+    print(f"    Asiri guvenli bin: {overconfident}/{n_nonempty}")
+    print(f"    Az guvenli bin:    {underconfident}/{n_nonempty}")
     print(f"    Degerlendirme: {conf_verdict}")
 
     # Skor dagilimi
@@ -612,7 +712,7 @@ def run_all():
     cal = all_results["calibration"]
     delong_results = all_results["delong"]
 
-    n_sig_delong = sum(1 for r in delong_results if r.get("significant_005"))
+    n_sig_delong = sum(1 for r in delong_results if r.get("significant_holm_005"))
 
     print(f"""
   MODEL PERFORMANSI:
@@ -655,13 +755,21 @@ def run_all():
         issues.append("Baseline'lardan anlamli fark yok")
 
     if not issues:
-        final = "MODEL ISTATISTIKSEL OLARAK GUVENILIR"
+        final = "MODEL ISTATISTIKSEL OLARAK TUTARLI (retrospektif)"
     elif len(issues) <= 1:
         final = "MODEL KABUL EDILEBILIR (kucuk sorunlar var)"
     elif len(issues) <= 2:
         final = "MODEL DIKKATLE KULLANILMALI"
     else:
         final = "MODEL ISTATISTIKSEL OLARAK ZAYIF"
+
+    # Scientific-claim guard: retrospektif CV, prospective kanit yerine gecmez.
+    claim_status = {
+        "superiority_claim": "NOT_SUPPORTED_BY_PROSPECTIVE_EVIDENCE",
+        "scope": "retrospective_cross_validation_only",
+        "note": ("CV sonuclari prospective dogrulama ve bagimsiz benchmark "
+                 "tamamlanana kadar 'bilimsel ustunluk' olarak sunulmamali."),
+    }
 
     print(f"  {final}")
     if issues:
@@ -678,6 +786,7 @@ def run_all():
         "tests": all_results,
         "final_verdict": final,
         "issues": issues,
+        "claim_status": claim_status,
     }
 
     report_path = OUTPUT_DIR / "statistical_validation.json"

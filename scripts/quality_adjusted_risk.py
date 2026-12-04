@@ -5,27 +5,17 @@ SeismoPattern - Quality-Adjusted Short-Term Risk
 =================================================
 Debiased model + veri kalitesi cezasi + tektonik prior.
 
-Adimlar:
-1. Debiased model skoru (magnitude-free)
-2. Veri kalitesi cezasi (dusuk veri = dusuk guven)
-3. Tektonik prior (stabil kraton = daha dusuk prior)
-4. Kalibrasyon (final olasiligin gercekci olmasi)
+Adimlar (kanonik pipeline - risk_pipeline.evaluate_short_term):
+1. Feature extraction
+2. Debiased model inference (magnitude-free)
+3. Kalibrasyon (ceza ONCESI)
+4. Veri kalitesi cezasi + tektonik prior
+5. Operasyonel risk donusumu
 
-Cikti:
-  {
-    "st_raw": 0.52,
-    "st_debiased": 0.52,
-    "quality_penalty": 0.00,
-    "tectonic_penalty": 0.00,
-    "st_adjusted": 0.52,
-    "confidence": "YUKSEK",
-    "data_quality": "HIGH",
-    "tectonic_class": "STRIKE_SLIP_BOUNDARY"
-  }
+Model yuklenemezse ANALIZ GECERSIZ done (skor uretilmez).
 
 Kullanim:
   python scripts/quality_adjusted_risk.py --lat 40.77 --lon 29.00
-  python scripts/quality_adjusted_risk.py --lat 60.00 --lon 10.00
   python scripts/quality_adjusted_risk.py --test-all
 """
 
@@ -50,12 +40,46 @@ try:
 except Exception:
     HAS_ISC = False
 
+try:
+    from risk_pipeline import (
+        evaluate_short_term, is_missing, add_derived_features,
+        PIPELINE_VERSION, risk_level,
+    )
+    HAS_PIPELINE = True
+except Exception:
+    HAS_PIPELINE = False
+
+    def is_missing(value):
+        if value is None:
+            return True
+        try:
+            return bool(pd.isna(value))
+        except (TypeError, ValueError):
+            return False
+
+    def add_derived_features(features):
+        return dict(features)
+
+    PIPELINE_VERSION = "legacy"
+
+    def risk_level(s):
+        if s is None:
+            return None
+        if s >= 0.75: return "KRITIK"
+        if s >= 0.60: return "YUKSEK"
+        if s >= 0.45: return "ORTA"
+        if s >= 0.30: return "DIKKAT"
+        return "DUSUK"
+
 OUTPUT_DIR = Path("output/quality_risk")
 OUTPUT_DIR.mkdir(exist_ok=True)
 
 DEB_MODEL_PATH = Path("output/counterfactual/debiased_model.joblib")
 DEB_FEAT_PATH = Path("output/counterfactual/debiased_features.json")
 MODEL_DIR = Path("output/models")
+CALIBRATED_DIR = Path("output/calibrated_models")
+CAL_FEAT_PATH = CALIBRATED_DIR / "calibrated_features.json"
+CAL_ISO_PATH = CALIBRATED_DIR / "calibration_isotonic.json"
 
 
 def load_debiased():
@@ -80,8 +104,29 @@ def load_standard():
     return models
 
 
+def load_calibrator():
+    """Isotonic kalibratorunu yukle (ham skor -> kalibre olasilik)."""
+    if not CAL_ISO_PATH.exists():
+        return None
+    try:
+        with open(CAL_ISO_PATH) as f:
+            data = json.load(f)
+        xs = [float(x) for x in data["x"]]
+        ys = [float(y) for y in data["y"]]
+        if len(xs) < 2 or len(xs) != len(ys):
+            return None
+
+        def _interp(p):
+            return float(np.interp(float(p), xs, ys))
+
+        return _interp
+    except Exception:
+        return None
+
+
 DEB_MODEL, DEB_FEATS = load_debiased()
 STD_MODELS = load_standard()
+CALIBRATOR = load_calibrator() if HAS_PIPELINE else None
 
 
 # =========================================================
@@ -89,12 +134,7 @@ STD_MODELS = load_standard()
 # =========================================================
 
 def classify_tectonics(lat, lon):
-    """
-    Koordinattan tektonik rejimi tahmin et.
-    Haversine mesafesi tabanlı kaba siniflandirma.
-    """
-
-    # Stabil kratonlar / intraplate
+    """Koordinattan tektonik rejimi tahmin et."""
     stable_zones = [
         (60.0, 10.0, 800, "STABLE_CRATON"),    # Baltica
         (-25.0, 135.0, 1200, "STABLE_CRATON"), # Avustralya
@@ -107,8 +147,6 @@ def classify_tectonics(lat, lon):
         (-20.0, 25.0, 700, "STABLE_CRATON"),   # Kalahari
         (45.0, 25.0, 500, "STABLE_CRATON"),    # Dogu Avrupa
     ]
-
-    # Subduction zonlari
     subduction_zones = [
         (38.30, 142.37, 500, "SUBDUCTION"),    # Japonya
         (-35.0, -72.0, 800, "SUBDUCTION"),     # Sili
@@ -119,16 +157,12 @@ def classify_tectonics(lat, lon):
         (33.0, 135.0, 400, "SUBDUCTION"),      # Nankai
         (28.0, 84.0, 500, "SUBDUCTION"),       # Himalaya
     ]
-
-    # Dogrultu atimli sinirlar
     ss_zones = [
         (40.0, 29.0, 600, "STRIKE_SLIP"),      # KAF / Marmara
         (37.0, 37.0, 400, "STRIKE_SLIP"),      # DAF
         (34.0, -118.0, 500, "STRIKE_SLIP"),    # San Andreas
         (35.5, 35.5, 400, "STRIKE_SLIP"),      # Olu Deniz
     ]
-
-    # Normal faylar / rift
     normal_zones = [
         (-2.0, 36.0, 800, "NORMAL_RIFT"),      # Dogu Afrika
         (35.0, 135.0, 400, "NORMAL_RIFT"),     # Japonya ic
@@ -140,22 +174,65 @@ def classify_tectonics(lat, lon):
         a = math.sin(dlat/2)**2 + math.cos(la1)*math.cos(la2)*math.sin(dlon/2)**2
         return 6371 * 2 * math.asin(math.sqrt(a))
 
-    # En yakin zonu bul
     candidates = []
-    for zones, tclass in [(stable_zones, None),
-                          (subduction_zones, None),
-                          (ss_zones, None),
-                          (normal_zones, None)]:
+    for zones in [stable_zones, subduction_zones, ss_zones, normal_zones]:
         for z_lat, z_lon, z_radius, z_class in zones:
             d = hav_km(lat, lon, z_lat, z_lon)
             if d < z_radius:
                 candidates.append((d, z_class))
 
     if not candidates:
-        return "ACTIVE_BOUNDARY_GENERAL"
+        # Tanimli merkeze yakin olmayan nokta OTOMATIK aktif sinir SAYILMAZ.
+        geom = _classify_from_fault_geometry(lat, lon)
+        return geom if geom else "UNKNOWN"
 
     candidates.sort(key=lambda x: x[0])
     return candidates[0][1]
+
+
+_FAULT_GEOM_CACHE = {"data": None}
+
+
+def _load_fault_geometry():
+    """GEM aktif fay veri setini tembel yukle (yoksa None)."""
+    if _FAULT_GEOM_CACHE["data"] is not None:
+        return _FAULT_GEOM_CACHE["data"]
+    path = Path(__file__).parent.parent / "data" / "faults" / "gem_active_faults.geojson"
+    if not path.exists():
+        _FAULT_GEOM_CACHE["data"] = False
+        return False
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            gj = json.load(f)
+        feats = gj.get("features", [])
+        _FAULT_GEOM_CACHE["data"] = feats
+        return feats
+    except Exception:
+        _FAULT_GEOM_CACHE["data"] = False
+        return False
+
+
+def _classify_from_fault_geometry(lat, lon):
+    """Gerçek fay geometrisine göre aktif sinir mi? (yoksa None)"""
+    feats = _load_fault_geometry()
+    if not feats:
+        return None
+    try:
+        from shapely.geometry import shape, Point
+    except Exception:
+        return None
+    try:
+        pt = Point(lon, lat)
+        for feat in feats:
+            geom = feat.get("geometry")
+            if not geom:
+                continue
+            shp = shape(geom)
+            if shp.contains(pt) or shp.distance(pt) <= 0.5:
+                return "ACTIVE_BOUNDARY_GENERAL"
+    except Exception:
+        return None
+    return None
 
 
 # =========================================================
@@ -165,9 +242,7 @@ def classify_tectonics(lat, lon):
 def compute_quality_penalty(meta, features):
     """
     Veri kalitesine gore ceza hesapla.
-    Dusuk kaliteli veri = dusuk guven = skoru asagi cek.
-
-    Ceza aralik: 0.0 - 0.35
+    NaN/None eksik veri olarak ele alinir (is_missing). Sifir, eksik degildir.
     """
     penalty = 0.0
     reasons = []
@@ -177,7 +252,6 @@ def compute_quality_penalty(meta, features):
     n_above_mc = meta.get("n_above_mc", 0) or 0
     b1_n = meta.get("b1_n", 0) or 0
 
-    # b-kalitesi cezasi
     if b_quality == "LOW":
         penalty += 0.15
         reasons.append("b-degeri kalitesi DUSUK (+0.15 ceza)")
@@ -185,7 +259,6 @@ def compute_quality_penalty(meta, features):
         penalty += 0.07
         reasons.append("b-degeri kalitesi ORTA (+0.07 ceza)")
 
-    # Toplam olay sayisi cezasi
     if n_total < 20:
         penalty += 0.12
         reasons.append(f"Cok az olay ({n_total}, +0.12 ceza)")
@@ -196,7 +269,6 @@ def compute_quality_penalty(meta, features):
         penalty += 0.04
         reasons.append(f"Orta olay ({n_total}, +0.04 ceza)")
 
-    # Mc ustunde olay sayisi cezasi
     if n_above_mc < 15:
         penalty += 0.10
         reasons.append(f"Mc ustu az olay ({n_above_mc}, +0.10 ceza)")
@@ -204,29 +276,29 @@ def compute_quality_penalty(meta, features):
         penalty += 0.05
         reasons.append(f"Mc ustu orta olay ({n_above_mc}, +0.05 ceza)")
 
-    # Son 1 yil b-degeri cezasi
     if b1_n < 10:
         penalty += 0.06
         reasons.append(f"Son 1y b hesabi zayif (n={b1_n}, +0.06 ceza)")
 
-    # w1_b_value yoksa
-    if features.get("w1_b_value") is None:
+    # w1_b_value eksik (None VE NaN yakalanir)
+    if is_missing(features.get("w1_b_value")):
         penalty += 0.05
-        reasons.append("w1_b_value hesaplanamadi (+0.05 ceza)")
+        reasons.append("w1_b_value hesaplanamadi/eksik (+0.05 ceza)")
 
-    # z-score'lar sifirsa
-    z_all_zero = all(
-        (features.get(k, 0) == 0 or features.get(k, 0) is None)
-        for k in ["z_rate_1y", "z_b_value_1y", "z_max_mw_1y", "z_dist_1y"]
-    )
-    if z_all_zero:
+    # z-score'lar eksikse (NaN dahil). Eksik != 0.
+    z_keys = ["z_rate_1y", "z_b_value_1y", "z_max_mw_1y", "z_dist_1y"]
+    z_values = [features.get(k) for k in z_keys]
+    z_all_missing = all(is_missing(v) for v in z_values)
+    z_any_missing = any(is_missing(v) for v in z_values)
+    if z_all_missing:
         penalty += 0.04
-        reasons.append("Z-score normalize eksik (+0.04 ceza)")
+        reasons.append("Z-score tamamen eksik (+0.04 ceza)")
+    elif z_any_missing:
+        penalty += 0.02
+        reasons.append("Z-score kismen eksik (+0.02 ceza)")
 
-    # Toplam ceza siniri
     penalty = min(0.40, round(penalty, 4))
 
-    # Kalite seviyesi
     if penalty <= 0.05:
         quality_level = "YUKSEK"
     elif penalty <= 0.15:
@@ -244,12 +316,6 @@ def compute_quality_penalty(meta, features):
 # =========================================================
 
 def compute_tectonic_penalty(tectonic_class, lt_score=None):
-    """
-    Tektonik rejime gore prior ceza.
-    Stabil kraton = daha dusuk prior.
-
-    Ceza aralik: 0.0 - 0.20
-    """
     if tectonic_class == "STABLE_CRATON":
         penalty = 0.18
         reason = "Stabil kraton bolgesi (+0.18 ceza)"
@@ -265,6 +331,9 @@ def compute_tectonic_penalty(tectonic_class, lt_score=None):
     elif tectonic_class == "STRIKE_SLIP":
         penalty = 0.00
         reason = "Dogrultu atimli fay (ceza yok)"
+    elif tectonic_class == "UNKNOWN":
+        penalty = 0.08
+        reason = "Tektonik rejim bilinmiyor (+0.08 ceza, belirsizlik)"
     else:
         penalty = 0.03
         reason = f"Bilinmeyen tektonik ({tectonic_class}, +0.03 ceza)"
@@ -277,47 +346,26 @@ def compute_tectonic_penalty(tectonic_class, lt_score=None):
 # =========================================================
 
 def predict_standard_short_term(features):
-    """Tip bazli standart model."""
+    """Tip bazli standart model. Model yoksa None."""
     if not STD_MODELS:
         return None
 
-    row = features.copy()
-    c0 = float(row.get("count_0_1y", 0) or 0)
-    c1 = float(row.get("count_1_2y", 0) or 0)
-    c2 = float(row.get("count_2_3y", 0) or 0)
-    row["count_linear_trend"] = c0 - c2
-    row["count_accel_ratio"] = c0 / ((c1 + c2) / 2.0 + 1e-6)
-
-    try:
-        row["b_drop_w3_w1"] = float(row.get("w3_b_value", 0) or 0) - \
-                               float(row.get("w1_b_value", 0) or 0)
-    except Exception:
-        row["b_drop_w3_w1"] = np.nan
-
-    try:
-        row["spatial_focus_change"] = float(row.get("w3_mean_dist_km", 0) or 0) - \
-                                       float(row.get("w1_mean_dist_km", 0) or 0)
-    except Exception:
-        row["spatial_focus_change"] = np.nan
-
-    try:
-        row["depth_change_km"] = float(row.get("w1_mean_depth_km", 0) or 0) - \
-                                  float(row.get("w3_mean_depth_km", 0) or 0)
-    except Exception:
-        row["depth_change_km"] = np.nan
+    row = add_derived_features(features)
 
     qr = row.get("quiescence_ratio")
     acc = row.get("accel_90d")
-    n3 = row.get("w3_n_events", 0) or 0
+    n3 = row.get("w3_n_events", 0)
+    if is_missing(n3):
+        n3 = 0
 
-    if qr is None or pd.isna(qr) or n3 < 3:
+    if is_missing(qr) or n3 < 3:
         pt = "TIP_C"
     elif qr < 0.5:
         pt = "TIP_B"
     elif qr >= 1.0:
         pt = "TIP_A"
     elif 0.5 <= qr < 0.8:
-        pt = "TIP_A" if (acc is not None and not pd.isna(acc) and acc >= 1.5) else "TIP_B"
+        pt = "TIP_A" if (not is_missing(acc) and acc >= 1.5) else "TIP_B"
     else:
         pt = "TIP_A"
 
@@ -347,124 +395,57 @@ def predict_standard_short_term(features):
 # =========================================================
 
 def predict_debiased(features):
-    """Magnitude-free debiased model."""
+    """Magnitude-free debiased model. Model yoksa None."""
     if DEB_MODEL is None or DEB_FEATS is None:
         return None
 
-    row = features.copy()
-    c0 = float(row.get("count_0_1y", 0) or 0)
-    c1 = float(row.get("count_1_2y", 0) or 0)
-    c2 = float(row.get("count_2_3y", 0) or 0)
-    row["count_linear_trend"] = c0 - c2
-    row["count_accel_ratio"] = c0 / ((c1 + c2) / 2.0 + 1e-6)
-
+    row = add_derived_features(features)
     try:
-        row["b_drop_w3_w1"] = float(row.get("w3_b_value", 0) or 0) - \
-                               float(row.get("w1_b_value", 0) or 0)
+        x = pd.DataFrame([{f: row.get(f, np.nan) for f in DEB_FEATS}])
+        return round(float(DEB_MODEL.predict_proba(x)[0, 1]), 4)
     except Exception:
-        row["b_drop_w3_w1"] = np.nan
+        return None
 
-    try:
-        row["spatial_focus_change"] = float(row.get("w3_mean_dist_km", 0) or 0) - \
-                                       float(row.get("w1_mean_dist_km", 0) or 0)
-    except Exception:
-        row["spatial_focus_change"] = np.nan
 
-    try:
-        row["depth_change_km"] = float(row.get("w1_mean_depth_km", 0) or 0) - \
-                                  float(row.get("w3_mean_depth_km", 0) or 0)
-    except Exception:
-        row["depth_change_km"] = np.nan
-
-    x = pd.DataFrame([{f: row.get(f, np.nan) for f in DEB_FEATS}])
-    return round(float(DEB_MODEL.predict_proba(x)[0, 1]), 4)
+# =========================================================
+# KANONIK SONUC
+# =========================================================
 
 def _build_quality_adjusted_result(lat, lon, feats, meta, lt_score=None, ref_date=None):
-    """
-    Veri cekmeden, hazir feature + meta uzerinden quality-adjusted skor hesapla.
-    """
-    # 1. Standard model skoru
-    st_raw = predict_standard_short_term(feats)
+    """Hazir feature + meta uzerinden kanonik pipeline ile skor hesapla."""
+    meta = meta or {}
 
-    # 2. Debiased model skoru
-    st_debiased = predict_debiased(feats)
-    if st_debiased is None:
-        st_debiased = st_raw
-
-    # 3. Veri kalitesi cezasi
-    quality_penalty, quality_level, quality_reasons = compute_quality_penalty(
-        meta, feats
+    result = evaluate_short_term(
+        feats=feats,
+        meta=meta,
+        predict_standard=predict_standard_short_term,
+        predict_debiased=predict_debiased,
+        compute_quality_penalty=compute_quality_penalty,
+        classify_tectonics=classify_tectonics,
+        compute_tectonic_penalty=compute_tectonic_penalty,
+        calibrator=CALIBRATOR,
+        lat=lat,
+        lon=lon,
+        lt_score=lt_score,
     )
 
-    # 4. Tektonik ceza
-    tectonic_class = classify_tectonics(lat, lon)
-    tectonic_penalty, tectonic_reason = compute_tectonic_penalty(
-        tectonic_class, lt_score
-    )
-
-    reasons = list(quality_reasons) + [tectonic_reason]
-
-    # 5. Ayarlanmis skor
-    total_penalty = quality_penalty + tectonic_penalty
-    st_adjusted = max(0.0, round((st_debiased or 0.0) - total_penalty, 4))
-
-    # 6. Guven
-    if quality_level == "YUKSEK" and tectonic_penalty < 0.05:
-        confidence = "YUKSEK"
-    elif quality_level in ("COK_DUSUK",) or tectonic_penalty >= 0.15:
-        confidence = "DUSUK"
-    elif quality_level == "DUSUK" or tectonic_penalty >= 0.08:
-        confidence = "ORTA"
-    else:
-        confidence = "ORTA"
-
-    def level(s):
-        if s >= 0.75: return "KRITIK"
-        if s >= 0.60: return "YUKSEK"
-        if s >= 0.45: return "ORTA"
-        if s >= 0.30: return "DIKKAT"
-        return "DUSUK"
-
-    return {
-        "lat": lat,
-        "lon": lon,
-        "ref_date": ref_date,
-        "st_raw": st_raw,
-        "st_raw_level": level(st_raw) if st_raw is not None else None,
-        "st_debiased": st_debiased,
-        "st_debiased_level": level(st_debiased) if st_debiased is not None else None,
-        "quality_penalty": quality_penalty,
-        "tectonic_penalty": tectonic_penalty,
-        "total_penalty": round(total_penalty, 4),
-        "st_adjusted": st_adjusted,
-        "st_adjusted_level": level(st_adjusted),
-        "confidence": confidence,
-        "data_quality": quality_level,
-        "tectonic_class": tectonic_class,
-        "reasons": reasons,
-        "meta": {
-            "n_total": meta.get("n_total"),
-            "n_above_mc": meta.get("n_above_mc"),
-            "mc": meta.get("mc"),
-            "b_quality": meta.get("b_quality"),
-            "b1_n": meta.get("b1_n"),
-            "source": meta.get("source"),
-        },
-    }
+    result["ref_date"] = ref_date
+    result.setdefault("meta", {
+        "n_total": meta.get("n_total"),
+        "n_above_mc": meta.get("n_above_mc"),
+        "mc": meta.get("mc"),
+        "b_quality": meta.get("b_quality"),
+        "b1_n": meta.get("b1_n"),
+        "source": meta.get("source"),
+    })
+    return result
 
 
 def compute_quality_adjusted_from_data(lat, lon, feats, meta, lt_score=None, ref_date=None):
-    """
-    app / dual_risk tarafinda tekrar veri cekmeden
-    hazir feature seti uzerinden quality-adjusted skor hesapla.
-    """
+    """app / dual_risk icin hazir feature seti uzerinden skor."""
     return _build_quality_adjusted_result(
-        lat=lat,
-        lon=lon,
-        feats=feats,
-        meta=meta,
-        lt_score=lt_score,
-        ref_date=ref_date
+        lat=lat, lon=lon, feats=feats, meta=meta,
+        lt_score=lt_score, ref_date=ref_date,
     )
 
 
@@ -475,23 +456,7 @@ def compute_quality_adjusted_from_data(lat, lon, feats, meta, lt_score=None, ref
 def compute_quality_adjusted_risk(lat, lon, ref_date=None,
                                    lt_score=None, min_mag=2.5,
                                    radius_km=300):
-    """
-    Tam kalite-ayarli kisa vadeli risk hesapla.
-
-    Returns:
-        dict: {
-            st_raw: float,
-            st_debiased: float,
-            quality_penalty: float,
-            tectonic_penalty: float,
-            st_adjusted: float,
-            confidence: str,
-            data_quality: str,
-            tectonic_class: str,
-            reasons: list,
-        }
-    """
-    # 1. Veri cek
+    """Tam kalite-ayarli kisa vadeli risk hesapla."""
     if HAS_ISC:
         feats, meta, err = fetch_and_analyze(
             lat, lon, radius_km, min_mag,
@@ -502,65 +467,22 @@ def compute_quality_adjusted_risk(lat, lon, ref_date=None,
 
     if feats is None:
         return {
+            "valid": False,
+            "status": "DATA_UNAVAILABLE",
             "error": err,
             "st_raw": None,
             "st_debiased": None,
             "st_adjusted": None,
+            "st_adjusted_level": None,
+            "confidence": None,
+            "pipeline_version": PIPELINE_VERSION,
+            "claim_scope": "none",
         }
 
-    # 2. Standard model skoru
-    st_raw = predict_standard_short_term(feats)
-
-    # 3. Debiased model skoru
-    st_debiased = predict_debiased(feats)
-    if st_debiased is None:
-        st_debiased = st_raw
-
-    # 4. Veri kalitesi cezasi
-    quality_penalty, quality_level, quality_reasons = compute_quality_penalty(
-        meta, feats
-    )
-
-    # 5. Tektonik ceza
-    tectonic_class = classify_tectonics(lat, lon)
-    tectonic_penalty, tectonic_reason = compute_tectonic_penalty(
-        tectonic_class, lt_score
-    )
-
-    reasons = quality_reasons + [tectonic_reason]
-
-    # 6. Ayarlanmis skor
-    # Debiased modeli baz al, uzerine kalite ve tektonik ceza uygula
-    total_penalty = quality_penalty + tectonic_penalty
-    st_adjusted = max(0.0, round(st_debiased - total_penalty, 4))
-
-    # 7. Guven hesabi
-    if quality_level == "YUKSEK" and tectonic_penalty < 0.05:
-        confidence = "YUKSEK"
-    elif quality_level in ("COK_DUSUK",) or tectonic_penalty >= 0.15:
-        confidence = "DUSUK"
-    elif quality_level == "DUSUK" or tectonic_penalty >= 0.08:
-        confidence = "ORTA"
-    else:
-        confidence = "ORTA"
-
-    # 8. Seviye
-    def level(s):
-        if s >= 0.75: return "KRITIK"
-        if s >= 0.60: return "YUKSEK"
-        if s >= 0.45: return "ORTA"
-        if s >= 0.30: return "DIKKAT"
-        return "DUSUK"
-
     return _build_quality_adjusted_result(
-        lat=lat,
-        lon=lon,
-        feats=feats,
-        meta=meta,
-        lt_score=lt_score,
-        ref_date=ref_date
+        lat=lat, lon=lon, feats=feats, meta=meta,
+        lt_score=lt_score, ref_date=ref_date,
     )
-    
 
 
 # =========================================================
@@ -568,7 +490,6 @@ def compute_quality_adjusted_risk(lat, lon, ref_date=None,
 # =========================================================
 
 def test_all():
-    """Bilinen lokasyonlar uzerinde test et."""
     print("=" * 72)
     print("QUALITY-ADJUSTED RISK - TOPLU TEST")
     print("=" * 72)
@@ -595,70 +516,34 @@ def test_all():
         try:
             r = compute_quality_adjusted_risk(lat, lon, ref, lt)
             if r.get("error"):
-                print(f"  {name:<20} HATA: {r['error']}")
+                print(f"  {name:<20} ANALIZ GECERSIZ: {r['error']}")
                 continue
 
-            raw = r.get("st_raw", 0) or 0
-            deb = r.get("st_debiased", 0) or 0
-            adj = r.get("st_adjusted", 0) or 0
-            qp  = r.get("quality_penalty", 0)
-            tp  = r.get("tectonic_penalty", 0)
-            conf= r.get("confidence", "?")
-            tect= r.get("tectonic_class", "?")[:20]
+            raw = r.get("st_raw")
+            deb = r.get("st_debiased")
+            adj = r.get("st_adjusted")
+            qp = r.get("quality_penalty", 0)
+            tp = r.get("tectonic_penalty", 0)
+            conf = r.get("confidence") or "N/A"
+            tect = (r.get("tectonic_class") or "?")[:20]
 
-            print(f"  {name:<20} {raw*100:>6.1f}% {deb*100:>6.1f}% "
-                  f"{adj*100:>6.1f}% {qp:>7.3f} {tp:>7.3f} "
-                  f"{conf:<8} {tect}")
+            if adj is None:
+                print(f"  {name:<20} ANALIZ GECERSIZ: model/veri yok ({r.get('status')})")
+                continue
 
+            print(f"  {name:<20} {(raw if raw is not None else 0)*100:>6.1f}% "
+                  f"{(deb if deb is not None else 0)*100:>6.1f}% {adj*100:>6.1f}% "
+                  f"{qp:>7.3f} {tp:>7.3f} {conf:<8} {tect}")
             results.append({"name": name, **r})
-
         except Exception as e:
             print(f"  {name}: HATA {e}")
 
-    # Ayrım analizi
-    print(f"\n{'='*72}")
-    print("AYRIMI ANALİZİ")
-    print(f"{'='*72}")
-
-    aktif = [r for r in results if r.get("tectonic_class") not in
-             ("STABLE_CRATON",) and r.get("st_adjusted") is not None]
-    stabil = [r for r in results if r.get("tectonic_class") == "STABLE_CRATON"
-              and r.get("st_adjusted") is not None]
-
-    if aktif:
-        adj_aktif = [r["st_adjusted"] for r in aktif]
-        print(f"\nAktif bölge adjusted skorlar:")
-        for r in aktif:
-            print(f"  {r['name']:<22} {r['st_adjusted']*100:.1f}%")
-        print(f"  Ortalama: {np.mean(adj_aktif)*100:.1f}%")
-
-    if stabil:
-        adj_stabil = [r["st_adjusted"] for r in stabil]
-        print(f"\nStabil bölge adjusted skorlar:")
-        for r in stabil:
-            print(f"  {r['name']:<22} {r['st_adjusted']*100:.1f}%")
-        print(f"  Ortalama: {np.mean(adj_stabil)*100:.1f}%")
-
-    if aktif and stabil:
-        ayrim = np.mean(adj_aktif) - np.mean(adj_stabil)
-        print(f"\n  Ayrim (aktif - stabil): {ayrim*100:.1f}%")
-        if ayrim > 0.15:
-            print(f"  BASARILI: Model aktif bölgeleri stabil bölgelerden ayirt ediyor")
-        else:
-            print(f"  YETERSIZ: Ayrim hala zayif")
-
-    # Kaydet
     report_path = OUTPUT_DIR / "quality_adjusted_report.json"
     with open(report_path, "w", encoding="utf-8") as f:
         json.dump(results, f, indent=2, default=str)
     print(f"\nRapor: {report_path}")
-
     return results
 
-
-# =========================================================
-# API YARDIMCıSI (app.py'den cagirilacak)
-# =========================================================
 
 def get_adjusted_risk_for_app(lat, lon, ref_date=None, lt_score=None):
     """app.py'den cagirilacak ana fonksiyon."""
@@ -681,22 +566,21 @@ def main():
     if args.test_all:
         test_all()
     elif args.lat is not None and args.lon is not None:
-        r = compute_quality_adjusted_risk(
-            args.lat, args.lon, args.refdate, args.lt_score
-        )
-        if r.get("error"):
-            print(f"Hata: {r['error']}")
+        r = compute_quality_adjusted_risk(args.lat, args.lon, args.refdate, args.lt_score)
+        if r.get("error") or r.get("st_adjusted") is None:
+            print(f"ANALIZ GECERSIZ: {r.get('error') or r.get('status')}")
         else:
             print(f"\nKonum: {args.lat}, {args.lon}")
             print(f"Tektonik: {r['tectonic_class']}")
             print(f"Veri kalitesi: {r['data_quality']}")
+            print(f"Kalibrasyon uygulandi: {r.get('calibration_applied')}")
+            print(f"Pipeline surumu: {r.get('pipeline_version')}")
             print(f"\nSkorlar:")
-            print(f"  ST Raw      : {(r['st_raw'] or 0)*100:.1f}%")
-            print(f"  ST Debiased : {(r['st_debiased'] or 0)*100:.1f}%")
+            print(f"  ST Raw      : {(r['st_raw'] if r['st_raw'] is not None else 0)*100:.1f}%")
+            print(f"  ST Debiased : {(r['st_debiased'] if r['st_debiased'] is not None else 0)*100:.1f}%")
             print(f"  Kalite ceza : -{r['quality_penalty']*100:.1f}%")
             print(f"  Tektonik ceza: -{r['tectonic_penalty']*100:.1f}%")
-            print(f"  ST Adjusted : {r['st_adjusted']*100:.1f}% "
-                  f"[{r['st_adjusted_level']}]")
+            print(f"  ST Adjusted : {r['st_adjusted']*100:.1f}% [{r['st_adjusted_level']}]")
             print(f"  Guven       : {r['confidence']}")
             print(f"\nGerekce:")
             for reason in r["reasons"]:
@@ -705,7 +589,6 @@ def main():
         print("Kullanim:")
         print("  python scripts/quality_adjusted_risk.py --test-all")
         print("  python scripts/quality_adjusted_risk.py --lat 40.77 --lon 29.00")
-        print("  python scripts/quality_adjusted_risk.py --lat 60.0 --lon 10.0")
 
 
 if __name__ == "__main__":

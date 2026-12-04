@@ -26,6 +26,16 @@ class AppProvider extends ChangeNotifier {
     await Future.wait([loadStatus(), loadZones(), loadModelRegistry()]);
   }
 
+  DateTime? lastRefreshedAt;
+
+  /// Ortak yenileme: katalog + bolge risk verisi + model kaydini gunceller.
+  /// Cache politikasina ApiService uyar ve son guncelleme zamanini isaretler.
+  Future<void> refreshAll() async {
+    await Future.wait([loadStatus(), loadZones(), loadModelRegistry()]);
+    lastRefreshedAt = DateTime.now();
+    notifyListeners();
+  }
+
   Future<void> loadStatus() async {
     isLoadingStatus = true;
     statusError = null;

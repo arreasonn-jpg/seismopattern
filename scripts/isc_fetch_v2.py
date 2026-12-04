@@ -5,6 +5,7 @@ SeismoPattern - ISC Katalog Çekici v2
 ISC API URL ve parametre düzeltmesi + Mc otomasyonu
 """
 
+import math
 import time
 import requests
 import numpy as np
@@ -201,28 +202,62 @@ def fetch_usgs(lat, lon, radius_km, start_time, end_time,
         return pd.DataFrame()
 
 
-def deduplicate(df, time_tol=120, dist_tol=80):
-    """Zaman ve mekân bazlı duplikat temizle"""
+def haversine_km(lat1, lon1, lat2, lon2):
+    """Jeodezik mesafe (km) - yuksek enlemlerde de dogru."""
+    r = 6371.0
+    la1, lo1, la2, lo2 = map(math.radians, [lat1, lon1, lat2, lon2])
+    dlat, dlon = la2 - la1, lo2 - lo1
+    a = math.sin(dlat / 2) ** 2 + \
+        math.cos(la1) * math.cos(la2) * math.sin(dlon / 2) ** 2
+    return r * 2 * math.asin(math.sqrt(min(1.0, a)))
+
+
+def deduplicate(df, time_tol=120, dist_tol=80, mag_tol=0.4):
+    """
+    ISC/USGS tekillesme.
+
+    Esitlik kriteri (hepsi birlikte):
+      - zaman farki <= time_tol saniye
+      - jeodezik (haversine) mesafe <= dist_tol km
+      - buyukluk farki <= mag_tol
+
+    Kaynak onceligi: ISC > USGS. Ayni olayi temsil eden iki kayit
+    varsa dusuk oncelikli olan atilir.
+    """
     if len(df) == 0:
         return df
+
     df = df.sort_values("time").reset_index(drop=True)
+
+    priority = df["source"].map(lambda s: 0 if s == "ISC" else 1)
+    mags = pd.to_numeric(df.get("magnitude"), errors="coerce").values
+
     keep = [True] * len(df)
     for i in range(1, len(df)):
         if not keep[i]:
             continue
-        for j in range(i-1, max(0, i-30), -1):
+        for j in range(i - 1, max(-1, i - 31), -1):
             if not keep[j]:
                 continue
-            dt = abs((df.loc[i, "time"] -
-                      df.loc[j, "time"]).total_seconds())
+            dt = abs((df.loc[i, "time"] - df.loc[j, "time"]).total_seconds())
             if dt > time_tol:
                 break
-            dlat = df.loc[i, "lat"] - df.loc[j, "lat"]
-            dlon = df.loc[i, "lon"] - df.loc[j, "lon"]
-            dist = (dlat**2 + dlon**2)**0.5 * 111
-            if dist < dist_tol:
-                keep[i if df.loc[j,"source"]=="ISC" else j] = False
-                break
+            dist = haversine_km(df.loc[i, "lat"], df.loc[i, "lon"],
+                                df.loc[j, "lat"], df.loc[j, "lon"])
+            if dist > dist_tol:
+                continue
+            mi, mj = mags[i], mags[j]
+            if not (math.isnan(mi) or math.isnan(mj)):
+                if abs(mi - mj) > mag_tol:
+                    continue
+            if priority[i] <= priority[j]:
+                if priority[i] == priority[j]:
+                    keep[i] = False
+                else:
+                    keep[j] = False
+            else:
+                keep[i] = False
+            break
     return df[keep].reset_index(drop=True)
 
 

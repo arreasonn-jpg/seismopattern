@@ -111,18 +111,17 @@ def make_base_pipe(pos_weight=1.0):
 
 
 def ece_score(y_true, y_prob, n_bins=10):
-    """Expected Calibration Error."""
-    bin_edges = np.linspace(0, 1, n_bins + 1)
-    ece = 0
-    n = len(y_true)
-    for i in range(n_bins):
-        mask = (y_prob >= bin_edges[i]) & (y_prob < bin_edges[i + 1])
-        if mask.sum() == 0:
-            continue
-        bin_acc = y_true[mask].mean()
-        bin_conf = y_prob[mask].mean()
-        ece += (mask.sum() / n) * abs(bin_conf - bin_acc)
-    return ece
+    """
+    Expected Calibration Error.
+    statistical_validation.compute_calibration_bins ile ayni bin tanimi:
+    bos binler atlanir, son bin 1.0 dahil.
+    """
+    from statistical_validation import compute_calibration_bins, \
+        expected_calibration_error
+    y_true = np.asarray(y_true, dtype=float)
+    y_prob = np.asarray(y_prob, dtype=float)
+    bins = compute_calibration_bins(y_true, y_prob, n_bins=n_bins)
+    return expected_calibration_error(bins, total=len(y_true))
 
 
 def evaluate_calibration(y_true, y_prob, label=""):

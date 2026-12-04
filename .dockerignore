@@ -22,11 +22,20 @@ tests/
 *.tar
 image.tar
 
-# Mobile: source hariç, sadece web build gerekli
+# Mobile: Flutter build stage icin kaynak + build gerekiyor
+# (web build Docker icinde uretilir, git'te tutulmaz)
 mobile_app/
-!mobile_app/build/
-!mobile_app/build/web/
-!mobile_app/build/web/**
+!mobile_app/lib/
+!mobile_app/lib/**
+!mobile_app/web/
+!mobile_app/web/**
+!mobile_app/test/
+!mobile_app/test/**
+!mobile_app/pubspec.yaml
+!mobile_app/pubspec.lock
+!mobile_app/analysis_options.yaml
+!mobile_app/.metadata
+!mobile_app/android/
 
 # Logs
 logs/

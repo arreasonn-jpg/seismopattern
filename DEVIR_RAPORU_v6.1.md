@@ -5,6 +5,11 @@
 **Son commit:** 95dc596 → main branch, GitLab push edilmis
 **Live URL:** https://seismopattern.onrender.com
 
+> **Arşiv notu:** Bu rapor, proje **GitHub** deposuna
+> (`arreasonn-jpg/seismopattern`) taşınmadan önceki GitLab dönemine aittir.
+> Commit/şube bilgileri ve geliştirme talimatları tarihseldir; güncel kaynak için
+> `README.md` ve GitHub `main` dalı esas alınmalıdır. Bu dosya arşiv amaçlıdır.
+
 ---
 
 ## 0. YENI SOHBETTE ILK ADIM

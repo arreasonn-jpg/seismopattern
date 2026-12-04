@@ -1,9 +1,9 @@
 # SeismoPattern
 
 [![Live Demo](https://img.shields.io/badge/Demo-Live-brightgreen)](https://seismopattern.onrender.com)
-[![Model AUC](https://img.shields.io/badge/AUC-0.8943-blue)]()
+[![Validation](https://img.shields.io/badge/Validation-registry-blue)](https://seismopattern.onrender.com/api/model/registry)
 [![Zone Coverage](https://img.shields.io/badge/Zones-59-orange)]()
-[![Tests](https://img.shields.io/badge/Tests-12%2F12-brightgreen)]()
+[![Tests](https://img.shields.io/badge/Tests-73-brightgreen)]()
 
 Kalibrated, cok katmanli, segment olcekli, olasiliksal deprem risk izleme sistemi.
 
@@ -43,12 +43,30 @@ Sistem sunlari yapmaz:
 
 ## Model Performans Metrikleri
 
-OOS AUC-ROC (5-fold CV)   : 0.8943
-PR-AUC                    : 0.8971
-Brier Score               : 0.1791
-ECE (isotonic sonrasi)    : 0.0181
-Debiased benchmark AUC    : 0.9219
-DeLong testi              : 6/6 baseline p<0.05
+> Bilimsel sinirlama: Asagidaki degerler **retrospektif dogrulamalardir**. Farkli
+> veri bolmeleri / on isleme kosullari farkli sonuclar verir. Tek bir AUC rozeti
+> "en iyi" sonucu degil, **belirli bir deneyi** temsil eder.
+
+Sonuclar dogrulama yontemine gore degisir (tam detay: `/api/model/registry` ve
+`output/models/model_registry.json`):
+
+| Deney | ROC-AUC | Not |
+| ----- | ------- | --- |
+| `SP-CV-2026-001` 5-fold CV (model_card) | 0.909 | OOS 5-fold, calisan pipeline |
+| `SP-CV-2026-002` retrospektif 5-fold | 0.7054 | farkli split/preprocessing |
+| `SP-TS-2026-001` temporal split | 0.67 | zamansal genelleme |
+| `SP-LRO-2026-001` leave-region-out | 0.77 | mekansal genelleme |
+| `SP-BENCH-2026-001` standart model | 0.42 | buyukluk ozelligi sinizmasi |
+| `SP-BENCH-2026-002` debiased model | 0.92 | operational aday |
+| Brier Score (`SP-CAL-2026-001`) | 0.1791 | kalibrasyon sonrasi |
+| ECE (isotonic sonrasi) | 0.0181 | kalibrasyon sonrasi |
+
+**Istatistiksel ustunluk iddiasi**: DeLong + Holm-Bonferroni duzeltmesi sonuclari
+retrospektif CV'ye dayanir. Bilimsel "ustunluk" iddiasi ancak **prospective ve
+bagimsiz dogrulama** tamamlaninca ileri surulmelidir.
+
+> Her performans sonucu bir `experiment_id` ile eslestirilir. Model ve veri
+> hash'leri registry'de tutulur.
 
 ---
 
@@ -135,7 +153,7 @@ Dusuk risk skoru guvenlik garantisi degildir.
 ---
 ## Operasyonel Kapsam
 
-- Izlenen watchlist bolge sayisi: 50+ (current: 58)
+- Izlenen watchlist bolge sayisi: 59
 - Prospective izleme: immutable hash zinciri ile kayit altinda
 - Bootstrap uncertainty: 50 model x 3 tip = 150 ensemble model
 
@@ -153,7 +171,7 @@ Flutter tabanli mobil arayuz, backend API ile canli calisir.
 
 ### Ozellikler
 
-- 5 sekme: Ana Sayfa (dashboard) / Zones / Harita / Analiz / Hakkinda
+- 8 navigasyon öğesi: Ana Sayfa / Bölgeler / Harita / Canlı / Analiz / Karşılaştır / Ayarlar / Hakkında
 - 59 bolgelik dunya haritasi, risk seviyesine gore renkli marker'lar
 - Zone detay: uncertainty (bootstrap), fay, coupling, slip deficit
 - Manuel koordinat analizi (istediginiz lat/lon icin)

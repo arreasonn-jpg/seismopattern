@@ -89,7 +89,7 @@ Feature grupları:
 - mekânsal odak ve göç
 - normalize z-skor feature'ları
 
-Toplam standard feature sayısı: 35
+Toplam standard feature sayısı: 34 (debiased sürümde magnitude ağırlıklı feature'lar çıkarılır)
 
 Debiased sürümde magnitude ağırlıklı 4 feature çıkarılır.
 

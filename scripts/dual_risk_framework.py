@@ -287,19 +287,17 @@ def predict_short_term_from_features(features):
     confidence_issues = []
     n_total = row.get("w3_n_events", 0) or 0
 
+    from risk_pipeline import is_missing
     if n_total < 20:
         confidence_issues.append("Az veri")
-    if row.get("w1_b_value") is None:
+    if is_missing(row.get("w1_b_value")):
         confidence_issues.append("b(1y) hesaplanamadi")
 
-    z_all_zero = all(
-        (row.get(k, 0) == 0 or row.get(k, 0) is None)
-        for k in ["z_rate_1y", "z_b_value_1y", "z_max_mw_1y", "z_dist_1y"]
-    )
-    if z_all_zero:
+    z_keys = ["z_rate_1y", "z_b_value_1y", "z_max_mw_1y", "z_dist_1y"]
+    if all(is_missing(row.get(k)) for k in z_keys):
         confidence_issues.append("Z-score eksik")
 
-    if n_total < 50 and row.get("w1_b_value") is None:
+    if n_total < 50 and is_missing(row.get("w1_b_value")):
         confidence = "DUSUK"
     elif len(confidence_issues) >= 2:
         confidence = "DUSUK"
@@ -631,30 +629,49 @@ def analyze_zone(zone_key=None, lat=None, lon=None, ref_date=None):
         result["short_term"] = {"error": err}
 
     # 8) Combined
-    st_for_combined = {"score": 0.0}
-    if result.get("short_term") and not result["short_term"].get("error"):
-        if "st_adjusted" in result["short_term"]:
-            st_for_combined = {"score": result["short_term"]["st_adjusted"],
-                               "confidence": result["short_term"].get("confidence")}
-        else:
-            st_for_combined = result["short_term"]
+    # Kisa vade gecersizse 0 varsayip "dusuk risk" URETME; birlesik skoru
+    # gecersiz ilan et.
+    st_raw = result.get("short_term") or {}
+    st_valid = bool(st_raw.get("valid", False)) and not st_raw.get("error") \
+        and st_raw.get("st_adjusted") is not None
 
-    combined = combine_risks(lt, st_for_combined, cff_info=cff_info, nlp_info=nlp_info)
-    result["combined"] = combined
+    if st_valid:
+        st_for_combined = {
+            "score": st_raw["st_adjusted"],
+            "confidence": st_raw.get("confidence"),
+        }
+        combined = combine_risks(lt, st_for_combined,
+                                 cff_info=cff_info, nlp_info=nlp_info)
+        result["combined"] = combined
+    else:
+        st_for_combined = None
+        result["combined"] = {
+            "valid": False,
+            "status": "SHORT_TERM_UNAVAILABLE",
+            "error": "Kisa vadeli skor yok; birlesik operasyonel risk uretilmedi.",
+            "score": None,
+            "level": None,
+        }
 
     # 9) Horizons
     if HAS_HAZARD:
         result["horizons"] = compute_hazard_scores(
             zone=zone,
             long_term=lt,
-            short_term=result["short_term"] if not result["short_term"].get("error") else {"st_adjusted": 0.0, "confidence": "DUSUK"},
+            short_term=st_raw if st_valid else {"valid": False},
             cff_info=cff_info,
             nlp_info=nlp_info
         )
-    else:
+    elif st_valid:
         result["horizons"] = compute_horizon_scores(
             zone, lt, st_for_combined, cff_info, nlp_info
         )
+    else:
+        result["horizons"] = {
+            "valid": False,
+            "status": "SHORT_TERM_UNAVAILABLE",
+            "error": "Kisa vadeli skor yok; ufuk skoru uretilmedi.",
+        }
 
     # 10) Açıklama
     result["summary"] = build_summary(result)

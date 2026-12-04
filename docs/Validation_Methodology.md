@@ -21,13 +21,15 @@ Amaç:
 
 ## 2. Çapraz doğrulama
 
-Ana retrospective değerlendirme:
+Ana retrospective değerlendirme (experiment: `SP-CV-2026-002`):
 - 5-fold cross validation
-
-Temel sonuçlar:
 - OOS AUC-ROC: 0.7054
 - 95% CI: 0.6788 - 0.7330
 - PR-AUC: 0.9101
+
+> Not: Farklı split/preprocessing ile `SP-CV-2026-001` (model_card) 0.909 AUC
+> verir. Bu iki sonuç aynı deney değildir; karşılaştırırken experiment_id
+> bağlamı korunmalıdır. Tam liste: `output/models/model_registry.json`.
 
 ---
 
@@ -70,13 +72,20 @@ Mekânsal yakınlığa bağlı sızıntı aranmıştır:
 
 ## 5. İstatistiksel anlamlılık
 
-### 5.1 DeLong testi
+### 5.1 DeLong testi (çoklu karşılaştırma düzeltmeli)
 
-Model, 6 baseline ile karşılaştırılmıştır.
+Model, 6 baseline ile karşılaştırılmıştır (experiment: `SP-CV-2026-001`).
+
+Yöntem:
+- Eşleştirilmiş (paired) DeLong testi — aynı örnekler üzerinde AUC
+  farkının varyansına kovaryans dahil edilir.
+- Çoklu karşılaştırma için Holm-Bonferroni düzeltmesi uygulanır.
 
 Sonuç:
-- 6/6 baseline'a karşı anlamlı üstünlük
-- p < 0.05
+- Ham p-değerlerinde model çoğu baseline'dan anlamlı farklıdır.
+- **Holm düzeltmesi sonrası** anlamlılık rapora yansıtılmalıdır.
+- Bilimsel "üstünlük" iddiası, bu retro bulguları prospective kanıtla
+  desteklenene kadar **geri çekilmiş** sayılır.
 
 ### 5.2 Bootstrap güven aralığı
 

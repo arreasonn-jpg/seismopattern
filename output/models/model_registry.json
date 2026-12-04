@@ -146,8 +146,37 @@
         "sha256": "d128eb5c96afa892e3189047744f30ada21d6d252f847ecd2f59f4a2322f2379",
         "size_bytes": 1412267,
         "model_type": "CALIBRATED",
-        "feature_count": 0,
-        "feature_names": [],
+        "feature_count": 28,
+        "feature_names": [
+          "count_0_1y",
+          "count_1_2y",
+          "count_2_3y",
+          "count_linear_trend",
+          "count_accel_ratio",
+          "w1_n_events",
+          "w3_n_events",
+          "quiescence_ratio",
+          "accel_90d",
+          "monthly_slope_36m",
+          "w1_mean_mw",
+          "w1_std_mw",
+          "w1_max_mw",
+          "w3_mean_mw",
+          "w3_max_mw",
+          "w1_b_value",
+          "w3_b_value",
+          "b_drop_w3_w1",
+          "w1_mean_depth_km",
+          "w1_std_depth_km",
+          "w3_mean_depth_km",
+          "depth_change_km",
+          "w1_mean_dist_km",
+          "w1_std_dist_km",
+          "w3_mean_dist_km",
+          "spatial_focus_change",
+          "w1_migration_slope_km_day",
+          "w3_migration_slope_km_day"
+        ],
         "training_timestamp": null
       },
       {
@@ -187,7 +216,7 @@
     ],
     "dataset": {
       "name": "GCMT 1976-2025 Mw7+ Precursor Windows",
-      "description": "Three-year seismic precursor windows before Mw≥7.0 mainshocks, 200km radius, with matched control windows",
+      "description": "Three-year seismic precursor windows before Mw>=7.0 mainshocks, 200km radius, with matched control windows",
       "catalog_sources": [
         "GCMT",
         "ISC",
@@ -217,9 +246,10 @@
         "validation_method": "5-fold-cv",
         "dataset_description": "5-fold OOS CV on precursor/control windows (GCMT 1976-2025)",
         "dataset_hash": null,
+        "experiment_id": "SP-CV-2026-001",
         "confidence_interval": null,
         "notes": "Overall model; per-type AUCs: TIP_A=0.865, TIP_B=0.906, TIP_C=0.918",
-        "timestamp": "2026-12-03T13:53:37.432274"
+        "timestamp": "2026-12-04T19:26:39.709220"
       },
       {
         "metric_name": "PR-AUC",
@@ -227,9 +257,10 @@
         "validation_method": "5-fold-cv",
         "dataset_description": "5-fold OOS CV on precursor/control windows (GCMT 1976-2025)",
         "dataset_hash": null,
+        "experiment_id": "SP-CV-2026-001",
         "confidence_interval": null,
         "notes": "",
-        "timestamp": "2026-12-03T13:53:37.432304"
+        "timestamp": "2026-12-04T19:26:39.709261"
       },
       {
         "metric_name": "ROC-AUC",
@@ -237,12 +268,13 @@
         "validation_method": "5-fold-cv",
         "dataset_description": "Retrospective 5-fold CV (different split/preprocessing than model_card)",
         "dataset_hash": null,
+        "experiment_id": "SP-CV-2026-002",
         "confidence_interval": [
           0.6788,
           0.733
         ],
         "notes": "Documented in Validation_Methodology.md; differs from model_card values",
-        "timestamp": "2026-12-03T13:53:37.432310"
+        "timestamp": "2026-12-04T19:26:39.709275"
       },
       {
         "metric_name": "PR-AUC",
@@ -250,9 +282,10 @@
         "validation_method": "5-fold-cv",
         "dataset_description": "Retrospective 5-fold CV",
         "dataset_hash": null,
+        "experiment_id": "SP-CV-2026-002",
         "confidence_interval": null,
         "notes": "",
-        "timestamp": "2026-12-03T13:53:37.432314"
+        "timestamp": "2026-12-04T19:26:39.709284"
       },
       {
         "metric_name": "ROC-AUC",
@@ -260,9 +293,10 @@
         "validation_method": "temporal-split",
         "dataset_description": "Time split: train on earlier catalog, test on later period",
         "dataset_hash": null,
+        "experiment_id": "SP-TS-2026-001",
         "confidence_interval": null,
         "notes": "Temporal validation - tests temporal generalization",
-        "timestamp": "2026-12-03T13:53:37.432318"
+        "timestamp": "2026-12-04T19:26:39.709292"
       },
       {
         "metric_name": "ROC-AUC",
@@ -270,9 +304,10 @@
         "validation_method": "leave-region-out",
         "dataset_description": "Leave-one-region-out spatial cross-validation",
         "dataset_hash": null,
+        "experiment_id": "SP-LRO-2026-001",
         "confidence_interval": null,
         "notes": "Tests spatial generalization to unseen regions",
-        "timestamp": "2026-12-03T13:53:37.432321"
+        "timestamp": "2026-12-04T19:26:39.709298"
       },
       {
         "metric_name": "Brier Score",
@@ -280,9 +315,10 @@
         "validation_method": "calibration",
         "dataset_description": "Post-calibration evaluation",
         "dataset_hash": null,
+        "experiment_id": "SP-CAL-2026-001",
         "confidence_interval": null,
         "notes": "ECE=0.0181 after isotonic regression calibration",
-        "timestamp": "2026-12-03T13:53:37.432325"
+        "timestamp": "2026-12-04T19:26:39.709303"
       },
       {
         "metric_name": "ROC-AUC",
@@ -290,9 +326,10 @@
         "validation_method": "independent-benchmark",
         "dataset_description": "Independent benchmark on standard model (magnitude features included)",
         "dataset_hash": null,
+        "experiment_id": "SP-BENCH-2026-001",
         "confidence_interval": null,
         "notes": "Standard model shows regional signature leakage via magnitude features",
-        "timestamp": "2026-12-03T13:53:37.432328"
+        "timestamp": "2026-12-04T19:26:39.709308"
       },
       {
         "metric_name": "ROC-AUC",
@@ -300,9 +337,10 @@
         "validation_method": "independent-benchmark",
         "dataset_description": "Independent benchmark on debiased model (magnitude features removed)",
         "dataset_hash": null,
+        "experiment_id": "SP-BENCH-2026-002",
         "confidence_interval": null,
         "notes": "Debiased model is more reliable operational candidate",
-        "timestamp": "2026-12-03T13:53:37.432331"
+        "timestamp": "2026-12-04T19:26:39.709312"
       }
     ],
     "calibration": {
@@ -332,7 +370,7 @@
       "Not an operational early warning system (P-wave based)",
       "Prospective validation started July 2026 - limited track record"
     ],
-    "created_at": "2026-12-03T13:53:37.432375",
-    "updated_at": "2026-12-03T13:53:37.432415"
+    "created_at": "2026-12-04T19:26:39.709382",
+    "updated_at": "2026-12-04T19:26:39.709450"
   }
 }

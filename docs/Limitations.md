@@ -52,8 +52,8 @@ Bu, fiziksel sinyal yerine bölgesel katalog karakterinin öğrenilmiş olabilec
 
 ### 2.3 Veri örneklemi sınırlıdır
 
-- 642 Mw7+ öncü pencere
-- 1137 kontrol pencere
+- 547 Mw7+ öncü pencere
+- 983 kontrol pencere
 
 Bu boyut ağaç tabanlı modeller için kullanılabilir olsa da,
 daha karmaşık modeller için sınırlayıcıdır.
@@ -102,9 +102,9 @@ aynı değildir.
 
 ## 4. Coğrafi sınırlamalar
 
-### 4.1 Sistem şu an 25 bölge ile sınırlıdır
+### 4.1 Sistem şu an 59 bölge ile sınırlıdır
 
-Mevcut operasyonel değerlendirme önceden tanımlı 25 bölge üzerinde yapılmaktadır.
+Mevcut operasyonel değerlendirme önceden tanımlı 59 bölge üzerinde yapılmaktadır.
 
 ### 4.2 Koordinat seçimine duyarlılık vardır
 

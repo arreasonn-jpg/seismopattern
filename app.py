@@ -3,6 +3,7 @@
 
 import json
 import math
+import os
 import sys
 import warnings
 from datetime import datetime, timedelta
@@ -58,17 +59,112 @@ _QUERY_CACHE_TTL = 7200  # 2 saat
 warnings.filterwarnings("ignore")
 
 app = Flask(__name__)
+
+# CORS: production'da izin verilen origin'leri CORS_ALLOWED_ORIGINS env'i ile
+# sinirla (virgulle ayrilmis). Bos ise herkese acik kalir (genel API).
+_CORS_ALLOWED = {
+    o.strip() for o in os.environ.get("CORS_ALLOWED_ORIGINS", "").split(",")
+    if o.strip()
+}
+
+
 @app.after_request
 def add_cors_headers(response):
-    response.headers["Access-Control-Allow-Origin"] = "*"
+    origin = request.headers.get("Origin")
+    if _CORS_ALLOWED:
+        if origin in _CORS_ALLOWED:
+            response.headers["Access-Control-Allow-Origin"] = origin
+        elif origin:
+            return response
+        else:
+            response.headers["Access-Control-Allow-Origin"] = "*"
+    else:
+        response.headers["Access-Control-Allow-Origin"] = "*"
     response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
     response.headers["Access-Control-Allow-Headers"] = "Content-Type"
+    response.headers["Vary"] = "Origin"
     return response
+
+
+@app.route("/livez")
+def livez():
+    """Liveness: sadece surecin ayakta oldugunu gosterir."""
+    return {"status": "ok", "check": "livez"}, 200
+
+
+@app.route("/readyz")
+def readyz():
+    """Readiness: kritik model dosyalari hazir mi? Eksik -> 503."""
+    checks = {}
+    critical_ok = True
+    model_files = {
+        "tip_a": "output/models/model_TIP_A.joblib",
+        "tip_b": "output/models/model_TIP_B.joblib",
+        "tip_c": "output/models/model_TIP_C.joblib",
+        "feature_lists": "output/models/feature_lists.json",
+        "debiased": "output/counterfactual/debiased_model.joblib",
+    }
+    for name, rel in model_files.items():
+        ok = Path(rel).exists()
+        checks[name] = "ok" if ok else "missing"
+        if not ok:
+            critical_ok = False
+    cal_ok = Path("output/calibrated_models/calibrated_model.joblib").exists()
+    checks["calibrated_model"] = "ok" if cal_ok else "missing(optional)"
+    checks["registry"] = "ok" if HAS_REGISTRY else "unavailable"
+    status = "ready" if critical_ok else "not_ready"
+    code = 200 if critical_ok else 503
+    return {"status": status, "checks": checks}, code
 
 
 @app.route("/healthz")
 def healthz():
+    """Geriye donuk uyumluluk: liveness."""
     return {"status": "ok"}, 200
+
+
+# ============================================================
+# Guvenlik: hafif rate limiting + guvenli hata yaniti
+# ============================================================
+_RATE_WINDOW = 60.0
+_RATE_MAX = int(os.environ.get("API_RATE_LIMIT", "120"))
+_RATE_HITS = {}
+_RATE_LOCK = threading.Lock()
+
+
+def _rate_limited(remote_addr):
+    if _RATE_MAX <= 0:
+        return False
+    now = _time.time()
+    with _RATE_LOCK:
+        window = _RATE_HITS.get(remote_addr)
+        if not window or now - window[0] > _RATE_WINDOW:
+            _RATE_HITS[remote_addr] = [now, 1]
+            return False
+        window[1] += 1
+        return window[1] > _RATE_MAX
+
+
+@app.before_request
+def _limit_requests():
+    if not request.path.startswith("/api/"):
+        return None
+    if request.path in ("/api/model/registry", "/api/model/metrics"):
+        return None
+    remote = request.remote_addr or "?"
+    if _rate_limited(remote):
+        return jsonify({
+            "error": "Cok fazla istek. Kisa sure sonra tekrar deneyin."
+        }), 429
+
+
+@app.errorhandler(500)
+def _safe_500(e):
+    app.logger.exception("Uygulama hatasi (%s)", request.path)
+    return jsonify({
+        "error": "Sunucu hatasi.",
+        "hint": "Ayrintilar sunucu loglarinda.",
+    }), 500
 
 
 # ============================================================
@@ -785,6 +881,9 @@ def api_geodynamic():
                     lat=lat, lon=lon, feats=feats, meta=meta, ref_date=ref
                 )
                 result["quality_adjusted"] = {
+                    "valid": qar.get("valid", False),
+                    "status": qar.get("status"),
+                    "error": qar.get("error"),
                     "st_raw": qar.get("st_raw"),
                     "st_debiased": qar.get("st_debiased"),
                     "st_adjusted": qar.get("st_adjusted"),
@@ -794,9 +893,16 @@ def api_geodynamic():
                     "tectonic_class": qar.get("tectonic_class"),
                     "quality_penalty": qar.get("quality_penalty"),
                     "tectonic_penalty": qar.get("tectonic_penalty"),
+                    "calibration_applied": qar.get("calibration_applied"),
+                    "pipeline_version": qar.get("pipeline_version"),
+                    "claim_scope": qar.get("claim_scope"),
                 }
             except Exception:
-                pass
+                result["quality_adjusted"] = {
+                    "valid": False,
+                    "status": "ERROR",
+                    "error": "Quality-adjusted risk hesaplanamadi.",
+                }
 
         # 3. Fay bilgisi (cache'li, hızlı)
         if HAS_FAULTS:
@@ -873,7 +979,7 @@ def api_geodynamic():
                     "factors": lt.get("factors", [])[:4],
                 }
 
-                st_for_hz = result.get("quality_adjusted", {"st_adjusted": 0, "confidence": "ORTA"})
+                st_for_hz = result.get("quality_adjusted") or {"valid": False}
                 hz = compute_hazard_scores(
                     zone=zone,
                     long_term=lt,
@@ -881,13 +987,23 @@ def api_geodynamic():
                     cff_info=result.get("cff"),
                     nlp_info=result.get("nlp"),
                 )
-                result["hazards"] = {
-                    "30d": hz.get("30d"),
-                    "90d": hz.get("90d"),
-                    "1y": hz.get("1y"),
-                    "5y": hz.get("5y"),
-                    "multiplier": hz.get("total_multiplier"),
-                }
+                if hz.get("valid", True) and "30d" in hz:
+                    result["hazards"] = {
+                        "valid": True,
+                        "claim_scope": hz.get("claim_scope"),
+                        "note": hz.get("note"),
+                        "30d": hz.get("30d"),
+                        "90d": hz.get("90d"),
+                        "1y": hz.get("1y"),
+                        "5y": hz.get("5y"),
+                        "multiplier": hz.get("total_multiplier"),
+                    }
+                else:
+                    result["hazards"] = {
+                        "valid": False,
+                        "status": hz.get("status", "UNAVAILABLE"),
+                        "error": "Kisa vadeli skor olmadan hazard uretilmedi.",
+                    }
             except Exception:
                 pass
 
@@ -2263,9 +2379,16 @@ def api_quality_risk():
             return jsonify({"error": "Quality risk modulu yuklu degil"}), 500
 
         result = get_adjusted_risk_for_app(lat, lon, ref, lt)
+        # Model/veri yoksa analiz gecersizdir; 200 ile 'dusuk risk' donme.
+        if isinstance(result, dict) and result.get("valid") is False:
+            return jsonify(clean_nans(result)), 503
         return jsonify(clean_nans(result))
+    except ValueError as e:
+        return jsonify({"error": f"Gecersiz parametre: {e}"}), 400
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        app.logger.exception("quality_risk hatasi")
+        return jsonify({"error": "quality_risk hesaplanamadi",
+                        "type": type(e).__name__}), 500
 
 # =========================================================
 # SURVIVAL HAZARD API

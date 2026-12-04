@@ -14,6 +14,7 @@ import 'screens/zone_detail_screen.dart';
 import 'screens/zones_screen.dart';
 import 'theme/index.dart';
 import 'navigation/app_navigation.dart';
+import 'widgets/responsive_layout.dart' show navigatorKey;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -38,6 +39,7 @@ class SeismoPatternApp extends StatelessWidget {
     return MaterialApp(
       title: 'SeismoPattern',
       debugShowCheckedModeBanner: false,
+      navigatorKey: navigatorKey,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: ThemeMode.dark, // Default to dark for scientific dashboard
@@ -151,6 +153,7 @@ class _RootShellState extends State<RootShell> {
         builder: (context, _) {
           return ResponsiveNavigationScaffold(
             navigationState: _navState,
+            onRefresh: () => context.read<AppProvider>().refreshAll(),
             child: _buildScreenForItem(_navState.selectedItem),
           );
         },
