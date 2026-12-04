@@ -48,11 +48,13 @@ void main() {
     await pumpApp(tester, width: 400);
 
     // Mobil genislikte menü butonu drawer'i acar.
-    final menu = find.byTooltip('Menü');
+    final menu = find.byIcon(Icons.menu);
     expect(menu, findsOneWidget);
 
     await tester.tap(menu);
-    await tester.pumpAndSettle();
+    // pumpAndSettle yerine sabit pump: surekli animasyon (yukleme vb.)
+    // varsa pumpAndSettle timeout verir.
+    await tester.pump(const Duration(milliseconds: 600));
 
     expect(find.byType(Drawer), findsOneWidget);
   });
