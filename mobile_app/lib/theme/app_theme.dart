@@ -547,32 +547,32 @@ class AppTheme {
   // Public Getters - Spacing
   // ==========================================
 
-  static double get spaceXXS => 2;
-  static double get spaceXS => 4;
-  static double get spaceSM => 8;
-  static double get spaceMD => 16;
-  static double get spaceLG => 24;
-  static double get spaceXL => 32;
-  static double get spaceXXL => 48;
+    static const double spaceXXS = 2;
+    static const double spaceXS = 4;
+    static const double spaceSM = 8;
+    static const double spaceMD = 16;
+    static const double spaceLG = 24;
+    static const double spaceXL = 32;
+    static const double spaceXXL = 48;
 
   // ==========================================
   // Public Getters - Border Radius
   // ==========================================
 
-  static double get radiusXS => 4;
-  static double get radiusSM => 8;
-  static double get radiusMD => 12;
-  static double get radiusLG => 16;
-  static double get radiusXL => 24;
-  static double get radiusRound => 9999;
+    static const double radiusXS = 4;
+    static const double radiusSM = 8;
+    static const double radiusMD = 12;
+    static const double radiusLG = 16;
+    static const double radiusXL = 24;
+    static const double radiusRound = 9999;
 
   // ==========================================
   // Public Getters - Animation Durations
   // ==========================================
 
-  static Duration get durationFast => const Duration(milliseconds: 150);
-  static Duration get durationNormal => const Duration(milliseconds: 300);
-  static Duration get durationSlow => const Duration(milliseconds: 500);
+    static const Duration durationFast = Duration(milliseconds: 150);
+    static const Duration durationNormal = Duration(milliseconds: 300);
+    static const Duration durationSlow = Duration(milliseconds: 500);
 
   // ==========================================
   // Public Getters - Accessibility
@@ -584,7 +584,7 @@ class AppTheme {
   // Yardımcı Metotlar - Risk Renkleri (String tabanlı - geriye uyumluluk için)
   // ==========================================
 
-  /// Risk seviyesine göre renk döndürür
+  /// Risk seviyesine göre renk döndürür (String tabanlı - geriye uyumluluk için)
   static Color riskColor(String riskLevel) {
     switch (riskLevel.toUpperCase()) {
       case 'KRITIK':
@@ -602,6 +602,22 @@ class AppTheme {
         return _minimalGreen;
       default:
         return _textSecondary;
+    }
+  }
+
+  /// Risk seviyesine göre renk döndürür (RiskLevel enum tabanlı)
+  static Color getRiskColor(RiskLevel level) {
+    switch (level) {
+      case RiskLevel.critical:
+        return _criticalRed;
+      case RiskLevel.high:
+        return _highOrange;
+      case RiskLevel.medium:
+        return _mediumYellow;
+      case RiskLevel.attention:
+        return _lowAmber;
+      case RiskLevel.low:
+        return _minimalGreen;
     }
   }
 
@@ -880,13 +896,6 @@ class AppTheme {
   // Boşluk (Spacing)
   // ==========================================
 
-  static const double spaceXS = 4;
-  static const double spaceSM = 8;
-  static const double spaceMD = 16;
-  static const double spaceLG = 24;
-  static const double spaceXL = 32;
-  static const double spaceXXL = 48;
-
   // ==========================================
   // İkon Boyutları
   // ==========================================
@@ -896,15 +905,6 @@ class AppTheme {
   static const double iconMD = 24;
   static const double iconLG = 32;
   static const double iconXL = 48;
-}
-
-/// Risk seviyeleri enum
-enum RiskLevel {
-  critical,
-  high,
-  medium,
-  attention,
-  low,
 }
 
 /// Tema genişletmeleri için extension
@@ -925,67 +925,4 @@ extension AppThemeExtension on BuildContext {
 
   /// Risk kenarlık rengi al
   Color riskBorderColor(String level) => AppTheme.riskBorderColor(level);
-}
-
-/// RiskLevel extension for helper methods
-extension RiskLevelExtension on RiskLevel {
-  String get label {
-    switch (this) {
-      case RiskLevel.critical:
-        return 'KRİTİK';
-      case RiskLevel.high:
-        return 'YÜKSEK';
-      case RiskLevel.medium:
-        return 'ORTA';
-      case RiskLevel.attention:
-        return 'DİKKAT';
-      case RiskLevel.low:
-        return 'DÜŞÜK';
-    }
-  }
-
-  String get shortLabel {
-    switch (this) {
-      case RiskLevel.critical:
-        return 'K';
-      case RiskLevel.high:
-        return 'Y';
-      case RiskLevel.medium:
-        return 'O';
-      case RiskLevel.attention:
-        return 'D';
-      case RiskLevel.low:
-        return 'D';
-    }
-  }
-
-  Color get color {
-    switch (this) {
-      case RiskLevel.critical:
-        return AppTheme.criticalRed;
-      case RiskLevel.high:
-        return AppTheme.highOrange;
-      case RiskLevel.medium:
-        return AppTheme.mediumAmber;
-      case RiskLevel.attention:
-        return AppTheme.attentionAmber;
-      case RiskLevel.low:
-        return AppTheme.lowGreen;
-    }
-  }
-
-  double get threshold {
-    switch (this) {
-      case RiskLevel.critical:
-        return 0.75;
-      case RiskLevel.high:
-        return 0.60;
-      case RiskLevel.medium:
-        return 0.45;
-      case RiskLevel.attention:
-        return 0.30;
-      case RiskLevel.low:
-        return 0.0;
-    }
-  }
 }

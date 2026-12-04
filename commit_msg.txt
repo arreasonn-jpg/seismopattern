@@ -1,0 +1,15 @@
+feat: comprehensive SeismoPattern transformation
+
+- Unified risk scoring paths as single source of truth
+- Fixed critical undefined-symbol defects in app.py
+- Added model registry with full provenance tracking
+- Replaced context-free AUC displays with validation-method-specific metrics
+- Added model registry API endpoints
+- Updated Flutter app to use contextualized metrics
+- Created comprehensive Flutter design system
+- Refactored all 9 screens with new design system
+- Removed dart:html dependencies for web compatibility
+- Added regression tests (52 tests passing)
+- Updated legacy HTML templates and PDF reports
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
