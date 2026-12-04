@@ -43,9 +43,11 @@ class _RiskBadgeState extends State<RiskBadge>
       CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
     );
 
-    // Kritik ve Yüksek seviyeler için pulse animasyonu
-    if (widget.level == RiskLevel.critical ||
-        widget.level == RiskLevel.high) {
+    // Pulse animasyonu kaldirildi: surekli rebuild, hover'da kartlarin
+    // kaybolmasina yol aciyordu. Badge artik stabil render edilir.
+    if (false &&
+        (widget.level == RiskLevel.critical ||
+         widget.level == RiskLevel.high)) {
       _pulseController.repeat(reverse: true);
     }
   }

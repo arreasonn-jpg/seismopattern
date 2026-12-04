@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
 import '../theme/index.dart';
 import 'risk_badge.dart';
 
@@ -43,6 +45,7 @@ class _MapViewState extends State<MapView>
     with SingleTickerProviderStateMixin {
   late AnimationController _animationController;
   late Animation<double> _pulseAnimation;
+  final MapController _mapController = MapController();
   double _currentZoom = 5.0;
   LatLng _currentCenter = const LatLng(39.0, 35.0); // Türkiye merkezi
   MapZone? _hoveredZone;
@@ -88,36 +91,19 @@ class _MapViewState extends State<MapView>
         clipBehavior: Clip.antiAlias,
         child: Stack(
           children: [
-            // Base map
+            // Gercek harita (FlutterMap + native zon/olay katmanlari)
             _buildBaseMap(context, isDark),
-            
-            // Heatmap overlay
-            if (widget.showHeatmap) _buildHeatmapOverlay(context),
-            
-            // Zones
-            if (widget.showZones) _buildZonesLayer(context),
-            
-            // Events
-            if (widget.showEvents) _buildEventsLayer(context),
-            
-            // Selected zone highlight
-            if (widget.selectedZone != null) 
-              _buildSelectedZoneHighlight(context),
-            
-            // Selected event highlight
-            if (widget.selectedEvent != null)
-              _buildSelectedEventHighlight(context),
-            
-            // Controls overlay
+
+            // Kontroller (zoom, konum) - harita ustunde
             _buildControlsOverlay(context),
-            
-            // Legend
+
+            // Efsane (legend)
             _buildLegend(context),
-            
-            // Scale bar
+
+            // Olcek cubugu (scale bar)
             _buildScaleBar(context),
-            
-            // Coordinates display
+
+            // Koordinat gosterimi
             _buildCoordinatesDisplay(context),
           ],
         ),
@@ -126,17 +112,86 @@ class _MapViewState extends State<MapView>
   }
 
   Widget _buildBaseMap(BuildContext context, bool isDark) {
-    return Container(
-      color: isDark ? AppTheme.surfaceDark : AppTheme.surfaceLight,
-      child: CustomPaint(
-        size: Size.infinite,
-        painter: _BaseMapPainter(
-          style: widget.style,
-          isDark: isDark,
-          zoom: _currentZoom,
-          center: _currentCenter,
+    // Gercek, profesyonel harita: FlutterMap tile tabanli.
+    // Bolge poligonlari ve olay isaretleri FlutterMap'in native katmanlariyla
+    // cizilir (PolygonLayer/MarkerLayer) - dogru Web Mercator hizalamasi.
+    final tileUrl = isDark
+        ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+        : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
+
+    // Kamera degisimlerinde durumu senkronla (koordinat gosterimi icin).
+    final options = MapOptions(
+      initialCenter: _currentCenter,
+      initialZoom: _currentZoom,
+      minZoom: 2,
+      maxZoom: 18,
+      onPositionChanged: (camera, hasGesture) {
+        if (hasGesture) {
+          _currentZoom = camera.zoom;
+          _currentCenter = camera.center;
+        }
+      },
+    );
+
+    final zonePolygons = <Polygon>[
+      for (final z in widget.zones)
+        if (z.polygon.isNotEmpty)
+          Polygon(
+            points: z.polygon,
+            color: AppTheme.getRiskColor(z.riskLevel).withValues(alpha: 0.25),
+            borderColor: AppTheme.getRiskColor(z.riskLevel),
+            borderStrokeWidth: 2,
+          ),
+    ];
+
+    final zoneMarkers = <Marker>[
+      for (final z in widget.zones)
+        Marker(
+          point: z.center,
+          width: 24,
+          height: 24,
+          child: GestureDetector(
+            onTap: () => widget.onZoneTap?.call(z),
+            child: Container(
+              decoration: BoxDecoration(
+                color: AppTheme.getRiskColor(z.riskLevel),
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white, width: 1.5),
+                boxShadow: const [
+                  BoxShadow(color: Colors.black26, blurRadius: 4),
+                ],
+              ),
+            ),
+          ),
         ),
-      ),
+    ];
+
+    final eventMarkers = <Marker>[
+      for (final e in widget.events)
+        Marker(
+          point: e.location,
+          width: 12,
+          height: 12,
+          child: GestureDetector(
+            onTap: () => widget.onEventTap?.call(e),
+            child: const Icon(Icons.circle, color: Colors.orange, size: 12),
+          ),
+        ),
+    ];
+
+    return FlutterMap(
+      mapController: _mapController,
+      options: options,
+      children: [
+        TileLayer(
+          urlTemplate: tileUrl,
+          userAgentPackageName: 'com.seismopattern.mobile_app',
+          subdomains: const ['a', 'b', 'c', 'd'],
+        ),
+        if (widget.showZones) PolygonLayer(polygons: zonePolygons),
+        if (widget.showZones) MarkerLayer(markers: zoneMarkers),
+        if (widget.showEvents) MarkerLayer(markers: eventMarkers),
+      ],
     );
   }
 
