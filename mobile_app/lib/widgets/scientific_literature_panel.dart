@@ -53,7 +53,7 @@ class ScientificLiteraturePanel extends StatelessWidget {
     ),
     _LiteratureItem(
       title: 'Developing, Testing, and Communicating Earthquake Forecasts',
-      authors: '2023 · Reviews of Geophysics',
+      authors: 'Mizrahi et al. · 2024',
       journal: 'Reviews of Geophysics',
       doi: '10.1029/2023RG000823',
       url: 'https://doi.org/10.1029/2023RG000823',
@@ -65,7 +65,7 @@ class ScientificLiteraturePanel extends StatelessWidget {
     _LiteratureItem(
       title: 'The GEM Global Active Faults Database',
       authors: 'Styron & Pagani · 2020',
-      journal: 'Seismological Research Letters',
+      journal: 'Earthquake Spectra',
       doi: '10.1177/8755293020944182',
       url: 'https://doi.org/10.1177/8755293020944182',
       finding:
@@ -74,8 +74,8 @@ class ScientificLiteraturePanel extends StatelessWidget {
           'Haritadaki çizgiler kaynak katalog geometrisi olarak etiketlenmeli; kesin yüzey izi veya tek başına tehlike sınırı olarak yorumlanmamalı.',
     ),
     _LiteratureItem(
-      title: 'Capturing the Uncertainty of Seismicity Observations in Earthquake Rate Estimates',
-      authors: '2026 · Bulletin of the Seismological Society of America',
+      title: 'Capturing the Uncertainty of Seismicity Observations in Earthquake Rate Estimates: Implications for Probabilistic Seismic Hazard Analysis and the USGS National Seismic Hazard Model',
+      authors: 'Michael & Llenos · 2026',
       journal: 'Bulletin of the Seismological Society of America',
       doi: '10.1785/0120240245',
       url: 'https://doi.org/10.1785/0120240245',
@@ -86,7 +86,7 @@ class ScientificLiteraturePanel extends StatelessWidget {
     ),
     _LiteratureItem(
       title: 'Unifying the Gutenberg–Richter Law with Probabilistic Catalog Completeness',
-      authors: '2026 · Seismological Research Letters',
+      authors: 'Li, Wang & Sornette · 2026',
       journal: 'Seismological Research Letters',
       doi: '10.1785/0220250289',
       url: 'https://doi.org/10.1785/0220250289',
