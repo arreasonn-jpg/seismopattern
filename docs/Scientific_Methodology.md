@@ -219,47 +219,53 @@ SeismoPattern:
 - prospective doğrulama ile değerlendirilecek araştırma yazılımıdır
 
 
-## Fraktal Boyut Feature'? (fractal_dim_36m)
+## Fraktal boyut feature (fractal_dim_36m)
 
 ### Motivasyon
-B?y?k depremler ?ncesinde episentral b?lgedeki sismisitede
-mek?nsal k?melenme de?i?imi beklenebilir. Fraktal boyut
-(box-counting y?ntemi) bu mek?nsal da??l?m? ?l?er.
+Büyük depremler öncesindeki episentral bölgede sismisitenin mekânsal
+kümelenmesinde değişim olup olmadığı araştırılabilir. Box-counting fraktal
+boyutu, katalog konumlarının çok ölçekli mekânsal dağılımını özetleyen
+tamamlayıcı bir özelliktir. Tek başına fiziksel öncü veya deprem göstergesi
+olarak yorumlanmaz.
 
 ### Hesaplama
-- Son 36 ayl?k penceredeki olaylar?n lat/lon konumlar? al?n?r
-- 2?2, 4?4, 8?8, 16?16 kutu gridleri uygulan?r
-- log(N_kutular) vs log(kutu_boyutu) e?imi fraktal boyutu verir
-- De?er aral???: [0, 2] (0=tek nokta, 2=tamamen d?zlemsel da??l?m)
+- Son 36 aylık penceredeki olayların enlem/boylam konumları kullanılır.
+- 2×2, 4×4, 8×8 ve 16×16 kutu ızgaraları uygulanır.
+- Dolu kutu sayısının logaritması ile kutu ölçeğinin logaritması arasındaki
+  eğim kestirilir.
+- İdeal düzlemsel dağılım için teorik üst sınır 2'dir; seyrek örneklem ve
+  katalog sınırları kestirimi etkiler.
 
-### Veri gereksinimleri
-- Minimum 8 olay (200 km, 36 ay)
-- Koordinat kolonlar?: eff_lat/eff_lon ?ncelikli
+### Veri gereksinimleri ve deneysel kayıt
+- Mevcut deneyde 36 aylık pencerede en az 8 olay aranmıştır.
+- REAL NaN oranı: 0.52; CTRL NaN oranı: 0.57.
+- REAL medyanı: 0.638; CTRL medyanı: 0.598.
+- Mann–Whitney p-değeri: 0.00356.
+- Model etkisi: PR-AUC +0.0013; F1@0.30 +0.0081.
 
-### Sonu?lar
+### Yorum ve sınırlar
+İstatistiksel fark, modelin pratik tahmin gücüne anlamlı katkı yaptığı
+anlamına gelmez. PR-AUC katkısının küçük olması nedeniyle feature,
+bağımsız ve zamansal doğrulama yapılmadan güçlü bir öncü olarak
+sunulmamalıdır. Katalog yoğunluğu, konum belirsizliği, örnek sayısı ve
+kutu ölçeklerinin seçimi sonuçları etkileyebilir.
 
-| Metrik | De?er |
-|---|---|
-| REAL NaN oran? | 0.52 |
-| CTRL NaN oran? | 0.57 |
-| REAL medyan? | 0.638 |
-| CTRL medyan? | 0.598 |
-| Mann-Whitney p | 0.00356 |
-| Model etkisi (PR-AUC) | +0.0013 |
-| Model etkisi (F1@0.30) | +0.0081 |
+---
 
-### Yorum
-Real pencereler (b?y?k deprem ?ncesi) hafif daha y?ksek fraktal
-boyut g?steriyor. Bu, sismisitenin control'e k?yasla daha geni?
-alana yay?ld???na i?aret edebilir ? veya sismik k?mele?menin
-belirli bir d?zeni bozdu?una.
+## 13. Katalog tamlığı ve ham olay verisi
 
-Sinyal istatistiksel olarak anlaml? (p<0.05) ancak etki b?y?kl???
-orta d?zeyde. Bu nedenle model i?inde tamamlay?c? bir feature
-olarak tutulmaktad?r.
+Gutenberg–Richter b-değeri, katalog tamlık büyüklüğü Mc ve Mc üzerindeki
+örnek sayısı birlikte yorumlanmalıdır. Mc'nin hatalı kestirimi b-değerini
+yanlılaştırabilir; büyüklük ölçüm belirsizliği bu sorunu daha da artırabilir.
+Bu nedenle tarihsel analiz arayüzü backend tarafından döndürülen Mc,
+Mc üzerindeki olay sayısı ve b örnek kalitesini ayrı alanlar olarak gösterir.
 
-### K?s?tlamalar
-- NaN oran? y?ksek (%52-57): seyrek katalogda s?n?rl? kullan?m
-- Sadece 36m penceresi yeterli veri sa?l?yor (12m ?ok sparse)
-- GCMT sparse katalog i?in optimize edilmemi? box boyutlar?
+Analiz ekranındaki ham katalog grafikleri, koordinat ve zaman penceresi
+sorgusuyla USGS ComCat FDSN Event API'den alınan gözlenmiş olay kayıtlarına
+dayanır. Bu kayıtlar model feature'ları veya tahmin değildir. Sorgudaki
+minimum büyüklük eşiği Mc ile aynı değildir. Algılama kapasitesi ve katalog
+eksikliği düzeltilmeden ham olay oranı doğrudan tehlike veya deprem
+olasılığı olarak yorumlanamaz.
 
+Ayrıntılı seçilmiş hakemli yayın sentezi için:
+docs/Scientific_Literature_Review.md
