@@ -275,7 +275,7 @@ class _ZoneCardState extends State<ZoneCard>
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'Risk Skoru',
+              'Model skoru',
               style: theme.textTheme.labelMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
                 fontWeight: FontWeight.w500,
