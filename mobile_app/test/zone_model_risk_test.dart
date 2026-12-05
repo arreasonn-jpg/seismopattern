@@ -52,6 +52,11 @@ void main() {
           .riskLevelDisplay,
       'BILINMIYOR',
     );
+    expect(
+      ZoneModel.fromJson({'id': 'above-one-sort', 'segment_risk_score': 1.1})
+          .riskSortKey,
+      0.0,
+    );
   });
 
   test('explicit backend risk label takes precedence over numeric score', () {
