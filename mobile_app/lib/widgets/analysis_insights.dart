@@ -260,13 +260,13 @@ class _HistoricalFeaturePanelState extends State<HistoricalFeaturePanel> {
             Row(children: [
               Expanded(child: _metric(context, 'Tamlık eşiği · Mc', _number(meta, 'mc')?.toStringAsFixed(2))),
               const SizedBox(width: 8),
-              Expanded(child: _metric(context, 'Olay sayısı · M ≥ Mc', meta['n_above_mc']?.toString())),
+              Expanded(child: _metric(context, 'b örnek sayısı', meta['b1_n']?.toString())),
             ]),
             const SizedBox(height: 8),
             Row(children: [
               Expanded(child: _metric(context, 'b-değeri örnek kalitesi', meta['b_quality']?.toString())),
               const SizedBox(width: 8),
-              Expanded(child: _metric(context, 'b örnek sayısı', meta['b1_n']?.toString())),
+              Expanded(child: _metric(context, 'Katalog kaynağı', meta['source']?.toString())),
             ]),
             if (meta.isNotEmpty) ...[
               const SizedBox(height: 8),
