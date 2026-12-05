@@ -460,8 +460,9 @@ class _DisclaimerCard extends StatelessWidget {
             Expanded(
               child: Text(
                 'Bu uygulama deterministik deprem tahmini veya erken uyarı '
-                'sistemi değildir. Skorlar araştırma amaçlı olasılıksal '
-                'risk göstergeleridir.',
+                'sistemi değildir. Kartlardaki sınıflar göreli model segment '
+                'önceliğini gösterir; resmi tehlike sınıfı, kısa vadeli deprem '
+                'olasılığı veya alarm değildir.',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurface,
                 ),
