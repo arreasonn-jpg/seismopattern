@@ -107,6 +107,40 @@ class ApiService {
     throw Exception('Historical API returned an unexpected format');
   }
 
+  /// Raw observed USGS ComCat events for a coordinate-filtered time window.
+  /// Kept separate from the model feature endpoint to preserve provenance.
+  Future<Map<String, dynamic>> fetchCatalog({
+    required double lat,
+    required double lon,
+    DateTime? startTime,
+    DateTime? endTime,
+    double radiusKm = 300,
+    double minMag = 2.5,
+    int limit = 20000,
+  }) async {
+    final now = DateTime.now().toUtc();
+    final end = (endTime ?? now).toUtc();
+    final start = (startTime ?? end.subtract(const Duration(days: 365))).toUtc();
+    final uri = Uri.parse('${AppConfig.baseUrl}/api/catalog').replace(
+      queryParameters: {
+        'lat': lat.toString(),
+        'lon': lon.toString(),
+        'radius_km': radiusKm.toString(),
+        'min_mag': minMag.toString(),
+        'starttime': start.toIso8601String(),
+        'endtime': end.toIso8601String(),
+        'limit': limit.toString(),
+      },
+    );
+    final response = await http.get(uri).timeout(const Duration(seconds: 60));
+    if (response.statusCode != 200) {
+      throw Exception('Catalog request failed (${response.statusCode})');
+    }
+    final decoded = jsonDecode(response.body);
+    if (decoded is Map<String, dynamic>) return decoded;
+    throw Exception('Catalog API returned an unexpected format');
+  }
+
   Future<Map<String, dynamic>> fetchFaultInfo({
     required double lat,
     required double lon,
