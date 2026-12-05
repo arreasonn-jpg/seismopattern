@@ -270,7 +270,7 @@ class _MapViewState extends State<MapView> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Risk Seviyeleri',
+              'Model Öncelik Sınıfları',
               style: theme.textTheme.labelMedium?.copyWith(
                 fontWeight: FontWeight.w600,
               ),
