@@ -19,7 +19,7 @@ class ScientificLiteraturePanel extends StatelessWidget {
           'Artçı oranı yorumlanırken katalog tamlığı ve değişken b-değeri ayrıca raporlanmalı.',
     ),
     _LiteratureItem(
-      title: 'A Normalized Distance Test for Co-Determining the Completeness Magnitude and b-Value',
+      title: 'A Normalized Distance Test for Co-Determining the Completeness Magnitude and b-Value of Earthquake Catalogs',
       authors: 'Lombardi · 2021',
       journal: 'Journal of Geophysical Research: Solid Earth',
       doi: '10.1029/2020JB021242',
@@ -31,7 +31,7 @@ class ScientificLiteraturePanel extends StatelessWidget {
     ),
     _LiteratureItem(
       title: 'Impact of magnitude uncertainties on seismic catalogue properties',
-      authors: '2018 · Geophysical Journal International',
+      authors: 'Leptokaropoulos et al. · 2018',
       journal: 'Geophysical Journal International',
       doi: '10.1093/gji/ggy023',
       url: 'https://doi.org/10.1093/gji/ggy023',
