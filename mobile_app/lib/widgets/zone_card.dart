@@ -338,7 +338,7 @@ class _ZoneCardState extends State<ZoneCard>
             ),
             // Current score indicator
             FractionallySizedBox(
-              widthFactor: score.clamp(0.0, 1.0),
+              widthFactor: score.clamp(0.0, 1.0).toDouble(),
               alignment: Alignment.centerLeft,
               child: AnimatedContainer(
                 duration: AppTheme.durationNormal,
