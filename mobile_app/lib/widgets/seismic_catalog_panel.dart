@@ -319,8 +319,8 @@ class _CatalogChartPainter extends CustomPainter {
     final plot = Rect.fromLTRB(
       38,
       8,
-      math.max(42, size.width - 10),
-      math.max(20, size.height - 25),
+      math.max(42.0, size.width - 10).toDouble(),
+      math.max(20.0, size.height - 25).toDouble(),
     );
     if (rows.isEmpty || plot.width <= 0 || plot.height <= 0) {
       _drawLabel(canvas, 'Grafik için katalog kaydı yok', const Offset(8, 18), 11);
@@ -347,11 +347,12 @@ class _CatalogChartPainter extends CustomPainter {
 
     final first = rows.first.time;
     final last = rows.last.time;
-    final spanMs = math.max(1, last.difference(first).inMilliseconds);
+    final spanMs = math.max(1, last.difference(first).inMilliseconds).toDouble();
     double xFor(DateTime time) {
       return plot.left +
           (time.difference(first).inMilliseconds / spanMs)
-              .clamp(0.0, 1.0) *
+                  .clamp(0.0, 1.0)
+                  .toDouble() *
               plot.width;
     }
 
@@ -361,7 +362,7 @@ class _CatalogChartPainter extends CustomPainter {
     _drawLabel(
       canvas,
       endLabel,
-      Offset(math.max(plot.left, plot.right - 78), plot.bottom + 5),
+      Offset(math.max(plot.left, plot.right - 78).toDouble(), plot.bottom + 5),
       9,
     );
 
@@ -374,9 +375,9 @@ class _CatalogChartPainter extends CustomPainter {
         _drawLabel(canvas, 'Büyüklük bilgisi yok', Offset(plot.left + 6, plot.top + 16), 10);
         return;
       }
-      final minMag = magnitudes.reduce(math.min);
-      final maxMag = magnitudes.reduce(math.max);
-      final range = math.max(0.5, maxMag - minMag);
+      final minMag = magnitudes.reduce((a, b) => a < b ? a : b);
+      final maxMag = magnitudes.reduce((a, b) => a > b ? a : b);
+      final range = math.max(0.5, maxMag - minMag).toDouble();
       _drawLabel(canvas, maxMag.toStringAsFixed(1), const Offset(2, 6), 9);
       _drawLabel(canvas, minMag.toStringAsFixed(1), Offset(2, plot.bottom - 8), 9);
       final dotPaint = Paint()..color = color.withValues(alpha: 0.85);
@@ -385,7 +386,8 @@ class _CatalogChartPainter extends CustomPainter {
         if (magnitude == null) continue;
         final x = xFor(row.time);
         final y = plot.bottom -
-            ((magnitude - minMag) / range).clamp(0.0, 1.0) * plot.height;
+            ( (magnitude - minMag) / range).clamp(0.0, 1.0).toDouble() *
+                plot.height;
         canvas.drawCircle(Offset(x, y), 2.8, dotPaint);
       }
     } else if (type == _CatalogChartType.monthlyRate) {
@@ -396,10 +398,14 @@ class _CatalogChartPainter extends CustomPainter {
             row.time.difference(first).inMilliseconds / spanMs;
         final index = (fraction * bucketCount)
             .floor()
-            .clamp(0, bucketCount - 1);
+            .clamp(0, bucketCount - 1)
+            .toInt();
         buckets[index]++;
       }
-      final maxCount = math.max(1, buckets.reduce(math.max));
+      final maxCount = math.max(
+        1,
+        buckets.reduce((a, b) => a > b ? a : b),
+      ).toDouble();
       final barPaint = Paint()..color = color.withValues(alpha: 0.78);
       final slot = plot.width / bucketCount;
       for (var i = 0; i < bucketCount; i++) {
