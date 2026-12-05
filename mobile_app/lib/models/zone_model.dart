@@ -48,7 +48,9 @@ class ZoneModel {
   String get riskLevelDisplay {
     if (riskLevel.isNotEmpty) return riskLevel;
     final score = riskScore;
-    if (score == null || !score.isFinite) return 'BILINMIYOR';
+    if (score == null || !score.isFinite || score < 0 || score > 1) {
+      return 'BILINMIYOR';
+    }
     if (score >= 0.75) return 'KRITIK';
     if (score >= 0.60) return 'YUKSEK';
     if (score >= 0.45) return 'ORTA';
