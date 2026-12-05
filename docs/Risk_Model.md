@@ -78,6 +78,26 @@ Bu seviyeler karar desteği ve görselleştirme kolaylığı sağlar.
 
 ---
 
+### 5.1 Arayüz sınıf eşikleri ve eksik veri
+
+Mobil arayüzde sayısal segment skoru için kullanılan görüntüleme eşikleri:
+
+| Sınıf | Skor aralığı |
+|---|---:|
+| Kritik | ≥ 0.75 |
+| Yüksek | ≥ 0.60 |
+| Orta | ≥ 0.45 |
+| Dikkat | ≥ 0.30 |
+| Düşük | < 0.30 |
+
+Bunlar arayüz sınıflandırma eşikleridir; kalibre edilmiş deprem olasılığı,
+resmi tehlike sınıfı veya alarm eşiği değildir. Backend açık bir sınıf etiketi
+vermişse bu etiket korunur. Hem etiket hem sayısal skor yoksa sonuç
+BİLİNMİYOR olarak gösterilir. Eksik coupling veya slip-deficit alanları
+varsayılan sayılarla doldurularak risk sınıfı türetilmez.
+
+---
+
 ## 6. Hazard horizons
 
 Horizon bazlı tehlike çıktıları:
