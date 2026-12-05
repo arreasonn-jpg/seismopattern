@@ -92,7 +92,7 @@ class _RiskBadgeState extends State<RiskBadge>
           return Transform.scale(
             scale: scale,
             child: Semantics(
-              label: 'Risk seviyesi: $label',
+              label: 'Model sınıfı: $label',
               button: widget.onTap != null,
               child: InkWell(
                 onTap: widget.onTap,
