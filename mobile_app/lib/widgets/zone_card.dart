@@ -306,15 +306,17 @@ class _ZoneCardState extends State<ZoneCard>
             Row(
               children: scoreLevels.asMap().entries.map((entry) {
                 final level = entry.value;
-                final segmentWidth = 1.0 / scoreLevels.length;
-                final fill = (score - (entry.key * segmentWidth)) / segmentWidth;
-                final clampedFill = fill.clamp(0.0, 1.0);
+                const thresholdEdges = [0.0, 0.30, 0.45, 0.60, 0.75, 1.0];
+                final lower = thresholdEdges[entry.key];
+                final upper = thresholdEdges[entry.key + 1];
+                final fill = ((score - lower) / (upper - lower)).clamp(0.0, 1.0);
                 
                 return Expanded(
+                  flex: ((upper - lower) * 100).round(),
                   child: Container(
                     height: 6,
                     decoration: BoxDecoration(
-                      color: clampedFill > 0
+                      color: fill > 0
                           ? AppTheme.getRiskColor(level).withValues(alpha: 0.3)
                           : Colors.transparent,
                       borderRadius: level == RiskLevel.low
@@ -334,21 +336,24 @@ class _ZoneCardState extends State<ZoneCard>
               }).toList(),
             ),
             // Current score indicator
-            AnimatedContainer(
-              duration: AppTheme.durationNormal,
-              curve: Curves.easeOut,
-              height: 6,
-              width: MediaQuery.of(context).size.width * score * 0.8, // Approximate
-              decoration: BoxDecoration(
-                color: color,
-                borderRadius: BorderRadius.circular(3),
-                boxShadow: [
-                  BoxShadow(
-                    color: color.withValues(alpha: 0.5),
-                    blurRadius: 4,
-                    spreadRadius: 1,
-                  ),
-                ],
+            FractionallySizedBox(
+              widthFactor: score.clamp(0.0, 1.0),
+              alignment: Alignment.centerLeft,
+              child: AnimatedContainer(
+                duration: AppTheme.durationNormal,
+                curve: Curves.easeOut,
+                height: 6,
+                decoration: BoxDecoration(
+                  color: color,
+                  borderRadius: BorderRadius.circular(3),
+                  boxShadow: [
+                    BoxShadow(
+                      color: color.withValues(alpha: 0.5),
+                      blurRadius: 4,
+                      spreadRadius: 1,
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
