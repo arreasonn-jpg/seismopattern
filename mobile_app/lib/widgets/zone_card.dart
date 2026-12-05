@@ -296,6 +296,7 @@ class _ZoneCardState extends State<ZoneCard>
         Stack(
           children: [
             Container(
+              width: double.infinity,
               height: 6,
               decoration: BoxDecoration(
                 color: theme.colorScheme.surfaceContainerHighest,
