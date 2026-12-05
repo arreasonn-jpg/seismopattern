@@ -228,7 +228,7 @@ class _ZonesScreenState extends State<ZonesScreen> {
                     return ZoneCard(
                       zoneId: zone.id,
                       zoneName: zone.displayName,
-                      riskScore: zone.riskSortKey,
+                      riskScore: zone.riskScore,
                       riskLevel: _riskLevel(zone.riskLevelDisplay),
                       eventCount: (zone.raw['n_events'] as num?)?.toInt() ?? 0,
                       maxMagnitude: zone.lastMajorMw,
