@@ -142,30 +142,42 @@ class ScientificLiteraturePanel extends StatelessWidget {
             ),
           ),
           for (final paper in _papers)
-            ListTile(
-              dense: true,
+            ExpansionTile(
               title: Text(
                 paper.title,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              subtitle: Text(
-                '${paper.authors} · ${paper.journal}\n'
-                '${paper.finding}\n'
-                'Uygulama: ${paper.implication}\n'
-                'DOI: ${paper.doi}',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+              subtitle: Text('${paper.authors} · ${paper.journal}'),
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(paper.finding),
+                      const SizedBox(height: 8),
+                      Text(
+                        'SeismoPattern için anlamı: ${paper.implication}',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text('DOI: ${paper.doi}', style: theme.textTheme.labelSmall),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton.icon(
+                          onPressed: () => _open(paper.url),
+                          icon: const Icon(Icons.open_in_new),
+                          label: const Text('Yayını aç'),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              isThreeLine: true,
-              trailing: IconButton(
-                tooltip: 'Yayını aç',
-                onPressed: () => _open(paper.url),
-                icon: const Icon(Icons.open_in_new),
-              ),
-              onTap: () => _open(paper.url),
+              ],
             ),
         ],
       ),
