@@ -117,9 +117,6 @@ class _MetricCardState extends State<MetricCard>
 
   Widget _buildCard(
       BuildContext context, ThemeData theme, bool isDark, Color color) {
-    final bgColor = isDark
-        ? color.withValues(alpha: 0.1)
-        : color.withValues(alpha: 0.06);
     final borderColor = isDark
         ? color.withValues(alpha: 0.25)
         : color.withValues(alpha: 0.15);
@@ -171,7 +168,11 @@ class _MetricCardState extends State<MetricCard>
             children: [
               // Header
               _buildHeader(theme, color),
-              const SizedBox(height: AppTheme.spaceMD),
+              SizedBox(
+                height: widget.variant == MetricCardVariant.compact
+                    ? AppTheme.spaceXS
+                    : AppTheme.spaceMD,
+              ),
               // Value
               _buildValue(theme, color),
               // Confidence interval
