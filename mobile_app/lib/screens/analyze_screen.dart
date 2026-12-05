@@ -454,6 +454,8 @@ class _AnalyzeScreenState extends State<AnalyzeScreen> {
               _buildDebiasedSection(),
               const SizedBox(height: AppTheme.spaceSM),
               _buildShapSection(),
+              const SizedBox(height: AppTheme.spaceMD),
+              const ScientificLiteraturePanel(),
             ],
             const SizedBox(height: AppTheme.spaceMD),
             ExpansionTile(
