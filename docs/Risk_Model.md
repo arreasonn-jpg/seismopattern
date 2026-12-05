@@ -68,13 +68,18 @@ Bu skor karar destek amaçlıdır, kesin olay tahmini değildir.
 
 ## 5. Risk seviyeleri
 
-Combined score tipik olarak kategorilere ayrılır:
-- düşük
-- orta
-- yüksek
-- çok yüksek
+Arayüzde backend segment etiketi veya geçerli sayısal skor, göreli segment
+önceliği olarak gösterilir:
+- Kritik
+- Yüksek
+- Orta
+- Dikkat
+- Düşük
+- Bilinmiyor (skor veya etiket yok/geçersiz)
 
-Bu seviyeler karar desteği ve görselleştirme kolaylığı sağlar.
+Bu seviyeler kalibre edilmiş deprem olasılığı, resmi tehlike sınıfı veya
+erken uyarı değildir. Sadece model/segment önceliklendirmesi bağlamında
+yorumlanmalıdır.
 
 ---
 
