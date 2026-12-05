@@ -110,7 +110,7 @@ class _MapScreenState extends State<MapScreen> {
       case 'DİKKAT':
         return RiskLevel.attention;
       default:
-        return RiskLevel.low;
+        return RiskLevel.unknown;
     }
   }
 
