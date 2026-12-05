@@ -14,3 +14,4 @@ export 'pdf_download_button.dart';
 export 'debiased_panel.dart';
 export 'shap_panel.dart';
 export 'scientific_literature_panel.dart';
+export 'seismic_catalog_panel.dart';
