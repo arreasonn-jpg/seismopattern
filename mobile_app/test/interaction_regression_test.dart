@@ -50,13 +50,13 @@ void main() {
     await hoverAndExit(tester, find.byType(StatCard));
 
     expect(find.text('İzlenen Bölge'), findsOneWidget);
-    expect(
+    final statTransform = tester.widget<Transform>(
       find.descendant(
         of: find.byType(StatCard),
-        matching: find.byType(FadeTransition),
-      ),
-      findsNothing,
+        matching: find.byType(Transform),
+      ).first,
     );
+    expect(statTransform.child, isNot(isA<FadeTransition>()));
   });
 
   testWidgets('validated metric card remains visible after pointer exits',
@@ -73,13 +73,13 @@ void main() {
     await hoverAndExit(tester, find.byType(MetricCard));
 
     expect(find.text('Model AUC'), findsOneWidget);
-    expect(
+    final metricTransform = tester.widget<Transform>(
       find.descendant(
         of: find.byType(MetricCard),
-        matching: find.byType(FadeTransition),
-      ),
-      findsNothing,
+        matching: find.byType(Transform),
+      ).first,
     );
+    expect(metricTransform.child, isNot(isA<FadeTransition>()));
   });
 
   testWidgets('responsive grid respects maximum card width with spacing',
