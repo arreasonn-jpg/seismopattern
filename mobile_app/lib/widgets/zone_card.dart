@@ -280,10 +280,15 @@ class _ZoneCardState extends State<ZoneCard>
             ),
             // Risk level segments
             Row(
-              children: RiskLevel.values.map((level) {
-                final segmentWidth = 1.0 / RiskLevel.values.length;
-                final levelThreshold = _getLevelThreshold(level);
-                final fill = (widget.riskScore - (RiskLevel.values.indexOf(level) * segmentWidth)) / segmentWidth;
+              children: RiskLevel.values
+                  .where((level) => level != RiskLevel.unknown)
+                  .toList()
+                  .asMap()
+                  .entries
+                  .map((entry) {
+                final level = entry.value;
+                final segmentWidth = 1.0 / 5;
+                final fill = (widget.riskScore - (entry.key * segmentWidth)) / segmentWidth;
                 final clampedFill = fill.clamp(0.0, 1.0);
                 
                 return Expanded(
@@ -332,7 +337,7 @@ class _ZoneCardState extends State<ZoneCard>
         // Threshold labels
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: RiskLevel.values.reversed.map((level) {
+          children: RiskLevel.values.where((level) => level != RiskLevel.unknown).toList().reversed.map((level) {
             return Text(
               _getLevelThreshold(level).toStringAsFixed(2),
               style: theme.textTheme.labelSmall?.copyWith(
@@ -353,6 +358,7 @@ class _ZoneCardState extends State<ZoneCard>
       RiskLevel.medium => 0.45,
       RiskLevel.attention => 0.30,
       RiskLevel.low => 0.0,
+      RiskLevel.unknown => 0.0,
     };
   }
 
