@@ -2,11 +2,13 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:latlong2/latlong.dart';
 
 import '../services/api_service.dart';
 import '../services/analysis_history_service.dart';
 import '../theme/index.dart';
 import '../widgets/index.dart';
+import '../widgets/analysis_insights.dart';
 
 class AnalyzeScreen extends StatefulWidget {
   const AnalyzeScreen({super.key});
@@ -142,14 +144,14 @@ class _AnalyzeScreenState extends State<AnalyzeScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Manuel Koordinat Analizi',
+                  'Analiz Merkezi',
                   style: theme.textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: AppTheme.spaceXS),
                 Text(
-                  'İstediğiniz herhangi bir noktada kısa vadeli belirsizlik skoru hesaplayın.',
+                  'Konum seçin, katalog davranışını inceleyin ve model çıktılarının belirsizliğini değerlendirin.',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -206,6 +208,24 @@ class _AnalyzeScreenState extends State<AnalyzeScreen> {
                       ),
                     ],
                   ),
+                ),
+                const SizedBox(height: AppTheme.spaceSM),
+                OutlinedButton.icon(
+                  onPressed: _loading ? null : () async {
+                    final picked = await AnalysisMapPicker.show(
+                      context,
+                      initialLat: double.tryParse(_latController.text) ?? 39.0,
+                      initialLon: double.tryParse(_lonController.text) ?? 35.0,
+                    );
+                    if (picked != null && mounted) {
+                      setState(() {
+                        _latController.text = picked.latitude.toStringAsFixed(5);
+                        _lonController.text = picked.longitude.toStringAsFixed(5);
+                      });
+                    }
+                  },
+                  icon: const Icon(Icons.map_outlined),
+                  label: const Text('Haritadan koordinat seç'),
                 ),
                 const SizedBox(height: AppTheme.spaceMD),
                 SizedBox(
@@ -355,8 +375,6 @@ class _AnalyzeScreenState extends State<AnalyzeScreen> {
     final patternType = data['pattern_type']?.toString() ?? '-';
     final nEvents = data['n_events'];
 
-    final riskLevel = _confidenceLevel(mean);
-    final color = riskLevel.color;
 
     return Card(
       child: Padding(
@@ -365,23 +383,58 @@ class _AnalyzeScreenState extends State<AnalyzeScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                RiskBadge(
-                  level: riskLevel,
-                  size: RiskBadgeSize.medium,
-                  showLabel: true,
-                ),
-                const SizedBox(width: AppTheme.spaceMD),
-                Text(
-                  '${_lastLat?.toStringAsFixed(3)}, ${_lastLon?.toStringAsFixed(3)}',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
+                Icon(Icons.analytics_outlined, color: theme.colorScheme.primary, size: 26),
+                const SizedBox(width: AppTheme.spaceSM),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Bootstrap belirsizlik çıktısı', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                      Text(
+                        '${_lastLat?.toStringAsFixed(4)}, ${_lastLon?.toStringAsFixed(4)}',
+                        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
+            const SizedBox(height: 8),
+            Text(
+              'Bu skor modelin ürettiği örüntü/anomali göstergesidir. Tek başına deprem olasılığı, tehlike seviyesi veya model güvenilirliği değildir.',
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
             const SizedBox(height: AppTheme.spaceLG),
             if (_lastLat != null && _lastLon != null) ...[
+              AnalysisSectionHeader(
+                index: '01',
+                title: 'Zamansal sismik davranış',
+                subtitle: 'Katalogdan türetilen pencere özellikleri ve b-değeri',
+              ),
+              HistoricalFeaturePanel(
+                key: ValueKey('history-${_lastLat}-${_lastLon}'),
+                lat: _lastLat!,
+                lon: _lastLon!,
+              ),
+              const SizedBox(height: AppTheme.spaceMD),
+              AnalysisSectionHeader(
+                index: '02',
+                title: 'Mekânsal ve fay bağlamı',
+                subtitle: 'Koordinat çevresindeki mevcut fay veritabanı sorgusu',
+              ),
+              FaultContextPanel(
+                key: ValueKey('fault-${_lastLat}-${_lastLon}'),
+                lat: _lastLat!,
+                lon: _lastLon!,
+              ),
+              const SizedBox(height: AppTheme.spaceMD),
+              AnalysisSectionHeader(
+                index: '03',
+                title: 'Uzun vadeli segment tehlikesi ve kısa vadeli model',
+                subtitle: 'Birbirinden ayrı değerlendirilmesi gereken çıktılar',
+              ),
               DualRiskPanel(
                 key: ValueKey(
                   'dr-analyze-${_lastLat!.toStringAsFixed(4)}-${_lastLon!.toStringAsFixed(4)}',
@@ -396,7 +449,7 @@ class _AnalyzeScreenState extends State<AnalyzeScreen> {
                 ),
                 lat: _lastLat!,
                 lon: _lastLon!,
-                autoStart: true,
+                autoStart: false,
               ),
               const SizedBox(height: AppTheme.spaceMD),
               _buildOmoriSection(),
@@ -427,12 +480,12 @@ class _AnalyzeScreenState extends State<AnalyzeScreen> {
                   style: theme.textTheme.labelMedium,
                 ),
                 const SizedBox(height: AppTheme.spaceXS),
-                _buildProgressBar(mean, color),
+                _buildProgressBar(mean, theme.colorScheme.primary),
                 const SizedBox(height: AppTheme.spaceXS),
                 Text(
                   mean.toStringAsFixed(4),
                   style: theme.textTheme.headlineSmall?.copyWith(
-                    color: color,
+                    color: theme.colorScheme.primary,
                     fontWeight: FontWeight.bold,
                   ),
                 ),

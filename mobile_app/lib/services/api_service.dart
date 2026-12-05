@@ -77,6 +77,52 @@ class ApiService {
     });
   }
 
+
+  /// Historical feature snapshot anchored to a user-selected reference date.
+  /// The backend returns catalog-derived features and provenance metadata.
+  Future<Map<String, dynamic>> fetchHistorical({
+    required double lat,
+    required double lon,
+    required String refDate,
+    double radiusKm = 300,
+    double minMag = 2.5,
+  }) async {
+    final uri = Uri.parse('${AppConfig.baseUrl}/api/historical');
+    final response = await http.post(
+      uri,
+      headers: const {'Content-Type': 'application/json'},
+      body: jsonEncode({
+        'lat': lat,
+        'lon': lon,
+        'ref_date': refDate,
+        'radius_km': radiusKm,
+        'min_mag': minMag,
+      }),
+    ).timeout(const Duration(seconds: 180));
+    if (response.statusCode != 200) {
+      throw Exception('Historical analysis failed (${response.statusCode})');
+    }
+    final decoded = jsonDecode(response.body);
+    if (decoded is Map<String, dynamic>) return decoded;
+    throw Exception('Historical API returned an unexpected format');
+  }
+
+  Future<Map<String, dynamic>> fetchFaultInfo({
+    required double lat,
+    required double lon,
+  }) async {
+    final uri = Uri.parse('${AppConfig.baseUrl}/api/faults').replace(
+      queryParameters: {'lat': lat.toString(), 'lon': lon.toString()},
+    );
+    final response = await http.get(uri).timeout(const Duration(seconds: 45));
+    if (response.statusCode != 200) {
+      throw Exception('Fault information unavailable (${response.statusCode})');
+    }
+    final decoded = jsonDecode(response.body);
+    if (decoded is Map<String, dynamic>) return decoded;
+    throw Exception('Fault API returned an unexpected format');
+  }
+
   Future<Map<String, dynamic>> fetchUncertainty({
     required double lat,
     required double lon,
