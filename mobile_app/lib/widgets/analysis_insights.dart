@@ -238,7 +238,7 @@ class _HistoricalFeaturePanelState extends State<HistoricalFeaturePanel> {
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Row(children: [
                   SizedBox(width: 100, child: Text(labels[i], style: theme.textTheme.bodySmall)),
-                  Expanded(child: LinearProgressIndicator(value: maxCount > 0 && v != null ? (v / maxCount).clamp(0.0, 1.0) : 0, minHeight: 8)),
+                  Expanded(child: LinearProgressIndicator(value: maxCount > 0 && v != null ? (v / maxCount).clamp(0.0, 1.0).toDouble() : 0.0, minHeight: 8)),
                   const SizedBox(width: 8),
                   SizedBox(width: 42, child: Text(v?.toStringAsFixed(0) ?? '—', textAlign: TextAlign.end)),
                 ]),
