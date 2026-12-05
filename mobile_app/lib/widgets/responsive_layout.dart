@@ -43,8 +43,16 @@ class ResponsiveGridDelegate extends SliverGridDelegate {
   SliverGridLayout getLayout(SliverConstraints constraints) {
     final crossAxisExtent = constraints.crossAxisExtent;
     // Hem min hem max genisligi birlikte ele al.
-    final minCount = (crossAxisExtent / maxItemWidth).ceil().clamp(1, 10);
-    final maxCount = (crossAxisExtent / minItemWidth).floor().clamp(1, 10);
+    final minCount =
+        ((crossAxisExtent + crossAxisSpacing) /
+                (maxItemWidth + crossAxisSpacing))
+            .ceil()
+            .clamp(1, 10);
+    final maxCount =
+        ((crossAxisExtent + crossAxisSpacing) /
+                (minItemWidth + crossAxisSpacing))
+            .floor()
+            .clamp(1, 10);
     final itemCount = (minCount <= maxCount) ? minCount : maxCount;
     final itemWidth = (crossAxisExtent - (itemCount - 1) * crossAxisSpacing) / itemCount;
     final childHeight = itemWidth / childAspectRatio;
