@@ -351,12 +351,19 @@ class _FaultContextPanelState extends State<FaultContextPanel> {
               final name = fault['name']?.toString() ?? 'İsimsiz segment';
               final distance = fault['distance_km'];
               final type = fault['slip_type']?.toString() ?? 'Bilinmiyor';
+              final catalog = fault['catalog_name']?.toString() ?? 'GEM kaynak derlemesi';
+              final slipRate = fault['slip_rate'];
+              final quality = fault['epistemic_quality']?.toString();
               return ListTile(
                 dense: true,
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.route_outlined),
                 title: Text(name),
-                subtitle: Text('$type · Mesafe: ${distance ?? 'Bilinmiyor'} km'),
+                subtitle: Text(
+                  '$catalog · $type · Mesafe: ${distance ?? 'Bilinmiyor'} km'
+                  ' · Kayma hızı: ${slipRate ?? 'Veri yok'} mm/yıl'
+                  '${quality == null ? '' : ' · Epistemik kalite: $quality'}',
+                ),
               );
             }),
           ] else if (_error != null) ...[
