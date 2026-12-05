@@ -78,7 +78,7 @@ class ZoneModel {
 
   /// SÄ±ralama iÃ§in sayÄ±sal risk (yÃ¼ksekten dÃ¼ÅŸÃ¼ÄŸe)
   double get riskSortKey {
-    if (riskScore != null) return riskScore!;
+    if (riskScore != null && riskScore!.isFinite && riskScore! >= 0 && riskScore! <= 1) return riskScore!;
     switch (riskLevelDisplay.toUpperCase()) {
       case 'KRITIK':
         return 0.9;
