@@ -412,6 +412,17 @@ class _AnalyzeScreenState extends State<AnalyzeScreen> {
               ),
               const SizedBox(height: AppTheme.spaceMD),
               AnalysisSectionHeader(
+                index: '01B',
+                title: 'Ham deprem kataloğu',
+                subtitle: 'USGS ComCat gözlemleri: büyüklük-zaman, aylık oran ve kümülatif sayı',
+              ),
+              SeismicCatalogPanel(
+                key: ValueKey('catalog-${_lastLat}-${_lastLon}'),
+                lat: _lastLat!,
+                lon: _lastLon!,
+              ),
+              const SizedBox(height: AppTheme.spaceMD),
+              AnalysisSectionHeader(
                 index: '02',
                 title: 'Mekânsal ve fay bağlamı',
                 subtitle: 'Koordinat çevresindeki mevcut fay veritabanı sorgusu',
