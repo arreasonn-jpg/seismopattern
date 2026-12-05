@@ -38,8 +38,8 @@ class AnalysisMapPicker extends StatelessWidget {
       builder: (context, setDialogState) => AlertDialog(
         title: const Text('Analiz koordinatını haritadan seç'),
         content: SizedBox(
-          width: 680,
-          height: 440,
+          width: (MediaQuery.sizeOf(context).width * 0.82).clamp(280.0, 680.0),
+          height: (MediaQuery.sizeOf(context).height * 0.62).clamp(300.0, 520.0),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(12),
             child: Stack(
@@ -353,3 +353,83 @@ class AnalysisSectionHeader extends StatelessWidget {
     );
   }
 }
+
+/// Data provenance and model identity. Registry fields are rendered as
+/// supplied by the backend; missing hashes/timestamps remain explicitly absent.
+class DataProvenancePanel extends StatefulWidget {
+  final Map<String, dynamic> analysis;
+  const DataProvenancePanel({super.key, required this.analysis});
+
+  @override
+  State<DataProvenancePanel> createState() => _DataProvenancePanelState();
+}
+
+class _DataProvenancePanelState extends State<DataProvenancePanel> {
+  final ApiService _api = ApiService();
+  bool _loading = false;
+  String? _error;
+  Map<String, dynamic>? _registry;
+
+  Future<void> _loadRegistry() async {
+    setState(() { _loading = true; _error = null; });
+    try {
+      final result = await _api.fetchModelRegistry();
+      if (!mounted) return;
+      setState(() { _registry = result; _loading = false; });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() { _error = e.toString(); _loading = false; });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final dataset = (_registry?['dataset'] as Map?)?.cast<String, dynamic>() ?? {};
+    final validation = (_registry?['validation_by_method'] as Map?)?.keys.toList() ?? [];
+    final source = widget.analysis['source']?.toString() ?? 'Belirtilmemiş';
+    final cache = widget.analysis['cache'];
+    final eventCount = widget.analysis['n_events'];
+    final version = _registry?['version']?.toString();
+    final datasetHash = dataset['sha256']?.toString();
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            const Icon(Icons.verified_outlined),
+            const SizedBox(width: 8),
+            Expanded(child: Text('Veri kökeni ve model kimliği', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
+            TextButton(onPressed: _loading ? null : _loadRegistry, child: Text(_loading ? 'Yükleniyor' : 'Model kaydını getir')),
+          ]),
+          _provenanceRow(context, 'Veri kaynağı', source),
+          _provenanceRow(context, 'Önbellek', cache == null ? 'Bilinmiyor' : (cache == true ? 'Önbellekten' : 'Yeni sorgu')),
+          _provenanceRow(context, 'Katalog olay sayısı', eventCount?.toString() ?? 'Belirtilmemiş'),
+          if (_registry != null) ...[
+            const Divider(height: 20),
+            _provenanceRow(context, 'Model sürümü', version ?? 'Kayıt yok'),
+            _provenanceRow(context, 'Veri kümesi SHA-256', datasetHash ?? 'Kayıtta bulunmuyor'),
+            _provenanceRow(context, 'Doğrulama yöntemleri', validation.isEmpty ? 'Kayıt yok' : validation.join(', ')),
+          ],
+          if (_error != null) Text('Model kaydı alınamadı: $_error', style: TextStyle(color: theme.colorScheme.error)),
+          if (_loading) const LinearProgressIndicator(),
+          Text('Veri güncelliği, katalog kaynağının kendi zaman damgası döndürülüyorsa ayrıca raporlanır. Kaynakta bulunmayan tarih burada varsayılmaz.',
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+        ]),
+      ),
+    );
+  }
+
+  Widget _provenanceRow(BuildContext context, String label, String value) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(child: Text(label, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant))),
+        const SizedBox(width: 12),
+        Expanded(child: Text(value, textAlign: TextAlign.end, style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600))),
+      ]),
+    );
+  }
+}
+

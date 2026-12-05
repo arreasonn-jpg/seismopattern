@@ -367,10 +367,10 @@ class _AnalyzeScreenState extends State<AnalyzeScreen> {
       );
     }
 
-    final mean = (data['mean'] as num?)?.toDouble() ?? 0.0;
-    final std = (data['std'] as num?)?.toDouble() ?? 0.0;
-    final ciLower = (data['ci_lower'] as num?)?.toDouble() ?? 0.0;
-    final ciUpper = (data['ci_upper'] as num?)?.toDouble() ?? 0.0;
+    final mean = (data['mean'] as num?)?.toDouble();
+    final std = (data['std'] as num?)?.toDouble();
+    final ciLower = (data['ci_lower'] as num?)?.toDouble();
+    final ciUpper = (data['ci_upper'] as num?)?.toDouble();
     final nModels = data['n_models'];
     final patternType = data['pattern_type']?.toString() ?? '-';
     final nEvents = data['n_events'];
@@ -430,6 +430,11 @@ class _AnalyzeScreenState extends State<AnalyzeScreen> {
                 lon: _lastLon!,
               ),
               const SizedBox(height: AppTheme.spaceMD),
+              DataProvenancePanel(
+                key: ValueKey('provenance-${_lastLat}-${_lastLon}'),
+                analysis: data,
+              ),
+              const SizedBox(height: AppTheme.spaceMD),
               AnalysisSectionHeader(
                 index: '03',
                 title: 'Uzun vadeli segment tehlikesi ve kısa vadeli model',
@@ -467,7 +472,7 @@ class _AnalyzeScreenState extends State<AnalyzeScreen> {
                 ),
               ),
               subtitle: Text(
-                'Mean: ${mean.toStringAsFixed(3)} | Std: ${std.toStringAsFixed(3)}',
+                'Mean: ${mean?.toStringAsFixed(3) ?? '—'} | Std: ${std?.toStringAsFixed(3) ?? '—'}',
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -480,10 +485,10 @@ class _AnalyzeScreenState extends State<AnalyzeScreen> {
                   style: theme.textTheme.labelMedium,
                 ),
                 const SizedBox(height: AppTheme.spaceXS),
-                _buildProgressBar(mean, theme.colorScheme.primary),
+                if (mean != null) _buildProgressBar(mean, theme.colorScheme.primary),
                 const SizedBox(height: AppTheme.spaceXS),
                 Text(
-                  mean.toStringAsFixed(4),
+                  mean?.toStringAsFixed(4) ?? 'Veri yok',
                   style: theme.textTheme.headlineSmall?.copyWith(
                     color: theme.colorScheme.primary,
                     fontWeight: FontWeight.bold,
@@ -494,10 +499,10 @@ class _AnalyzeScreenState extends State<AnalyzeScreen> {
                   minItemWidth: 120,
                   spacing: AppTheme.spaceMD,
                   children: [
-                    _buildStatCard('Std', std.toStringAsFixed(4)),
+                    _buildStatCard('Std', std?.toStringAsFixed(4) ?? '—'),
                     _buildStatCard(
                       'CI [%95]',
-                      '${ciLower.toStringAsFixed(3)} - ${ciUpper.toStringAsFixed(3)}',
+                      ciLower == null || ciUpper == null ? '—' : '${ciLower.toStringAsFixed(3)} - ${ciUpper.toStringAsFixed(3)}',
                     ),
                   ],
                 ),
