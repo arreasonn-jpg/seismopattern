@@ -1,6 +1,15 @@
 from datetime import datetime, timezone
 
+import pytest
+
 import app as app_module
+
+
+@pytest.fixture
+def client():
+    app_module.app.config['TESTING'] = True
+    with app_module.app.test_client() as test_client:
+        yield test_client
 
 
 class FakeUSGSResponse:
