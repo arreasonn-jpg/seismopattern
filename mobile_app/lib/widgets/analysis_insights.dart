@@ -38,8 +38,8 @@ class AnalysisMapPicker extends StatelessWidget {
       builder: (context, setDialogState) => AlertDialog(
         title: const Text('Analiz koordinatını haritadan seç'),
         content: SizedBox(
-          width: (MediaQuery.sizeOf(context).width * 0.82).clamp(280.0, 680.0),
-          height: (MediaQuery.sizeOf(context).height * 0.62).clamp(300.0, 520.0),
+          width: (MediaQuery.sizeOf(context).width * 0.82).clamp(280.0, 680.0).toDouble(),
+          height: (MediaQuery.sizeOf(context).height * 0.62).clamp(300.0, 520.0).toDouble(),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(12),
             child: Stack(
@@ -299,6 +299,25 @@ class _FaultContextPanelState extends State<FaultContextPanel> {
     }
   }
 
+
+  Widget finalFeatures(dynamic raw) {
+    if (raw is! Map) return const SizedBox.shrink();
+    final theme = Theme.of(context);
+    final fields = <String, String>{
+      'En yakın fay': raw['nearest_fault_name']?.toString() ?? 'Veri yok',
+      'En yakın fay mesafesi': raw['nearest_fault_dist_km'] == null ? 'Veri yok' : '${raw['nearest_fault_dist_km']} km',
+      'Baskın fay tipi': raw['dominant_fault_type']?.toString() ?? 'Veri yok',
+      '100 km içindeki fay': raw['n_faults_within_100km']?.toString() ?? 'Veri yok',
+    };
+    return Column(children: fields.entries.map((entry) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(children: [
+        Expanded(child: Text(entry.key, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant))),
+        Expanded(child: Text(entry.value, textAlign: TextAlign.end, style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600))),
+      ]),
+    )).toList());
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -313,7 +332,21 @@ class _FaultContextPanelState extends State<FaultContextPanel> {
             TextButton(onPressed: _loading ? null : _load, child: Text(_loading ? 'Yükleniyor' : 'Fay bilgisini getir')),
           ]),
           if (_fault != null) ...[
-            Text(_fault.toString(), style: theme.textTheme.bodySmall),
+            finalFeatures(_fault!['features']),
+            const SizedBox(height: 8),
+            ...((_fault!['nearest_faults'] as List?) ?? const []).take(3).map((item) {
+              final fault = item is Map ? item : const {};
+              final name = fault['name']?.toString() ?? 'İsimsiz segment';
+              final distance = fault['distance_km'];
+              final type = fault['slip_type']?.toString() ?? 'Bilinmiyor';
+              return ListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.route_outlined),
+                title: Text(name),
+                subtitle: Text('$type · Mesafe: ${distance ?? 'Bilinmiyor'} km'),
+              );
+            }),
           ] else if (_error != null) ...[
             Text('Fay verisi alınamadı: $_error', style: TextStyle(color: theme.colorScheme.error)),
           ] else ...[

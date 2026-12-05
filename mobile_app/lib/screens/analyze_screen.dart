@@ -123,14 +123,6 @@ class _AnalyzeScreenState extends State<AnalyzeScreen> {
     return null;
   }
 
-  RiskLevel _confidenceLevel(double mean) {
-    if (mean >= 0.75) return RiskLevel.critical;
-    if (mean >= 0.50) return RiskLevel.high;
-    if (mean >= 0.30) return RiskLevel.medium;
-    if (mean >= 0.15) return RiskLevel.attention;
-    return RiskLevel.low;
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
