@@ -27,7 +27,7 @@ DOI: https://doi.org/10.1093/gji/ggy023
 
 **SeismoPattern karşılığı:** Kaynak ve katalog dönemi bilgisi sonuçla birlikte tutulmalı; farklı kaynaklardan gelen olayların büyüklükleri tek bir kusursuz ölçüm gibi değerlendirilmemelidir.
 
-### 2026, Seismological Research Letters
+### Li, Wang & Sornette (2026), Seismological Research Letters
 **Unifying the Gutenberg–Richter Law with Probabilistic Catalog Completeness**  
 DOI: https://doi.org/10.1785/0220250289
 
@@ -68,7 +68,7 @@ DOI: https://doi.org/10.1146/annurev-earth-063016-015918
 - Öngörülebilirlik iddiaları, belirsizlikleri ve uygun istatistiksel ölçütleri içeren testlerle değerlendirilmelidir.
 - Anormal görünen bir sinyalin büyük deprem öncülü olduğu sonucu yalnızca gözlemsel birliktelikten çıkarılamaz.
 
-### 2023, Reviews of Geophysics
+### Mizrahi et al. (2024), Reviews of Geophysics
 **Developing, Testing, and Communicating Earthquake Forecasts: Current Practices and Future Directions**  
 DOI: https://doi.org/10.1029/2023RG000823
 
@@ -76,8 +76,8 @@ DOI: https://doi.org/10.1029/2023RG000823
 - Katalog tamlığı, büyüklük tanımı, doğrulama tasarımı ve sonuçların kamuya nasıl aktarıldığı tahmin değerlendirmesini doğrudan etkiler.
 - Geçmiş veride başarılı görünen bir model, ileriye dönük ve bağımsız sınama olmadan operasyonel olarak güvenilir kabul edilmemelidir.
 
-### 2026, Bulletin of the Seismological Society of America
-**Capturing the Uncertainty of Seismicity Observations in Earthquake Rate Estimates**  
+### Michael & Llenos (2026), Bulletin of the Seismological Society of America
+**Capturing the Uncertainty of Seismicity Observations in Earthquake Rate Estimates: Implications for Probabilistic Seismic Hazard Analysis and the USGS National Seismic Hazard Model**  
 DOI: https://doi.org/10.1785/0120240245
 
 - Deprem oranı kestirimi, katalog dönemleri ve dönemsel Mc değişimleri dikkate alınarak Monte Carlo yaklaşımıyla bir dağılım olarak hesaplanabilir.
@@ -87,7 +87,7 @@ DOI: https://doi.org/10.1785/0120240245
 
 ## 4. Fay geometrisi ve kaynak kalitesi
 
-### Styron & Pagani (2020), Seismological Research Letters
+### Styron & Pagani (2020), Earthquake Spectra
 **The GEM Global Active Faults Database**  
 DOI: https://doi.org/10.1177/8755293020944182  
 Veri deposu: https://github.com/GEMScienceTools/gem-global-active-faults
