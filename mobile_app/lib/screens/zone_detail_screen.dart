@@ -279,7 +279,7 @@ class ZoneDetailScreen extends StatelessWidget {
       case 'dikkat':
         return RiskLevel.attention;
       default:
-        return RiskLevel.low;
+        return RiskLevel.unknown;
     }
   }
 }
