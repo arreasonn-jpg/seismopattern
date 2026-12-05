@@ -23,7 +23,7 @@ RiskLevel _riskLevel(String value) {
     case 'DİKKAT':
       return RiskLevel.attention;
     default:
-      return RiskLevel.low;
+      return RiskLevel.unknown;
   }
 }
 
