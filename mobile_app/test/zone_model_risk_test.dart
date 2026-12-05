@@ -41,6 +41,19 @@ void main() {
     );
   });
 
+  test('non-finite and out-of-range scores stay unknown', () {
+    expect(
+      ZoneModel.fromJson({'id': 'negative', 'segment_risk_score': -0.1})
+          .riskLevelDisplay,
+      'BILINMIYOR',
+    );
+    expect(
+      ZoneModel.fromJson({'id': 'above-one', 'segment_risk_score': 1.1})
+          .riskLevelDisplay,
+      'BILINMIYOR',
+    );
+  });
+
   test('explicit backend risk label takes precedence over numeric score', () {
     final zone = ZoneModel.fromJson({
       'id': 'backend-label',
