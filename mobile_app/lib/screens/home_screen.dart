@@ -307,6 +307,7 @@ class _StatCards extends StatelessWidget {
               color: AppTheme.accentPurple,
               showWarning: warningText != null,
               warningText: warningText,
+              variant: MetricCardVariant.compact,
             ),
           ],
           minItemWidth: 160,
