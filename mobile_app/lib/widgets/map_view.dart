@@ -10,6 +10,7 @@ import 'risk_badge.dart';
 class MapView extends StatefulWidget {
   final List<MapZone> zones;
   final List<MapEvent> events;
+  final List<MapFault> faults;
   final MapZone? selectedZone;
   final MapEvent? selectedEvent;
   final void Function(MapZone)? onZoneTap;
@@ -25,6 +26,7 @@ class MapView extends StatefulWidget {
     super.key,
     required this.zones,
     this.events = const [],
+    this.faults = const [],
     this.selectedZone,
     this.selectedEvent,
     this.onZoneTap,
@@ -45,12 +47,28 @@ class _MapViewState extends State<MapView> {
   final MapController _mapController = MapController();
   double _currentZoom = 5.0;
   LatLng _currentCenter = const LatLng(39.0, 35.0); // Turkiye merkezi
+  bool _showZones = true;
+  bool _showEvents = true;
+  bool _showFaults = false;
 
   @override
   void initState() {
     super.initState();
     _currentZoom = widget.initialZoom;
     _currentCenter = widget.initialCenter ?? const LatLng(39.0, 35.0);
+    _showZones = widget.showZones;
+    _showEvents = widget.showEvents;
+  }
+
+  @override
+  void didUpdateWidget(covariant MapView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.showZones != widget.showZones) {
+      _showZones = widget.showZones;
+    }
+    if (oldWidget.showEvents != widget.showEvents) {
+      _showEvents = widget.showEvents;
+    }
   }
 
   @override
@@ -66,7 +84,7 @@ class _MapViewState extends State<MapView> {
 
     return Semantics(
       label:
-          'Sismik harita, ${widget.zones.length} bolge, ${widget.events.length} olay',
+          'Sismik harita, ${widget.zones.length} bolge, ${widget.events.length} olay, ${widget.faults.length} fay segmenti',
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(AppTheme.radiusLG),
@@ -166,9 +184,21 @@ class _MapViewState extends State<MapView> {
           userAgentPackageName: 'com.seismopattern.mobile_app',
           subdomains: const ['a', 'b', 'c', 'd'],
         ),
-        if (widget.showZones) PolygonLayer(polygons: zonePolygons),
-        if (widget.showZones) MarkerLayer(markers: zoneMarkers),
-        if (widget.showEvents) MarkerLayer(markers: eventMarkers),
+        if (_showZones && zonePolygons.isNotEmpty)
+          PolygonLayer(polygons: zonePolygons),
+        if (_showFaults && widget.faults.isNotEmpty)
+          PolylineLayer(
+            polylines: widget.faults
+                .where((fault) => fault.points.length >= 2)
+                .map((fault) => Polyline(
+                      points: fault.points,
+                      color: const Color(0xFF7C3AED),
+                      strokeWidth: 2.8,
+                    ))
+                .toList(),
+          ),
+        if (_showZones) MarkerLayer(markers: zoneMarkers),
+        if (_showEvents) MarkerLayer(markers: eventMarkers),
       ],
     );
   }
@@ -407,11 +437,16 @@ class _MapViewState extends State<MapView> {
     showModalBottomSheet(
       context: context,
       builder: (context) => _LayerOptionsSheet(
-        showZones: widget.showZones,
-        showEvents: widget.showEvents,
-        showHeatmap: widget.showHeatmap,
-        onChanged: (zones, events, heatmap) {
-          // Katman degisimi parent uzerinden yonetilir.
+        showZones: _showZones,
+        showEvents: _showEvents,
+        showFaults: _showFaults,
+        faultsAvailable: widget.faults.isNotEmpty,
+        onChanged: (zones, events, faults) {
+          setState(() {
+            _showZones = zones;
+            _showEvents = events;
+            _showFaults = faults;
+          });
         },
       ),
     );
@@ -463,13 +498,15 @@ class _MapControlButton extends StatelessWidget {
 class _LayerOptionsSheet extends StatelessWidget {
   final bool showZones;
   final bool showEvents;
-  final bool showHeatmap;
+  final bool showFaults;
+  final bool faultsAvailable;
   final void Function(bool, bool, bool) onChanged;
 
   const _LayerOptionsSheet({
     required this.showZones,
     required this.showEvents,
-    required this.showHeatmap,
+    required this.showFaults,
+    required this.faultsAvailable,
     required this.onChanged,
   });
 
@@ -494,22 +531,25 @@ class _LayerOptionsSheet extends StatelessWidget {
             title: 'Sismik Bolgeler',
             subtitle: 'Risk seviyelerine gore renklendirilmis bolgeler',
             value: showZones,
-            onChanged: (v) => onChanged(v, showEvents, showHeatmap),
+            onChanged: (v) => onChanged(v, showEvents, showFaults),
             icon: Icons.map_outlined,
           ),
           _LayerTile(
             title: 'Deprem Olaylari',
             subtitle: 'Buyukluge gore boyutlandirilmis olay noktalari',
             value: showEvents,
-            onChanged: (v) => onChanged(showZones, v, showHeatmap),
+            onChanged: (v) => onChanged(showZones, v, showFaults),
             icon: Icons.waves_outlined,
           ),
           _LayerTile(
-            title: 'Isi Haritasi',
-            subtitle: 'Sismik aktivite yogunlugunu gosterir',
-            value: showHeatmap,
+            title: 'GEM aktif fay segmentleri',
+            subtitle: faultsAvailable
+                ? 'Kaynak katalog geometrileri, isteğe bağlı katman'
+                : 'Seçili bölge için geometri yüklenmedi',
+            value: showFaults,
+            enabled: faultsAvailable,
             onChanged: (v) => onChanged(showZones, showEvents, v),
-            icon: Icons.thermostat_outlined,
+            icon: Icons.route_outlined,
           ),
         ],
       ),
@@ -523,6 +563,7 @@ class _LayerTile extends StatelessWidget {
   final bool value;
   final void Function(bool) onChanged;
   final IconData icon;
+  final bool enabled;
 
   const _LayerTile({
     required this.title,
@@ -530,6 +571,7 @@ class _LayerTile extends StatelessWidget {
     required this.value,
     required this.onChanged,
     required this.icon,
+    this.enabled = true,
   });
 
   @override
@@ -542,10 +584,10 @@ class _LayerTile extends StatelessWidget {
       subtitle: Text(subtitle, style: theme.textTheme.bodySmall),
       trailing: Switch(
         value: value,
-        onChanged: onChanged,
+        onChanged: enabled ? onChanged : null,
         activeColor: theme.colorScheme.primary,
       ),
-      onTap: () => onChanged(!value),
+      onTap: enabled ? () => onChanged(!value) : null,
       contentPadding: EdgeInsets.zero,
     );
   }
@@ -574,6 +616,23 @@ class MapZone {
     required this.riskLevel,
     required this.eventCount,
     this.maxMagnitude,
+  });
+}
+
+/// GEM kaynakli gercek fay cizgisi.
+class MapFault {
+  final String name;
+  final List<LatLng> points;
+  final double? distanceKm;
+  final String? slipType;
+  final String? catalogName;
+
+  const MapFault({
+    required this.name,
+    required this.points,
+    this.distanceKm,
+    this.slipType,
+    this.catalogName,
   });
 }
 
