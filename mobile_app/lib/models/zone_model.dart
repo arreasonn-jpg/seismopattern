@@ -42,25 +42,20 @@ class ZoneModel {
   String get displayName => name.isNotEmpty ? name : id;
   bool get hasCoordinates => lat != null && lon != null;
 
-  /// Risk seviyesi metni (KRITIK / YUKSEK / ORTA / DIKKAT / DUSUK / -)
+  /// Risk class from an explicit backend label or score.
+  /// Missing score/label remains unknown; coupling/slip-deficit values alone
+  /// are not silently converted into a calibrated risk class.
   String get riskLevelDisplay {
     if (riskLevel.isNotEmpty) return riskLevel;
-    final s = riskScore ?? _derivedRiskScore();
-    if (s >= 0.75) return 'KRITIK';
-    if (s >= 0.50) return 'YUKSEK';
-    if (s >= 0.30) return 'ORTA';
-    if (s >= 0.15) return 'DIKKAT';
+    final score = riskScore;
+    if (score == null || !score.isFinite || score < 0 || score > 1) {
+      return 'BILINMIYOR';
+    }
+    if (score >= 0.75) return 'KRITIK';
+    if (score >= 0.60) return 'YUKSEK';
+    if (score >= 0.45) return 'ORTA';
+    if (score >= 0.30) return 'DIKKAT';
     return 'DUSUK';
-  }
-
-  /// Backend segment_risk_score vermediyse (yeni subduction zone'lari),
-  /// coupling ve slip deficit'ten yaklasik bir risk skoru turet.
-  double _derivedRiskScore() {
-    final c = couplingRatio ?? 0.5;
-    final s = slipDeficitM ?? 1.0;
-    // Coupling agirlikli, slip deficit destekli
-    final derived = (c * 0.5) + ((s / 10.0).clamp(0.0, 0.5));
-    return derived.clamp(0.0, 1.0);
   }
 
   /// Risk seviyesine gÃ¶re kart rengi
@@ -83,7 +78,7 @@ class ZoneModel {
 
   /// SÄ±ralama iÃ§in sayÄ±sal risk (yÃ¼ksekten dÃ¼ÅŸÃ¼ÄŸe)
   double get riskSortKey {
-    if (riskScore != null) return riskScore!;
+    if (riskScore != null && riskScore!.isFinite && riskScore! >= 0 && riskScore! <= 1) return riskScore!;
     switch (riskLevelDisplay.toUpperCase()) {
       case 'KRITIK':
         return 0.9;

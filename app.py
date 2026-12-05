@@ -6,7 +6,7 @@ import math
 import os
 import sys
 import warnings
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import joblib
@@ -681,6 +681,115 @@ def api_historical():
         return jsonify(clean_nans(result))
     except Exception as e:
         return jsonify({"error": str(e)}), 500
+
+
+@app.route("/api/catalog")
+def api_catalog():
+    """Return raw USGS ComCat events for a coordinate-filtered time window.
+
+    This endpoint is intentionally separate from the model feature pipeline:
+    it exposes observed catalogue records and their source, not synthetic or
+    model-generated time series.
+    """
+    try:
+        lat = float(request.args.get("lat", "nan"))
+        lon = float(request.args.get("lon", "nan"))
+        radius_km = float(request.args.get("radius_km", 300))
+        min_mag = float(request.args.get("min_mag", 2.5))
+
+        if not (-90 <= lat <= 90) or not (-180 <= lon <= 180):
+            return jsonify({"error": "lat/lon araligi gecersiz"}), 400
+        if not (1 <= radius_km <= 2000):
+            return jsonify({"error": "radius_km 1-2000 araliginda olmali"}), 400
+        if not (-2 <= min_mag <= 10):
+            return jsonify({"error": "min_mag -2 ile 10 araliginda olmali"}), 400
+
+        def parse_utc(value):
+            parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+            if parsed.tzinfo is None:
+                parsed = parsed.replace(tzinfo=timezone.utc)
+            return parsed.astimezone(timezone.utc)
+
+        end_raw = request.args.get("endtime")
+        start_raw = request.args.get("starttime")
+        end_time = parse_utc(end_raw) if end_raw else datetime.now(timezone.utc)
+        start_time = (
+            parse_utc(start_raw)
+            if start_raw
+            else end_time - timedelta(days=365)
+        )
+        if start_time >= end_time:
+            return jsonify({"error": "starttime, endtime degerinden once olmali"}), 400
+        if (end_time - start_time).total_seconds() > 1095 * 86400:
+            return jsonify({"error": "Tek sorgu en fazla 1095 gun kapsayabilir"}), 400
+
+        limit = min(max(int(request.args.get("limit", 20000)), 1), 20000)
+        url = "https://earthquake.usgs.gov/fdsnws/event/1/query"
+        params = {
+            "format": "geojson",
+            "starttime": start_time.isoformat(),
+            "endtime": end_time.isoformat(),
+            "latitude": lat,
+            "longitude": lon,
+            "maxradiuskm": radius_km,
+            "minmagnitude": min_mag,
+            "orderby": "time-asc",
+            "limit": limit,
+        }
+        response = requests.get(url, params=params, timeout=45)
+        response.raise_for_status()
+        payload = response.json()
+        features = payload.get("features", []) if isinstance(payload, dict) else []
+
+        events = []
+        for feature in features:
+            if not isinstance(feature, dict):
+                continue
+            properties = feature.get("properties") or {}
+            geometry = feature.get("geometry") or {}
+            coordinates = geometry.get("coordinates") or []
+            if len(coordinates) < 2 or properties.get("time") is None:
+                continue
+            timestamp = datetime.fromtimestamp(
+                float(properties["time"]) / 1000.0,
+                tz=timezone.utc,
+            )
+            events.append({
+                "id": feature.get("id"),
+                "time": timestamp.isoformat(),
+                "magnitude": properties.get("mag"),
+                "magnitude_type": properties.get("magType"),
+                "place": properties.get("place"),
+                "longitude": coordinates[0],
+                "latitude": coordinates[1],
+                "depth_km": coordinates[2] if len(coordinates) > 2 else None,
+                "source": "USGS ComCat",
+            })
+
+        return jsonify(clean_nans({
+            "ok": True,
+            "source": "USGS ComCat FDSN Event API",
+            "query": {
+                "latitude": lat,
+                "longitude": lon,
+                "radius_km": radius_km,
+                "min_magnitude": min_mag,
+                "starttime": start_time.isoformat(),
+                "endtime": end_time.isoformat(),
+                "limit": limit,
+            },
+            "event_count": len(events),
+            "truncated": len(features) >= limit,
+            "events": events,
+        }))
+    except (TypeError, ValueError) as e:
+        return jsonify({"error": f"Gecersiz katalog parametresi: {e}"}), 400
+    except requests.RequestException as e:
+        app.logger.warning("USGS catalog request failed: %s", e)
+        return jsonify({"error": "USGS katalog servisine ulasilamadi"}), 502
+    except Exception as e:
+        app.logger.exception("api_catalog failed")
+        return jsonify({"error": "Katalog verisi islenemedi", "type": type(e).__name__}), 500
 
 
 @app.route("/api/zones")

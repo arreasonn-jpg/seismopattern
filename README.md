@@ -132,6 +132,8 @@ Ilk degerlendirme: Ekim 2026 (90 gun penceresi)
 
     docs/Limitations.md              sistem sinirlamalari
     docs/Scientific_Methodology.md   bilimsel metodoloji
+    docs/Scientific_Literature_Review.md hakemli yayın taraması
+    docs/Data_Sources_and_Attribution.md veri kaynakları ve lisans atıfları
     docs/Validation_Methodology.md   dogrulama yaklasimi
     docs/Feature_Definitions.md      feature tanimlari
     docs/Risk_Model.md               risk modeli

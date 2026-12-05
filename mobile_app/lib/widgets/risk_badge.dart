@@ -92,7 +92,7 @@ class _RiskBadgeState extends State<RiskBadge>
           return Transform.scale(
             scale: scale,
             child: Semantics(
-              label: 'Risk seviyesi: $label',
+              label: 'Model sınıfı: $label',
               button: widget.onTap != null,
               child: InkWell(
                 onTap: widget.onTap,
@@ -317,6 +317,9 @@ class RiskLevelProgress extends StatelessWidget {
     final clampedValue = value.clamp(0.0, 1.0);
     final riskLevel = _valueToRiskLevel(clampedValue);
     final color = AppTheme.getRiskColor(riskLevel);
+    final levels = RiskLevel.values
+        .where((level) => level != RiskLevel.unknown)
+        .toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -355,9 +358,9 @@ class RiskLevelProgress extends StatelessWidget {
             ),
             // Risk level segments
             Row(
-              children: RiskLevel.values.map((level) {
-                final segmentWidth = 1.0 / RiskLevel.values.length;
-                final segmentValue = (clampedValue - (RiskLevel.values.indexOf(level) * segmentWidth)) / segmentWidth;
+              children: levels.map((level) {
+                final segmentWidth = 1.0 / levels.length;
+                final segmentValue = (clampedValue - (levels.indexOf(level) * segmentWidth)) / segmentWidth;
                 final fill = segmentValue.clamp(0.0, 1.0);
                 
                 return Expanded(
@@ -434,7 +437,11 @@ class RiskLegend extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final levels = RiskLevel.values.reversed.toList(); // Critical to Low
+    final levels = RiskLevel.values
+        .where((level) => level != RiskLevel.unknown)
+        .toList()
+        .reversed
+        .toList(); // Critical to Low
 
     final items = levels.map((level) {
       final color = AppTheme.getRiskColor(level);
@@ -477,6 +484,7 @@ class RiskLegend extends StatelessWidget {
       RiskLevel.medium => '≥ 0.45',
       RiskLevel.attention => '≥ 0.30',
       RiskLevel.low => '< 0.30',
+      RiskLevel.unknown => '—',
     };
   }
 }

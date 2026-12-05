@@ -17,6 +17,7 @@ Kullanim:
 import json
 import math
 import argparse
+import re
 import numpy as np
 import pandas as pd
 import warnings
@@ -187,7 +188,13 @@ class FaultDatabase:
                 # Fay bilgileri
                 fault_info = {
                     "coords": line,
-                    "name": props.get("fault_name", props.get("name", "Unknown")),
+                    "name": props.get("fault_name") or props.get("name") or props.get("fs_name") or "Unknown",
+                    "catalog_id": props.get("catalog_id"),
+                    "catalog_name": props.get("catalog_name"),
+                    "epistemic_quality": props.get("epistemic_quality"),
+                    "activity_confidence": props.get("activity_confidence"),
+                    "accuracy": props.get("accuracy"),
+                    "slip_rate_raw": next((props.get(k) for k in ["slip_rate", "net_slip_rate", "average_slip_rate", "sr", "slip_rate_min"] if props.get(k) is not None), None),
                     "slip_type": self._normalize_slip_type(
                         props.get("slip_type", props.get("rake", "Unknown"))
                     ),
@@ -219,7 +226,12 @@ class FaultDatabase:
             return "Unknown"
         raw = str(raw).lower().strip()
         
-        if any(k in raw for k in ["strike", "lateral", "transform"]):
+        if "oblique" in raw or (
+            any(k in raw for k in ["dextral", "sinistral", "strike", "lateral"])
+            and any(k in raw for k in ["normal", "reverse", "thrust"])
+        ):
+            return "OBLIQUE"
+        elif any(k in raw for k in ["strike", "lateral", "transform", "dextral", "sinistral"]):
             return "STRIKE_SLIP"
         elif any(k in raw for k in ["reverse", "thrust", "compression"]):
             return "REVERSE"
@@ -239,7 +251,13 @@ class FaultDatabase:
                 try:
                     return float(val)
                 except (ValueError, TypeError):
-                    pass
+                    # GEM commonly stores a triplet string such as
+                    # '(median, lower, upper)'. Keep the raw value separately
+                    # and use only the first reported value as the central
+                    # estimate; do not reinterpret the remaining bounds.
+                    numbers = re.findall(r"[-+]?(?:\d+\.?\d*|\.\d+)", str(val))
+                    if numbers:
+                        return float(numbers[0])
         return None
     
     def _calc_length(self, coords):
@@ -298,6 +316,13 @@ class FaultDatabase:
                     "strike_deg": strike,
                     "dip": fault.get("dip"),
                     "rake": fault.get("rake"),
+                    "catalog_id": fault.get("catalog_id"),
+                    "catalog_name": fault.get("catalog_name"),
+                    "epistemic_quality": fault.get("epistemic_quality"),
+                    "activity_confidence": fault.get("activity_confidence"),
+                    "accuracy": fault.get("accuracy"),
+                    "slip_rate_raw": fault.get("slip_rate_raw"),
+                    "geometry": {"type": "LineString", "coordinates": fault["coords"]},
                 })
         
         results.sort(key=lambda x: x["distance_km"])

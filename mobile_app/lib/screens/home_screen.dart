@@ -277,24 +277,24 @@ class _StatCards extends StatelessWidget {
               customColor: AppTheme.primaryBlue,
             ),
             StatCard.risk(
-              label: 'KRITIK Bölge',
+              label: 'Kritik segment',
               value: critical.toString(),
               riskLevel: RiskLevel.critical,
-              subtitle: 'Acil dikkat gerektiren',
+              subtitle: 'Göreli model önceliği',
               icon: Icons.warning_amber_rounded,
             ),
             StatCard.risk(
-              label: 'YÜKSEK Risk',
+              label: 'Yüksek öncelik',
               value: high.toString(),
               riskLevel: RiskLevel.high,
-              subtitle: 'Yüksek risk seviyesi',
+              subtitle: 'Göreli model önceliği',
               icon: Icons.trending_up,
             ),
             StatCard.risk(
-              label: 'ORTA Risk',
+              label: 'Orta öncelik',
               value: medium.toString(),
               riskLevel: RiskLevel.medium,
-              subtitle: 'Orta risk seviyesi',
+              subtitle: 'Göreli model önceliği',
               icon: Icons.remove_circle_outline,
             ),
             MetricCard.validated(
@@ -307,6 +307,7 @@ class _StatCards extends StatelessWidget {
               color: AppTheme.accentPurple,
               showWarning: warningText != null,
               warningText: warningText,
+              variant: MetricCardVariant.compact,
             ),
           ],
           minItemWidth: 160,
@@ -459,8 +460,9 @@ class _DisclaimerCard extends StatelessWidget {
             Expanded(
               child: Text(
                 'Bu uygulama deterministik deprem tahmini veya erken uyarı '
-                'sistemi değildir. Skorlar araştırma amaçlı olasılıksal '
-                'risk göstergeleridir.',
+                'sistemi değildir. Kartlardaki sınıflar göreli model segment '
+                'önceliğini gösterir; resmi tehlike sınıfı, kısa vadeli deprem '
+                'olasılığı veya alarm değildir.',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurface,
                 ),

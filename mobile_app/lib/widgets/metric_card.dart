@@ -62,7 +62,6 @@ class _MetricCardState extends State<MetricCard>
     with SingleTickerProviderStateMixin {
   late AnimationController _animationController;
   late Animation<double> _scaleAnimation;
-  late Animation<double> _fadeAnimation;
   bool _isHovered = false;
   bool _isExpanded = false;
 
@@ -74,9 +73,6 @@ class _MetricCardState extends State<MetricCard>
       vsync: this,
     );
     _scaleAnimation = Tween<double>(begin: 1.0, end: 1.015).animate(
-      CurvedAnimation(parent: _animationController, curve: Curves.easeOut),
-    );
-    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(parent: _animationController, curve: Curves.easeOut),
     );
     _animationController.forward();
@@ -102,10 +98,7 @@ class _MetricCardState extends State<MetricCard>
         builder: (context, child) {
           return Transform.scale(
             scale: _isHovered ? _scaleAnimation.value : 1.0,
-            child: FadeTransition(
-              opacity: _fadeAnimation,
-              child: _buildCard(context, theme, isDark, effectiveColor),
-            ),
+            child: _buildCard(context, theme, isDark, effectiveColor),
           );
         },
       ),
@@ -124,9 +117,6 @@ class _MetricCardState extends State<MetricCard>
 
   Widget _buildCard(
       BuildContext context, ThemeData theme, bool isDark, Color color) {
-    final bgColor = isDark
-        ? color.withValues(alpha: 0.1)
-        : color.withValues(alpha: 0.06);
     final borderColor = isDark
         ? color.withValues(alpha: 0.25)
         : color.withValues(alpha: 0.15);
@@ -178,7 +168,11 @@ class _MetricCardState extends State<MetricCard>
             children: [
               // Header
               _buildHeader(theme, color),
-              const SizedBox(height: AppTheme.spaceMD),
+              SizedBox(
+                height: widget.variant == MetricCardVariant.compact
+                    ? AppTheme.spaceXS
+                    : AppTheme.spaceMD,
+              ),
               // Value
               _buildValue(theme, color),
               // Confidence interval

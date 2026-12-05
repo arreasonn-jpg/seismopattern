@@ -11,6 +11,7 @@ enum RiskLevel {
   medium,
   attention,
   low,
+  unknown,
 }
 
 /// RiskLevel extension for helper methods
@@ -27,6 +28,8 @@ extension RiskLevelExtension on RiskLevel {
         return 'DİKKAT';
       case RiskLevel.low:
         return 'DÜŞÜK';
+      case RiskLevel.unknown:
+        return 'BİLİNMİYOR';
     }
   }
 
@@ -42,6 +45,8 @@ extension RiskLevelExtension on RiskLevel {
         return 'D';
       case RiskLevel.low:
         return 'D';
+      case RiskLevel.unknown:
+        return '?';
     }
   }
 
@@ -57,6 +62,8 @@ extension RiskLevelExtension on RiskLevel {
         return AppTheme.attentionAmber;
       case RiskLevel.low:
         return AppTheme.lowGreen;
+      case RiskLevel.unknown:
+        return const Color(0xFF757575);
     }
   }
 
@@ -72,6 +79,8 @@ extension RiskLevelExtension on RiskLevel {
         return 0.30;
       case RiskLevel.low:
         return 0.0;
+      case RiskLevel.unknown:
+        return double.nan;
     }
   }
 
@@ -87,6 +96,8 @@ extension RiskLevelExtension on RiskLevel {
         return Icons.info_outline;
       case RiskLevel.low:
         return Icons.check_circle_outline;
+      case RiskLevel.unknown:
+        return Icons.help_outline;
     }
   }
 }

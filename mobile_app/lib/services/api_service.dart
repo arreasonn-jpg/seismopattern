@@ -77,6 +77,86 @@ class ApiService {
     });
   }
 
+
+  /// Historical feature snapshot anchored to a user-selected reference date.
+  /// The backend returns catalog-derived features and provenance metadata.
+  Future<Map<String, dynamic>> fetchHistorical({
+    required double lat,
+    required double lon,
+    required String refDate,
+    double radiusKm = 300,
+    double minMag = 2.5,
+  }) async {
+    final uri = Uri.parse('${AppConfig.baseUrl}/api/historical');
+    final response = await http.post(
+      uri,
+      headers: const {'Content-Type': 'application/json'},
+      body: jsonEncode({
+        'lat': lat,
+        'lon': lon,
+        'ref_date': refDate,
+        'radius_km': radiusKm,
+        'min_mag': minMag,
+      }),
+    ).timeout(const Duration(seconds: 180));
+    if (response.statusCode != 200) {
+      throw Exception('Historical analysis failed (${response.statusCode})');
+    }
+    final decoded = jsonDecode(response.body);
+    if (decoded is Map<String, dynamic>) return decoded;
+    throw Exception('Historical API returned an unexpected format');
+  }
+
+  /// Raw observed USGS ComCat events for a coordinate-filtered time window.
+  /// Kept separate from the model feature endpoint to preserve provenance.
+  Future<Map<String, dynamic>> fetchCatalog({
+    required double lat,
+    required double lon,
+    DateTime? startTime,
+    DateTime? endTime,
+    double radiusKm = 300,
+    double minMag = 2.5,
+    int limit = 20000,
+  }) async {
+    final now = DateTime.now().toUtc();
+    final end = (endTime ?? now).toUtc();
+    final start = (startTime ?? end.subtract(const Duration(days: 365))).toUtc();
+    final uri = Uri.parse('${AppConfig.baseUrl}/api/catalog').replace(
+      queryParameters: {
+        'lat': lat.toString(),
+        'lon': lon.toString(),
+        'radius_km': radiusKm.toString(),
+        'min_mag': minMag.toString(),
+        'starttime': start.toIso8601String(),
+        'endtime': end.toIso8601String(),
+        'limit': limit.toString(),
+      },
+    );
+    final response = await http.get(uri).timeout(const Duration(seconds: 60));
+    if (response.statusCode != 200) {
+      throw Exception('Catalog request failed (${response.statusCode})');
+    }
+    final decoded = jsonDecode(response.body);
+    if (decoded is Map<String, dynamic>) return decoded;
+    throw Exception('Catalog API returned an unexpected format');
+  }
+
+  Future<Map<String, dynamic>> fetchFaultInfo({
+    required double lat,
+    required double lon,
+  }) async {
+    final uri = Uri.parse('${AppConfig.baseUrl}/api/faults').replace(
+      queryParameters: {'lat': lat.toString(), 'lon': lon.toString()},
+    );
+    final response = await http.get(uri).timeout(const Duration(seconds: 45));
+    if (response.statusCode != 200) {
+      throw Exception('Fault information unavailable (${response.statusCode})');
+    }
+    final decoded = jsonDecode(response.body);
+    if (decoded is Map<String, dynamic>) return decoded;
+    throw Exception('Fault API returned an unexpected format');
+  }
+
   Future<Map<String, dynamic>> fetchUncertainty({
     required double lat,
     required double lon,

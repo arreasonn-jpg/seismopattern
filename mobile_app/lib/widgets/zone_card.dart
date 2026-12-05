@@ -6,7 +6,7 @@ import 'risk_badge.dart';
 class ZoneCard extends StatefulWidget {
   final String zoneId;
   final String zoneName;
-  final double riskScore;
+  final double? riskScore;
   final RiskLevel riskLevel;
   final int eventCount;
   final double? maxMagnitude;
@@ -115,7 +115,7 @@ class _ZoneCardState extends State<ZoneCard>
             : color.withValues(alpha: 0.15));
 
     return Semantics(
-      label: 'Bölge: ${widget.zoneName}, Risk: ${AppTheme.getRiskLabel(widget.riskLevel)}, Skor: ${widget.riskScore.toStringAsFixed(2)}',
+      label: 'Bölge: ${widget.zoneName}, Sınıf: ${AppTheme.getRiskLabel(widget.riskLevel)}, Skor: ${widget.riskScore?.toStringAsFixed(2) ?? 'Veri yok'}',
       button: widget.onTap != null,
       selected: widget.isSelected,
       child: InkWell(
@@ -244,6 +244,30 @@ class _ZoneCardState extends State<ZoneCard>
   }
 
   Widget _buildRiskScore(ThemeData theme, Color color) {
+    final score = widget.riskScore;
+    if (score == null || !score.isFinite) {
+      return Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            'Model skoru',
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          Text(
+            'Veri yok',
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      );
+    }
+    final scoreLevels = RiskLevel.values
+        .where((level) => level != RiskLevel.unknown)
+        .toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -251,14 +275,14 @@ class _ZoneCardState extends State<ZoneCard>
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'Risk Skoru',
+              'Model skoru',
               style: theme.textTheme.labelMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
                 fontWeight: FontWeight.w500,
               ),
             ),
             Text(
-              widget.riskScore.toStringAsFixed(3),
+              score.toStringAsFixed(3),
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w700,
                 color: color,
@@ -272,6 +296,7 @@ class _ZoneCardState extends State<ZoneCard>
         Stack(
           children: [
             Container(
+              width: double.infinity,
               height: 6,
               decoration: BoxDecoration(
                 color: theme.colorScheme.surfaceContainerHighest,
@@ -280,17 +305,19 @@ class _ZoneCardState extends State<ZoneCard>
             ),
             // Risk level segments
             Row(
-              children: RiskLevel.values.map((level) {
-                final segmentWidth = 1.0 / RiskLevel.values.length;
-                final levelThreshold = _getLevelThreshold(level);
-                final fill = (widget.riskScore - (RiskLevel.values.indexOf(level) * segmentWidth)) / segmentWidth;
-                final clampedFill = fill.clamp(0.0, 1.0);
+              children: scoreLevels.asMap().entries.map((entry) {
+                final level = entry.value;
+                const thresholdEdges = [0.0, 0.30, 0.45, 0.60, 0.75, 1.0];
+                final lower = thresholdEdges[entry.key];
+                final upper = thresholdEdges[entry.key + 1];
+                final fill = ((score - lower) / (upper - lower)).clamp(0.0, 1.0);
                 
                 return Expanded(
+                  flex: ((upper - lower) * 100).round(),
                   child: Container(
                     height: 6,
                     decoration: BoxDecoration(
-                      color: clampedFill > 0
+                      color: fill > 0
                           ? AppTheme.getRiskColor(level).withValues(alpha: 0.3)
                           : Colors.transparent,
                       borderRadius: level == RiskLevel.low
@@ -310,21 +337,24 @@ class _ZoneCardState extends State<ZoneCard>
               }).toList(),
             ),
             // Current score indicator
-            AnimatedContainer(
-              duration: AppTheme.durationNormal,
-              curve: Curves.easeOut,
-              height: 6,
-              width: MediaQuery.of(context).size.width * widget.riskScore * 0.8, // Approximate
-              decoration: BoxDecoration(
-                color: color,
-                borderRadius: BorderRadius.circular(3),
-                boxShadow: [
-                  BoxShadow(
-                    color: color.withValues(alpha: 0.5),
-                    blurRadius: 4,
-                    spreadRadius: 1,
-                  ),
-                ],
+            FractionallySizedBox(
+              widthFactor: score.clamp(0.0, 1.0).toDouble(),
+              alignment: Alignment.centerLeft,
+              child: AnimatedContainer(
+                duration: AppTheme.durationNormal,
+                curve: Curves.easeOut,
+                height: 6,
+                decoration: BoxDecoration(
+                  color: color,
+                  borderRadius: BorderRadius.circular(3),
+                  boxShadow: [
+                    BoxShadow(
+                      color: color.withValues(alpha: 0.5),
+                      blurRadius: 4,
+                      spreadRadius: 1,
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
@@ -332,7 +362,7 @@ class _ZoneCardState extends State<ZoneCard>
         // Threshold labels
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: RiskLevel.values.reversed.map((level) {
+          children: RiskLevel.values.where((level) => level != RiskLevel.unknown).toList().reversed.map((level) {
             return Text(
               _getLevelThreshold(level).toStringAsFixed(2),
               style: theme.textTheme.labelSmall?.copyWith(
@@ -353,6 +383,7 @@ class _ZoneCardState extends State<ZoneCard>
       RiskLevel.medium => 0.45,
       RiskLevel.attention => 0.30,
       RiskLevel.low => 0.0,
+      RiskLevel.unknown => 0.0,
     };
   }
 
@@ -669,12 +700,12 @@ class ZoneCardData {
   }
 
   static RiskLevel _parseRiskLevel(dynamic value) {
-    if (value == null) return RiskLevel.low;
+    if (value == null) return RiskLevel.unknown;
     final str = value.toString().toLowerCase();
     if (str.contains('kritik') || str.contains('critical')) return RiskLevel.critical;
     if (str.contains('yüksek') || str.contains('high')) return RiskLevel.high;
     if (str.contains('orta') || str.contains('medium')) return RiskLevel.medium;
     if (str.contains('dikkat') || str.contains('attention')) return RiskLevel.attention;
-    return RiskLevel.low;
+    return RiskLevel.unknown;
   }
 }
