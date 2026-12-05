@@ -255,7 +255,7 @@ class FaultDatabase:
                     # '(median, lower, upper)'. Keep the raw value separately
                     # and use only the first reported value as the central
                     # estimate; do not reinterpret the remaining bounds.
-                    numbers = re.findall(r"[-+]?(?:\\d+\\.?\\d*|\\.\\d+)", str(val))
+                    numbers = re.findall(r"[-+]?(?:\d+\.?\d*|\.\d+)", str(val))
                     if numbers:
                         return float(numbers[0])
         return None
