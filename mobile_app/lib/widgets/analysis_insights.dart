@@ -256,6 +256,18 @@ class _HistoricalFeaturePanelState extends State<HistoricalFeaturePanel> {
               const SizedBox(width: 8),
               Expanded(child: _metric(context, 'Katalog olay sayısı', meta['n_total']?.toString() ?? meta['n_events']?.toString())),
             ]),
+            const SizedBox(height: 8),
+            Row(children: [
+              Expanded(child: _metric(context, 'Tamlık eşiği · Mc', _number(meta, 'mc')?.toStringAsFixed(2))),
+              const SizedBox(width: 8),
+              Expanded(child: _metric(context, 'Olay sayısı · M ≥ Mc', meta['n_above_mc']?.toString())),
+            ]),
+            const SizedBox(height: 8),
+            Row(children: [
+              Expanded(child: _metric(context, 'b-değeri örnek kalitesi', meta['b_quality']?.toString())),
+              const SizedBox(width: 8),
+              Expanded(child: _metric(context, 'b örnek sayısı', meta['b1_n']?.toString())),
+            ]),
             if (meta.isNotEmpty) ...[
               const SizedBox(height: 8),
               Text('Kaynak: ${meta['source'] ?? 'Backend katalog analizi'} · Referans tarihi: ${meta['ref_date'] ?? 'Bugün'}',
@@ -263,7 +275,7 @@ class _HistoricalFeaturePanelState extends State<HistoricalFeaturePanel> {
             ],
           ],
           const SizedBox(height: 8),
-          Text('Not: Bu görünüm ham olay zaman serisi değildir. API’nin döndürdüğü katalog özelliklerini karşılaştırır; eksik özellikler tahmin edilmez.',
+          Text('Yorum: b-değeri, katalog tamlık eşiği (Mc) ve örnek sayısıyla birlikte okunmalıdır. Kaynaklar arası büyüklük belirsizliği ek sapma yaratabilir. Bu görünüm ham olay zaman serisi değildir.',
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
         ]),
       ),
