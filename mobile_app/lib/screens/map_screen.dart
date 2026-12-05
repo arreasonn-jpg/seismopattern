@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../models/zone_model.dart';
 import '../providers/app_provider.dart';
+import '../services/api_service.dart';
 import '../theme/index.dart';
 import '../widgets/index.dart';
 import 'zone_detail_screen.dart';
@@ -17,6 +18,68 @@ class MapScreen extends StatefulWidget {
 
 class _MapScreenState extends State<MapScreen> {
   ZoneModel? _selected;
+  List<MapFault> _faults = [];
+  bool _loadingFaults = false;
+
+  Future<void> _loadFaults(ZoneModel zone) async {
+    setState(() {
+      _loadingFaults = true;
+      _faults = [];
+    });
+    try {
+      final result = await ApiService().fetchFaultInfo(
+        lat: zone.lat!,
+        lon: zone.lon!,
+      );
+      final rows = result['nearest_faults'];
+      final loaded = <MapFault>[];
+      if (rows is List) {
+        for (final row in rows) {
+          if (row is! Map) continue;
+          final geometry = row['geometry'];
+          final coordinates = geometry is Map ? geometry['coordinates'] : null;
+          if (coordinates is! List) continue;
+          final points = <LatLng>[];
+          for (final coordinate in coordinates) {
+            if (coordinate is List &&
+                coordinate.length >= 2 &&
+                coordinate[0] is num &&
+                coordinate[1] is num) {
+              points.add(LatLng(
+                (coordinate[1] as num).toDouble(),
+                (coordinate[0] as num).toDouble(),
+              ));
+            }
+          }
+          if (points.length >= 2) {
+            loaded.add(MapFault(
+              name: row['name']?.toString() ?? 'İsimsiz fay segmenti',
+              points: points,
+              distanceKm: (row['distance_km'] as num?)?.toDouble(),
+              slipType: row['slip_type']?.toString(),
+              catalogName: row['catalog_name']?.toString(),
+            ));
+          }
+        }
+      }
+      if (!mounted) return;
+      setState(() {
+        _faults = loaded;
+        _loadingFaults = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _faults = [];
+        _loadingFaults = false;
+      });
+    }
+  }
+
+  void _selectZone(ZoneModel zone) {
+    setState(() => _selected = zone);
+    _loadFaults(zone);
+  }
 
   MapZone _toMapZone(ZoneModel zone) {
     final center = LatLng(zone.lat!, zone.lon!);
@@ -64,6 +127,7 @@ class _MapScreenState extends State<MapScreen> {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (!mounted) return;
             setState(() => _selected = focused);
+            _loadFaults(focused);
             app.clearFocus();
           });
         }
@@ -111,9 +175,10 @@ class _MapScreenState extends State<MapScreen> {
             Positioned.fill(
               child: MapView(
                 zones: mapZones,
+                faults: _faults,
                 selectedZone: selectedMapZone,
                 onZoneTap: (mapZone) {
-                  setState(() => _selected = zones.firstWhere(
+                  _selectZone(zones.firstWhere(
                     (zone) => zone.id == mapZone.id,
                   ));
                 },
@@ -127,14 +192,19 @@ class _MapScreenState extends State<MapScreen> {
                 child: Card(
                   child: ListTile(
                     title: Text(_selected!.displayName),
-                    subtitle: Text('Risk: ${_selected!.riskLevelDisplay}'),
+                    subtitle: Text(_loadingFaults
+                        ? 'Risk: ${_selected!.riskLevelDisplay} · Fay geometrileri yükleniyor…'
+                        : 'Risk: ${_selected!.riskLevelDisplay} · GEM fay segmenti: ${_faults.length}'),
                     leading: Icon(Icons.location_on, color: _selected!.riskColor),
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         IconButton(
                           tooltip: 'Seçimi kapat',
-                          onPressed: () => setState(() => _selected = null),
+                          onPressed: () => setState(() {
+                            _selected = null;
+                            _faults = [];
+                          }),
                           icon: const Icon(Icons.close),
                         ),
                         IconButton(
