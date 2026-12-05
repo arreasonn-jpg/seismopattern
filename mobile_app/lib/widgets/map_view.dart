@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import '../theme/index.dart';
-import 'risk_badge.dart';
 
 /// Profesyonel harita görünümü - gercek FlutterMap tile tabanli harita.
 /// Bolge poligonlari ve olay isaretleri FlutterMap'in native katmanlariyla
