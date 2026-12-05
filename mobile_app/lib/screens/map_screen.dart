@@ -20,17 +20,13 @@ class _MapScreenState extends State<MapScreen> {
 
   MapZone _toMapZone(ZoneModel zone) {
     final center = LatLng(zone.lat!, zone.lon!);
-    const delta = 0.35;
     return MapZone(
       id: zone.id,
       name: zone.displayName,
       center: center,
-      polygon: [
-        LatLng(center.latitude - delta, center.longitude - delta),
-        LatLng(center.latitude - delta, center.longitude + delta),
-        LatLng(center.latitude + delta, center.longitude + delta),
-        LatLng(center.latitude + delta, center.longitude - delta),
-      ],
+      // Zone center is a point, not a surveyed boundary. Do not draw
+      // fabricated square polygons around it.
+      polygon: const [],
       riskScore: zone.riskSortKey,
       riskLevel: _riskLevel(zone.riskLevelDisplay),
       eventCount: (zone.raw['n_events'] as num?)?.toInt() ?? 0,
