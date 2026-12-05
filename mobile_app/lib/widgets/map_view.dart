@@ -276,7 +276,11 @@ class _MapViewState extends State<MapView> {
               ),
             ),
             const SizedBox(height: AppTheme.spaceXS),
-            ...RiskLevel.values.reversed.map((level) {
+            ...RiskLevel.values
+                .where((level) => level != RiskLevel.unknown)
+                .toList()
+                .reversed
+                .map((level) {
               final color = AppTheme.getRiskColor(level);
               return Padding(
                 padding: const EdgeInsets.only(bottom: 4),
@@ -303,6 +307,25 @@ class _MapViewState extends State<MapView> {
                 ),
               );
             }),
+            if (widget.zones.any((zone) => zone.riskLevel == RiskLevel.unknown)) ...[
+              const SizedBox(height: 4),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 12,
+                    height: 12,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF757575).withValues(alpha: 0.3),
+                      border: Border.all(color: const Color(0xFF757575), width: 1.5),
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Text('Veri yok', style: theme.textTheme.labelSmall),
+                ],
+              ),
+            ],
             if (_showEvents) ...[
               const Divider(height: AppTheme.spaceSM),
               Text(
