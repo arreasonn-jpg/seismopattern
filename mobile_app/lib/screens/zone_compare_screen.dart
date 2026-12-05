@@ -711,7 +711,7 @@ class _ZoneCompareScreenState extends State<ZoneCompareScreen> {
       case 'low':
         return RiskLevel.low;
       default:
-        return RiskLevel.low;
+        return RiskLevel.unknown;
     }
   }
 
@@ -727,6 +727,8 @@ class _ZoneCompareScreenState extends State<ZoneCompareScreen> {
         return AppTheme.attentionAmber;
       case RiskLevel.low:
         return AppTheme.lowGreen;
+      case RiskLevel.unknown:
+        return const Color(0xFF757575);
     }
   }
 
