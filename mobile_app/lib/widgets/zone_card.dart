@@ -265,6 +265,9 @@ class _ZoneCardState extends State<ZoneCard>
         ],
       );
     }
+    final scoreLevels = RiskLevel.values
+        .where((level) => level != RiskLevel.unknown)
+        .toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -301,14 +304,9 @@ class _ZoneCardState extends State<ZoneCard>
             ),
             // Risk level segments
             Row(
-              children: RiskLevel.values
-                  .where((level) => level != RiskLevel.unknown)
-                  .toList()
-                  .asMap()
-                  .entries
-                  .map((entry) {
+              children: scoreLevels.asMap().entries.map((entry) {
                 final level = entry.value;
-                final segmentWidth = 1.0 / 5;
+                final segmentWidth = 1.0 / scoreLevels.length;
                 final fill = (score - (entry.key * segmentWidth)) / segmentWidth;
                 final clampedFill = fill.clamp(0.0, 1.0);
                 
