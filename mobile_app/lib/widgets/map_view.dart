@@ -100,6 +100,7 @@ class _MapViewState extends State<MapView> {
             _buildControlsOverlay(context),
             _buildLegend(context),
             _buildScaleBar(context),
+            _buildAttribution(context),
             _buildCoordinatesDisplay(context),
           ],
         ),
@@ -409,6 +410,28 @@ class _MapViewState extends State<MapView> {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAttribution(BuildContext context) {
+    final theme = Theme.of(context);
+    return Positioned(
+      bottom: AppTheme.spaceMD + 42,
+      right: AppTheme.spaceMD,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surface.withValues(alpha: 0.88),
+          borderRadius: BorderRadius.circular(AppTheme.radiusSM),
+        ),
+        child: Text(
+          '© OpenStreetMap contributors · © CARTO',
+          style: theme.textTheme.labelSmall?.copyWith(
+            fontSize: 9,
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
         ),
       ),
     );
