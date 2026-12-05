@@ -303,7 +303,7 @@ class _MapViewState extends State<MapView> {
                 ),
               );
             }),
-            if (widget.showEvents) ...[
+            if (_showEvents) ...[
               const Divider(height: AppTheme.spaceSM),
               Text(
                 'Deprem Buyuklugu',
@@ -313,6 +313,26 @@ class _MapViewState extends State<MapView> {
               ),
               const SizedBox(height: AppTheme.spaceXS),
               ..._magnitudeLegendItems(theme),
+            ],
+            if (_showFaults && widget.faults.isNotEmpty) ...[
+              const Divider(height: AppTheme.spaceSM),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 18,
+                    height: 3,
+                    color: const Color(0xFF7C3AED),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    'GEM kaynak fay çizgisi',
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: theme.colorScheme.onSurface,
+                    ),
+                  ),
+                ],
+              ),
             ],
           ],
         ),
